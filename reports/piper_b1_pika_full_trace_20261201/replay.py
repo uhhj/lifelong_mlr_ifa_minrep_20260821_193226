@@ -303,12 +303,17 @@ def case_evidence(rows):
                 pika_target_send_ms=[(r["mono_ns"] - BAD_NS) / 1e6 for r in targets if r["event"] == "pika_target_write_end"])
 
 
-def replay(work, destination):
+def replay(work, destination, *, verify_installed=False):
     case_archive = read(work / "b1_pika_raw_trace_cases_private.json")
     metadata = read(work / "b1_pika_negative_cases_private.json")
     deployed = read(Path(__file__).parents[1] / "piper_b1_pika_negative_deploy_20261201/evidence.json")
     station = work / "b1_pika_negative_installed_1201"
-    candidate_hashes = build(station, destination, deployed["changes"])
+    if verify_installed:
+        expected = read(Path(__file__).with_name("evidence.json"))["candidate_sha256"]
+        candidate_hashes = {name: sha(destination / name) for name in expected}
+        assert candidate_hashes == expected
+    else:
+        candidate_hashes = build(station, destination, deployed["changes"])
     depot = work / "gate1127/original"
     placement = work / "gate1127/candidate"
     sys.path[:0] = [str(placement), str(depot)]
@@ -351,4 +356,8 @@ def replay(work, destination):
 
 
 if __name__ == "__main__":
-    print(json.dumps(replay(Path(sys.argv[1]), Path(sys.argv[2])), indent=2, allow_nan=False))
+    work, destination, *mode = sys.argv[1:]
+    if mode not in ([], ["--verify-installed"]):
+        raise SystemExit("Expected an optional --verify-installed flag")
+    result = replay(Path(work), Path(destination), verify_installed=bool(mode))
+    print(json.dumps(result, indent=2, allow_nan=False))
