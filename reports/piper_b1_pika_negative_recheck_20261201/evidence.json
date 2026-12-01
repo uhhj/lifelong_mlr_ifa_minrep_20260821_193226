@@ -1,0 +1,303 @@
+{
+  "candidates_sha256": {
+    "manual_sdk.py": "ce8aacfcd344ea764740c0f03a52580173f1e92e9a9f258dad516b21fdac093d",
+    "b1_gripper.py": "2c78e75fbec70e578e96c6573e643b28e29c2b7c9d42ab234fe00baec8730010",
+    "runner.py": "d62246574f10c9e802c5a50e36612fe9e6cf52280cce4dd71fd29cf055917c70"
+  },
+  "original_sha256": {
+    "manual_sdk.py": "a29966c244751a8d84335dc15f3e773b738f7d45f2a60d807498395a0fef01b7",
+    "b1_gripper.py": "00bda3b31501d080fcd690126b76bfd70e917ee2e6d2b675d2b656fb23aec26f",
+    "runner.py": "f6efa5bf7e0eaa4fa2bfda78835701b833e63ae3cc391f1df19adb19e209b5d1",
+    "bus.py": "8bd6f30d3c927001165bcf8456c082b5e8d71010f09780a2db37c87260352f95",
+    "b1_placement.py": "4835aef8a97530b0962b0ece2c12aca0291749183c0105cc3ef233d8f95109f7"
+  },
+  "stop_source_identical": true,
+  "incident_hashes": {
+    "negative": "8b799e1f37de461a30e96117317cbd3558b257e12bc2df1dc28107f296e45759",
+    "zeros": "6873d6d6ba8fbe66babb4692bbaba32e7a3bf7937c08dc8a1434faba4d7b724c"
+  },
+  "archived_feedback": {
+    "negative": {
+      "openings_mm": [
+        66.515575,
+        -17.059031,
+        66.515575
+      ],
+      "archived_stop_ms": 3.36231,
+      "normal_return_ms": 5.660687
+    },
+    "zeros": {
+      "openings_mm": [
+        66.434789,
+        0.0,
+        0.0,
+        66.434789
+      ],
+      "archived_stop_ms": 7.056469,
+      "normal_return_ms": 18.021936
+    }
+  },
+  "negative_wire_return_ms": 5.660687,
+  "double_zero_gap_ms": 6.406312,
+  "tests": {
+    "archived_negative_original": {
+      "error": "开度反馈超限：实测 -17.06 mm，允许 65.52–67.52 mm",
+      "waits": 0,
+      "new_targets": [],
+      "stop_at_ms": 0.2,
+      "stop_calls": 1,
+      "usb_disable_calls": 1,
+      "reviewed": []
+    },
+    "archived_negative_candidate": {
+      "error": null,
+      "waits": 6,
+      "new_targets": [
+        {
+          "channel": "arm_target",
+          "after_bad_ms": 6.2,
+          "goal": null
+        }
+      ],
+      "stop_at_ms": null,
+      "stop_calls": 0,
+      "usb_disable_calls": 0,
+      "reviewed": [
+        {
+          "kind": "negative",
+          "before_mm": 66.51557540379753,
+          "after_mm": 66.51557540379753
+        }
+      ]
+    },
+    "archived_double_zero_original": {
+      "error": "开度反馈超限：实测 0.00 mm，允许 65.44–67.44 mm",
+      "waits": 7,
+      "new_targets": [],
+      "stop_at_ms": 7.2,
+      "stop_calls": 1,
+      "usb_disable_calls": 1,
+      "reviewed": []
+    },
+    "archived_double_zero_candidate": {
+      "error": "开度反馈超限：实测 0.00 mm，允许 65.44–67.44 mm",
+      "waits": 7,
+      "new_targets": [],
+      "stop_at_ms": 7.2,
+      "stop_calls": 1,
+      "usb_disable_calls": 1,
+      "reviewed": []
+    },
+    "recovered_with_both_targets": {
+      "error": null,
+      "waits": 6,
+      "new_targets": [
+        {
+          "channel": "arm_target",
+          "after_bad_ms": 6.2,
+          "goal": null
+        },
+        {
+          "channel": "pika_target",
+          "after_bad_ms": 6.2,
+          "goal": 35.0
+        }
+      ],
+      "stop_at_ms": null,
+      "stop_calls": 0,
+      "usb_disable_calls": 0,
+      "reviewed": [
+        {
+          "kind": "negative",
+          "before_mm": 66.51557540379753,
+          "after_mm": 66.51557540379753
+        }
+      ]
+    },
+    "no_followup": {
+      "error": "Pika 负开度反馈复核超时（25 ms）",
+      "waits": 25,
+      "new_targets": [],
+      "stop_at_ms": 25.2,
+      "stop_calls": 1,
+      "usb_disable_calls": 1,
+      "reviewed": []
+    },
+    "late_return": {
+      "error": "Pika 负开度反馈复核超时（25 ms）",
+      "waits": 25,
+      "new_targets": [],
+      "stop_at_ms": 25.2,
+      "stop_calls": 1,
+      "usb_disable_calls": 1,
+      "reviewed": []
+    },
+    "near_deadline_return": {
+      "error": null,
+      "waits": 24,
+      "new_targets": [
+        {
+          "channel": "arm_target",
+          "after_bad_ms": 24.2,
+          "goal": null
+        }
+      ],
+      "stop_at_ms": null,
+      "stop_calls": 0,
+      "usb_disable_calls": 0,
+      "reviewed": [
+        {
+          "kind": "negative",
+          "before_mm": 66.51557540379753,
+          "after_mm": 66.51557540379753
+        }
+      ]
+    },
+    "lost_drive_on_bad": {
+      "error": "电机状态异常：实测 0x0",
+      "waits": 0,
+      "new_targets": [],
+      "stop_at_ms": 0.2,
+      "stop_calls": 1,
+      "usb_disable_calls": 1,
+      "reviewed": []
+    },
+    "lost_drive_on_return": {
+      "error": "电机状态异常：实测 0x0",
+      "waits": 6,
+      "new_targets": [],
+      "stop_at_ms": 6.2,
+      "stop_calls": 1,
+      "usb_disable_calls": 1,
+      "reviewed": []
+    },
+    "low_voltage": {
+      "error": "电机电压异常：实测 18.0 V",
+      "waits": 0,
+      "new_targets": [],
+      "stop_at_ms": 0.2,
+      "stop_calls": 1,
+      "usb_disable_calls": 1,
+      "reviewed": []
+    },
+    "negative_then_zero": {
+      "error": "开度反馈超限：实测 0.00 mm，允许 65.52–67.52 mm",
+      "waits": 6,
+      "new_targets": [],
+      "stop_at_ms": 6.2,
+      "stop_calls": 1,
+      "usb_disable_calls": 1,
+      "reviewed": []
+    },
+    "two_negatives": {
+      "error": "开度反馈超限：实测 -17.06 mm，允许 65.52–67.52 mm",
+      "waits": 6,
+      "new_targets": [],
+      "stop_at_ms": 6.2,
+      "stop_calls": 1,
+      "usb_disable_calls": 1,
+      "reviewed": []
+    },
+    "same_read_return": {
+      "error": "开度反馈超限：实测 -17.06 mm，允许 65.52–67.52 mm",
+      "waits": 0,
+      "new_targets": [],
+      "stop_at_ms": 0.2,
+      "stop_calls": 1,
+      "usb_disable_calls": 1,
+      "reviewed": []
+    },
+    "positive_out_of_range": {
+      "error": "开度反馈超限：实测 62.00 mm，允许 65.52–67.52 mm",
+      "waits": 0,
+      "new_targets": [],
+      "stop_at_ms": 0.2,
+      "stop_calls": 1,
+      "usb_disable_calls": 1,
+      "reviewed": []
+    },
+    "stale_after_recheck": {
+      "error": "USB 反馈复核后预测已过期",
+      "waits": 6,
+      "new_targets": [],
+      "stop_at_ms": 6.2,
+      "stop_calls": 1,
+      "usb_disable_calls": 1,
+      "reviewed": [
+        {
+          "kind": "negative",
+          "before_mm": 66.51557540379753,
+          "after_mm": 66.51557540379753
+        }
+      ]
+    },
+    "isolated_zero_existing": {
+      "error": null,
+      "waits": 18,
+      "new_targets": [
+        {
+          "channel": "arm_target",
+          "after_bad_ms": 18.2,
+          "goal": null
+        }
+      ],
+      "stop_at_ms": null,
+      "stop_calls": 0,
+      "usb_disable_calls": 0,
+      "reviewed": [
+        {
+          "kind": "zero",
+          "before_mm": 66.43478883388329,
+          "after_mm": 66.43478883388329
+        }
+      ]
+    },
+    "fault_between_arm_and_pika": {
+      "error": null,
+      "waits": 6,
+      "new_targets": [
+        {
+          "channel": "arm_target",
+          "after_bad_ms": -0.2,
+          "goal": null
+        },
+        {
+          "channel": "pika_target",
+          "after_bad_ms": 6.2,
+          "goal": 35.0
+        }
+      ],
+      "stop_at_ms": null,
+      "stop_calls": 0,
+      "usb_disable_calls": 0,
+      "reviewed": [
+        {
+          "kind": "negative",
+          "before_mm": 66.51557540379753,
+          "after_mm": 66.51557540379753
+        }
+      ]
+    },
+    "stale_pika_after_recheck": {
+      "error": "USB 反馈复核后夹爪目标已过期",
+      "waits": 6,
+      "new_targets": [
+        {
+          "channel": "arm_target",
+          "after_bad_ms": -0.2,
+          "goal": null
+        }
+      ],
+      "stop_at_ms": 6.2,
+      "stop_calls": 1,
+      "usb_disable_calls": 1,
+      "reviewed": [
+        {
+          "kind": "negative",
+          "before_mm": 66.51557540379753,
+          "after_mm": 66.51557540379753
+        }
+      ]
+    }
+  }
+}
