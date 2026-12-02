@@ -1,0 +1,215 @@
+--- a/capture.py
++++ b/capture.py
+@@ -220,6 +220,9 @@
+             last_pair = time.monotonic()
+
+             def publish(sample):
++                cutoff = getattr(panel, 'end_at_ns', None)
++                if cutoff is not None and sample[0] > cutoff:
++                    return
+                 recorder.publish(*sample)
+                 result['pairs'] += 1
+                 result['valid_feedback'] += sample[2] is not None
+@@ -230,7 +233,7 @@
+             try:
+                 if run is None:
+                     live.tail.open()
+-                print('录制已开始。按回车结束本条示教。', flush=True)
++                print('录制已开始。' if panel is not None else '录制已开始。按回车结束本条示教。', flush=True)
+                 if panel is not None:
+                     panel.started(destination, result['action_source'])
+                 while not (panel.end.is_set() if panel is not None else select.select([sys.stdin], [], [], 0)[0]):
+@@ -242,8 +245,9 @@
+                         raise RuntimeError('采集未收到连续同步帧，检查双相机和机械臂数据来源')
+                 if panel is None and sys.stdin.readline() == '':
+                     raise RuntimeError('操作终端已关闭')
+-                finished = time.monotonic_ns()
+-                while time.monotonic_ns() - finished <= 2 * LOG_SETTLE_NS:
++                finished = getattr(panel, 'end_at_ns', None) or time.monotonic_ns()
++                flush_start = time.monotonic_ns()
++                while time.monotonic_ns() - flush_start <= 2 * LOG_SETTLE_NS:
+                     for sample in live.samples(started, finished):
+                         publish(sample)
+                     rclpy.spin_once(recorder.node, timeout_sec=.02)
+@@ -254,6 +258,8 @@
+             print(f"同步帧 {result['pairs']}，有效反馈 {result['valid_feedback']}，有效动作 {result['valid_targets']}。", flush=True)
+             if not result['valid_targets']:
+                 print('本条没有观测到完整动作，只可用于诊断。', flush=True)
++            if panel is not None and hasattr(panel, 'label_ready'):
++                panel.label_ready.wait()
+             outcome = panel.outcome if panel is not None else input('示教结果 [s 成功 / f 失败 / a 中止] > ').strip().lower()
+             result['outcome'] = {'s': 'success', 'f': 'failed'}.get(outcome, 'aborted')
+     finally:
+--- a/capture_panel.py
++++ b/capture_panel.py
+@@ -17,6 +17,8 @@
+         self.commands = Queue()
+         self.events = Queue()
+         self.end = Event()
++        self.end_at_ns = None
++        self.label_ready = Event()
+         self.outcome = 'a'
+         self.cameras = {}
+         self.readings = (None, None)
+@@ -26,6 +28,11 @@
+     def started(self, destination, source):
+         self.source = source
+         self.events.put(('recording', f'录制中　{destination.name}'))
++
++    def stop_sampling(self):
++        if not self.end.is_set():
++            self.end_at_ns = time.monotonic_ns()
++            self.end.set()
+
+     def sample(self, sample, result):
+         self.readings = sample[2], sample[3]
+@@ -100,6 +107,73 @@
+     return f'{joints}      夹爪 {value["gripper_mm"]:.1f} mm    （{elapsed:.1f} 秒前）'
+
+
++def bind_pedal(root, press, release, long_hold):
++    """Consume Space before widget bindings while this recorder has keyboard focus."""
++    tag = 'PiPERRecorderPedal'
++    pressed_at = pending = hold_timer = last_up = None
++    release_at = None
++    action = None
++    interrupted = False
++
++    def cancel(timer):
++        if timer is not None:
++            root.after_cancel(timer)
++
++    def settle():
++        nonlocal pressed_at, pending, hold_timer, last_up, action, interrupted
++        cancel(hold_timer)
++        pending = hold_timer = None
++        if pressed_at is not None and action is not None and not interrupted:
++            release(action, ((release_at - pressed_at) & 0xffffffff) >= 1000)
++        last_up = release_at
++        pressed_at = action = None
++        interrupted = False
++
++    def down(event):
++        nonlocal pressed_at, pending, action, hold_timer
++        when = event.time
++        if pending is not None:
++            cancel(pending)
++            pending = None
++            # X11 can emit a release/press pair with the same timestamp on autorepeat.
++            if when == release_at:
++                return 'break'
++            settle()
++        if pressed_at is None and not interrupted:
++            pressed_at = when
++            if last_up is None or ((when - last_up) & 0xffffffff) >= 250:
++                action = press()
++                if action == 'label':
++                    hold_timer = root.after(1000, long_hold)
++        return 'break'
++
++    def up(event):
++        nonlocal pending, release_at
++        if pressed_at is not None or interrupted:
++            cancel(pending)
++            release_at = event.time
++            pending = root.after(60, settle)
++        return 'break'
++
++    def check_focus():
++        nonlocal interrupted, action, pending, hold_timer
++        if pressed_at is not None and not root.tk.call('focus', '-displayof', root):
++            cancel(pending)
++            cancel(hold_timer)
++            pending = hold_timer = action = None
++            interrupted = True
++
++    def attach(widget):
++        widget.bindtags((tag, *widget.bindtags()))
++        for child in widget.winfo_children():
++            attach(child)
++
++    attach(root)
++    root.bind_class(tag, '<KeyPress-space>', down)
++    root.bind_class(tag, '<KeyRelease-space>', up)
++    root.bind('<FocusOut>', lambda event: root.after_idle(check_focus), add='+')
++
++
+ def show(project, backend):
+     root = tk.Tk()
+     root.title('PiPER AgileX 示教采集台')
+@@ -133,10 +207,12 @@
+
+     def begin():
+         nonlocal mode
+-        if mode != 'idle':
++        if mode != 'idle' or start.instate(['disabled']):
+             return
+         mode = 'starting'
++        session.end_at_ns = None
+         session.end.clear()
++        session.label_ready.clear()
+         session.outcome = 'a'
+         status.config(text='正在启动录制')
+         session.commands.put(task.get().split()[0])
+@@ -144,11 +220,12 @@
+
+     def finish(outcome):
+         nonlocal mode
+-        if mode == 'recording':
++        if mode in ('recording', 'label'):
+             mode = 'saving'
+             status.config(text='正在结束并核对写入数量')
+             session.outcome = outcome
+-            session.end.set()
++            session.stop_sampling()
++            session.label_ready.set()
+             buttons(False)
+
+     start = ttk.Button(controls, text='开始录制', command=begin)
+@@ -159,14 +236,38 @@
+         btn.pack(side='left', padx=3)
+         ends.append(btn)
+
++    ttk.Label(box, text='脚踏录制　轻踩开始；录制中短踩记成功，长踩至少 1 秒记失败。').grid(
++        row=7, column=0, columnspan=2, sticky='w')
++
++    def pedal_down():
++        nonlocal mode
++        if mode == 'idle':
++            begin()
++        elif mode in ('recording', 'label'):
++            mode = 'label'
++            session.stop_sampling()
++            status.config(text='已停止取帧。短踩松脚记成功，按住 1 秒再松脚记失败。')
++            buttons(False)
++            return 'label'
++
++    def pedal_up(action, long):
++        if action == 'label' and mode == 'label':
++            finish('f' if long else 's')
++
++    def long_hold():
++        if mode == 'label':
++            status.config(text='已按满 1 秒，松脚保存为失败。')
++
++    bind_pedal(root, pedal_down, pedal_up, long_hold)
++
+     def buttons(ready):
+         start.config(state='normal' if mode == 'idle' and ready else 'disabled')
+         task.config(state='readonly' if mode == 'idle' else 'disabled')
+         for btn in ends:
+-            btn.config(state='normal' if mode == 'recording' else 'disabled')
++            btn.config(state='normal' if mode in ('recording', 'label') else 'disabled')
+
+     def close():
+-        if mode in ('starting', 'recording', 'saving'):
++        if mode in ('starting', 'recording', 'label', 'saving'):
+             status.config(text='请先结束本条录制，待保存完成后关闭窗口')
+             return
+         session.commands.put(None)
+@@ -211,4 +312,5 @@
+     finally:
+         session.commands.put(None)
+         session.end.set()
++        session.label_ready.set()
+         worker.join()
