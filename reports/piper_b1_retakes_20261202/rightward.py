@@ -13,7 +13,7 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def classify_episode(episode, flange, tip, axes):
+def classify_episode(episode, flange, tip, axes, all_directions=False):
     sidecar = (episode / 'alignment.jsonl').read_bytes()
     rows = [json.loads(line) for line in sidecar.splitlines()]
     summary = read(episode / 'episode_summary.json')
@@ -42,6 +42,7 @@ def classify_episode(episode, flange, tip, axes):
     counts = Counter()
     sliding = Counter()
     rightward = []
+    grid_windows = []
     for i in range(first + 7, min(closing - 7, len(rows) - 8)):
         gaps = np.diff(stamps[i - 7:i + 9])
         if min(goal[i:i + 8]) <= 55 or min(gaps) <= 0 or max(gaps) > 70_000_000:
@@ -57,25 +58,40 @@ def classify_episode(episode, flange, tip, axes):
         if (closing - 8 - i) % 8:
             continue
         counts[label] += 1
+        command = axes @ (target_xyz[i + 7 - first, :2] - xyz[i, :2])
+        if all_directions:
+            component = 0 if label in ('left', 'right') else 1
+            sign = 1 if label in ('right', 'near') else -1
+            grid_windows.append(dict(
+                direction=label, frame=i, start_s=round(relative[i], 3), end_s=round(relative[i+8], 3),
+                start_axis_error_mm=round(sign*offset[i, component], 2),
+                end_axis_error_mm=round(sign*offset[i+8, component], 2),
+                directed_move_mm=round(sign*(right, near)[component], 2), gain_mm=round(gain, 2),
+                directed_command_mm=round(sign*command[component], 2),
+                z_mm=round(xyz[i+8, 2]-xyz[i, 2], 2)))
         if label == 'right' and offset[i, 0] > 0:
-            command = axes @ (target_xyz[i + 7 - first, :2] - xyz[i, :2])
             rightward.append(dict(frame=i, start_s=round(relative[i], 3), end_s=round(relative[i + 8], 3),
                                   right_mm=round(right, 2), gain_mm=round(gain, 2),
                                   left_offset_mm=round(offset[i, 0], 2),
                                   end_left_offset_mm=round(offset[i + 8, 0], 2),
                                   near_mm=round(near, 2), z_mm=round(xyz[i + 8, 2]-xyz[i, 2], 2),
                                   command_right_mm=round(command[0], 2)))
-    return dict(id=episode.name, hash=hashlib.sha256(sidecar).hexdigest(), frames=len(rows), first=first,
+    result = dict(id=episode.name, hash=hashlib.sha256(sidecar).hexdigest(), frames=len(rows), first=first,
                 close_frame=closing, close_s=round(relative[closing], 3), contact_frame=contact,
                 first_left_offset_mm=round(offset[first, 0], 2), first_near_error_mm=round(offset[first, 1], 2),
                 counts=dict(counts), sliding=dict(sliding), rightward=rightward,
                 max_target_mm=round(float(np.nanmax(goal)), 2))
+    if all_directions:
+        result['grid_windows'] = grid_windows
+        result['release_seen'] = bool(np.any(goal[contact + 1:] > 55))
+    return result
 
 
 def main():
     cli = argparse.ArgumentParser()
     cli.add_argument('root', type=Path)
     cli.add_argument('ids', nargs='+')
+    cli.add_argument('--all-directions', action='store_true')
     args = cli.parse_args()
     diagnostics = args.root / 'offline_diagnostics'
     geom = read(diagnostics / 'b1_vision_contrasts_20261124/final.json')['geometry']
@@ -87,7 +103,7 @@ def main():
     cfg = read(args.root / 'piper_test_console_pika_b1_full_v1/profiles.json')['B1-ode50-spatial-20261201']
     assert hashlib.sha256(path.read_bytes()).hexdigest() == cfg['alignment']['spatial_envelope']['geometry_sha256']
     fk = runpy.run_path(str(path))['flange']
-    results = [classify_episode(args.root / 'recordings' / name, fk, geom['tip_mm'], np.stack([right, near]))
+    results = [classify_episode(args.root / 'recordings' / name, fk, geom['tip_mm'], np.stack([right, near]), args.all_directions)
                for name in args.ids]
     print(json.dumps(results, indent=2, allow_nan=False))
 
