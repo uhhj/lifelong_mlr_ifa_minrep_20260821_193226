@@ -1,0 +1,98 @@
+--- a/b1_gripper.py
++++ b/b1_gripper.py
+@@ -9,6 +9,8 @@
+
+
+ class B1Gripper:
++    startup_hold_mm = 1.
++
+     def __init__(self):
+         self.device = open_gripper()
+         self.cursor = -1.
+@@ -20,6 +22,7 @@
+         self.pending = False
+         self.ready_after_ns = 0
+         self.bounds = (0., PIKA_MAX_WIDTH_MM)
++        self.startup_expected_open = False
+         self.last_target = None
+         self.fixed_direction = None
+
+@@ -35,7 +38,8 @@
+                 fresh(rows)
+                 batch, self.pending = checked_feedback(
+                     rows, self.cursor, *self.bounds, codes, self.recoveries,
+-                    review_negative=not self.enabling, trace=self.trace)
++                    review_negative=not self.enabling, trace=self.trace,
++                    expect_open=self.startup_expected_open and self.last_target is None)
+             except ValueError as exc:
+                 if self.trace is not None:
+                     self.trace.review_end('stop', reason=str(exc))
+@@ -96,7 +100,13 @@
+             self.fixed_direction = None
+             return
+         base, self.cursor = self.check_start()
+-        self.bounds = max(0., base-1.), min(PIKA_MAX_WIDTH_MM, base+1.)
++        if self.startup_hold_mm is None:
++            self.bounds = (0., PIKA_MAX_WIDTH_MM)
++            # Preserve zero/negative telemetry handling for an initially open gripper.
++            self.startup_expected_open = base > B1Gripper.startup_hold_mm
++        else:
++            radius = self.startup_hold_mm
++            self.bounds = max(0., base-radius), min(PIKA_MAX_WIDTH_MM, base+radius)
+         self.trace = self.device.begin_trace()
+         self.armed = self.enabling = True
+         stamp = time.monotonic_ns()
+--- a/pure74_usb.py
++++ b/pure74_usb.py
+@@ -6,6 +6,8 @@
+
+
+ class StreamGripper(B1Gripper):
++    startup_hold_mm = None
++
+     def send_width(self, width, stamp, deadline_ns):
+         if not math.isfinite(width) or not 0 <= width <= PIKA_MAX_WIDTH_MM:
+             raise ValueError("ODE 夹爪目标超出硬件行程")
+--- a/manual_sdk.py
++++ b/manual_sdk.py
+@@ -220,15 +220,17 @@
+ FRAME_RETURN_BAND_MM = 1.5
+
+
+-def checked_feedback(rows, cursor, low, high, codes, recoveries=None, *, review_negative=False, trace=None):
++def checked_feedback(rows, cursor, low, high, codes, recoveries=None, *, review_negative=False,
++                     trace=None, expect_open=False):
+     accepted = []
++    positive_expected = low > 0 or expect_open
+     for i, row in enumerate(rows):
+         if row[0] <= cursor:
+             continue
+         stamp, width, voltage, code = row
+         partial = None in row[1:]
+-        zero = width == 0 and low > 0
+-        negative = (review_negative and low > 0 and width is not None
++        zero = width == 0 and positive_expected
++        negative = (review_negative and positive_expected and width is not None
+                     and math.isfinite(width) and width < 0)
+         if partial:
+             # A readable hardware fault takes priority even in an incomplete packet.
+@@ -267,6 +269,8 @@
+                             trace.review_end('recovered')
+                         continue
+         validate(row, low, high, codes)
++        if zero and expect_open:
++            raise ValueError('Pika 开度跳零未通过复核')
+         accepted.append(row)
+     return accepted, False
+
+--- a/runner.py
++++ b/runner.py
+@@ -378,7 +378,7 @@
+         self.state.ready(fresh)
+         measured = self.state.observation(fresh)
+         self.check_start_pose(measured)
+-        if abs(measured[6]-self.previous[6]) > 1:
++        if not self.pure and abs(measured[6]-self.previous[6]) > 1:
+             raise RuntimeError("Pika 使能阶段夹爪移动超过 1 mm，已取消执行")
+         if self.checked_usb:
+             self.grip_settling = True

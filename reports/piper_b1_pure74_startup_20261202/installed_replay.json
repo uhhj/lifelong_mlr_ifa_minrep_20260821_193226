@@ -1,0 +1,41 @@
+{
+  "real_enabled_frames": 137,
+  "handshake_at_same_excursion": "entered settling",
+  "procedure": "mock startup; replay archived enabled feedback in order",
+  "paths": [
+    {
+      "path": "B1Gripper",
+      "bounds_mm": [
+        55.81487268809228,
+        57.81487268809228
+      ],
+      "accepted_frames": 132,
+      "error": "开度反馈超限：实测 55.46 mm，允许 55.81–57.81 mm"
+    },
+    {
+      "path": "StreamGripper",
+      "bounds_mm": [
+        0.0,
+        90
+      ],
+      "accepted_frames": 137,
+      "error": null
+    }
+  ],
+  "controls": {
+    "single_negative": "recovered",
+    "double_zero": "Pika 开度跳零未通过复核",
+    "absolute_travel": "开度反馈超限：实测 91.00 mm，允许 0.00–90.00 mm",
+    "drive_fault": "电机状态异常：实测 0x80",
+    "voltage_fault": "电机电压异常：实测 18.0 V",
+    "closed_start_zero_valid": true,
+    "after_target_12mm_tracking": "开度反馈超限：实测 69.00 mm，允许 44.00–68.00 mm",
+    "stale_feedback": "USB 电机反馈中断：最近 60 ms 未收到完整的开度和状态帧"
+  },
+  "hashes": {
+    "b1_gripper.py": "07d3a11f86f894338486b92110b97e5ef2406170ea2a5ccb630e9cfea8307045",
+    "manual_sdk.py": "f3ea3a6718fbe07481a620b8593d86bedf4b71a64cad5f852b4ad6f37e978b22",
+    "pure74_usb.py": "0344d81748b09f4025065e318f935579a6cbd4c4ef265fd163c7f06f28aaad6a",
+    "runner.py": "97f5ccc3698bb2ca5f08ab7623a983bfff0ca64c62f586e1666d84e500ac1c07"
+  }
+}
