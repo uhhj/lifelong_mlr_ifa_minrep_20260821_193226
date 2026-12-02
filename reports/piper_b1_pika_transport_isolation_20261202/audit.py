@@ -5,6 +5,7 @@ import bisect
 from collections import Counter
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import statistics
@@ -72,6 +73,17 @@ def gs_packet(packet):
     return echo, can_id, packet[76:84]
 
 
+def capture_drop_count(stderr, window_end_ns):
+    with stderr.open("r") as fh:
+        lines = fh.read().splitlines()
+        stat = os.fstat(fh.fileno())
+    if not lines or stat.st_mtime_ns < window_end_ns:
+        return None
+    # tcpdump prints three final lines, or one cumulative SIGUSR1 status line while running.
+    match = re.fullmatch(r"(?:tcpdump: \d+ packets? captured, \d+ packets? received by filter, )?(\d+) packets? dropped by kernel", lines[-1])
+    return int(match[1]) if match else None
+
+
 def command_window(pair, session):
     path = pair / "can-usb.pcap"
     if not path.exists():
@@ -85,6 +97,8 @@ def command_window(pair, session):
     counts = Counter()
     anchors = []
     for t, raw in packets(path):
+        if t > end + 100_000_000:
+            break
         if raw[11] != dev:
             raise ValueError("Wrong gs_usb device")
         parsed = gs_packet(raw)
@@ -101,7 +115,7 @@ def command_window(pair, session):
     nearby = [t for t in anchors if begin-100_000_000 <= t <= end+100_000_000]
     bracketed = bool(nearby and nearby[0] <= begin <= end <= nearby[-1])
     largest_gap = max((b-a for a,b in zip(nearby,nearby[1:])),default=0)
-    clean = "0 packets dropped by kernel" in (pair / "can-usb.stderr").read_text().splitlines()
+    clean = capture_drop_count(pair / "can-usb.stderr", end) == 0
     confirmed = bracketed and largest_gap <= 50_000_000 and clean
     return dict(coverage="bracketed" if confirmed else "incomplete",
                 max_anchor_gap_ms=round(largest_gap/1e6,3), zero_kernel_drops=clean,
