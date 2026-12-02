@@ -71,8 +71,8 @@ with (pair / "pika.pcap").open("rb") as fh:
                 usb_in.extend(packet[64:])
 
 cmds = [r for r in out if r["command"] == 0x16]
-assert len(cmds) == len(goals) == 44 and not pending and all(r["status"] == 0 for r in out)
-assert [r["command"] for r in out] == [11] + [22]*44 + [10]
+assert len(cmds) == len(goals) and goals and not pending and all(r["status"] == 0 for r in out)
+assert [r["command"] for r in out] == [11] + [22]*len(goals) + [10]
 assert out[0]["t"] < cmds[0]["t"] < cmds[-1]["t"] < stop["mono_ns"] + offset < out[-1]["t"]
 timing = [(c["t"] - (g["mono_ns"] + offset))/1e6 for c,g in zip(cmds,goals)]
 assert max(map(abs,timing)) < 20
@@ -80,10 +80,11 @@ devices = [width(c["value"]) for c in cmds]
 goal_errors = [abs(w - g["goal_mm"]) for w,g in zip(devices,goals)]
 assert max(goal_errors) <= .021
 can = Counter()
+can_width_pre, can_width_late = [], []
 can_after_window = False
 with (pair / "can.log").open() as fh:
     for line in fh:
-        m = re.match(r"\((\d+)\.(\d+)\)\s+can0\s+([0-9A-F]+)#",line)
+        m = re.match(r"\((\d+)\.(\d+)\)\s+can0\s+([0-9A-F]+)#([0-9A-F]*)",line)
         if not m:
             continue
         ns = int(m[1])*10**9 + int(m[2].ljust(9,"0"))
@@ -92,7 +93,15 @@ with (pair / "can.log").open() as fh:
             can_after_window = True
             break
         can[m[3]] += 1
+        if m[3] == "2A8" and len(m[4]) == 16:
+            width_can = int.from_bytes(bytes.fromhex(m[4][:8]), "big", signed=True) / 1000
+            dt_ms = (ns - offset - stop["mono_ns"]) / 1e6
+            if -80 <= dt_ms <= -50:
+                can_width_pre.append(width_can)
+            if -10 <= dt_ms < 0:
+                can_width_late.append(width_can)
 assert can_after_window and can["2A1"] and can["2A8"]
+assert can_width_pre and can_width_late
 terminal=[]
 terminal_seen_on_usb = []
 for r in trace:
@@ -113,9 +122,13 @@ print(json.dumps(dict(
     usb_enable=1, usb_positions=len(cmds), usb_disable=1, usb_feedback_payloads=rx_payloads,
     sdk_sent=len(goals), last_sdk_mm=goals[-1]["goal_mm"],
     usb_target_range_mm=[round(min(devices),3),round(max(devices),3)], last_usb_mm=round(devices[-1],3),
+    last_eight_sdk_targets_mm=[round(g["goal_mm"],3) for g in goals[-8:]],
+    last_eight_usb_targets_mm=[round(w,3) for w in devices[-8:]],
     maximum_sdk_usb_difference_mm=round(max(goal_errors),4),
     usb_submit_minus_logged_write_end_ms=[round(min(timing),3),round(max(timing),3)],
-    can_counts=dict(can), last_feedback=terminal, terminal_reports_found_in_usb_payloads=sum(terminal_seen_on_usb),
+    can_counts=dict(can), can_2a8_at_minus_80_to_minus_50_ms=[min(can_width_pre),max(can_width_pre)],
+    can_2a8_at_minus_10_to_stop_ms=[min(can_width_late),max(can_width_late)],
+    last_feedback=terminal, terminal_reports_found_in_usb_payloads=sum(terminal_seen_on_usb),
     application_trace_complete=trace[-1]["complete"],
     capture_covers_usb_stop=out[-1]["status"]==0, usb_packet_beyond_audit_window=usb_after_window
 ),indent=2,ensure_ascii=False))
