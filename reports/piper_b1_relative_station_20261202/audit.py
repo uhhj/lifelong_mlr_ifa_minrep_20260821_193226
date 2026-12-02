@@ -52,6 +52,11 @@ def audit(directory):
         assert all(item['recent'][field]['positive'] == 20 for field in (
             'far_offset_mm', 'eighth_step_far_mm', 'eighth_step_distance_reduction_mm'))
     assert live['session'] != second['session']
+    field = read(directory, 'field_end.json')
+    assert field['session'] == second['session'] and field['confirmed'] == 1
+    assert field['gripper_phase_counts'] == {'approach': field['actual_dispatches']}
+    assert 0 < field['close_intent_frames'] < field['actual_dispatches'] and 'STOP' in field['detail']
+    assert field['pika_event_goals'] == field['intent_frames_with_alignment'] == 0
     print(f"{key}: 6 archived windows, {ik['targets']} solver targets, 20 recent plans per preview in 2 sessions")
 
 
