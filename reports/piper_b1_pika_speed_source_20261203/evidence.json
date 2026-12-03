@@ -1,0 +1,85 @@
+{
+  "driver_sha256": "12b2d1d054db45dd951f5285e528361d65f1e1fee6a0e63f4c394ca8f0f1f22f",
+  "hardware_trials": 0,
+  "hardware_velocity_bound_verified": false,
+  "launch": {
+    "open_multi_gripper.launch": {
+      "ctrl_rate": "50",
+      "mit_mode": "true",
+      "motor_current_limit": "1000"
+    },
+    "open_sensor_gripper.launch": {
+      "ctrl_rate": "50",
+      "mit_mode": "true",
+      "motor_current_limit": "1000"
+    },
+    "open_single_gripper.launch": {
+      "ctrl_rate": "50",
+      "mit_mode": "true",
+      "motor_current_limit": "1000"
+    }
+  },
+  "memory_cases_at_84_mm": [
+    {
+      "case": "default_zero",
+      "command_bytes": [
+        "17 a0 e1 b7 3f 0d 0a"
+      ],
+      "message_value": 0
+    },
+    {
+      "case": "exact_binary",
+      "command_bytes": [
+        "0d 00 00 80 3e 00 00 80 3e 0d 0a",
+        "17 a0 e1 b7 3f 0d 0a"
+      ],
+      "message_value": 0.25
+    },
+    {
+      "case": "repeat_exact",
+      "command_bytes": [
+        "17 a0 e1 b7 3f 0d 0a"
+      ],
+      "message_value": 0.25
+    },
+    {
+      "case": "zero_after_nonzero",
+      "command_bytes": [
+        "17 a0 e1 b7 3f 0d 0a"
+      ],
+      "message_value": 0
+    },
+    {
+      "case": "decimal_low",
+      "command_bytes": [
+        "0d cd cc 4c 3e cd cc 4c 3e 0d 0a",
+        "17 a0 e1 b7 3f 0d 0a"
+      ],
+      "message_value": 0.2
+    },
+    {
+      "case": "repeat_decimal_low",
+      "command_bytes": [
+        "0d cd cc 4c 3e cd cc 4c 3e 0d 0a",
+        "17 a0 e1 b7 3f 0d 0a"
+      ],
+      "message_value": 0.2
+    },
+    {
+      "case": "decimal_high",
+      "command_bytes": [
+        "0d 9a 99 19 3f 9a 99 19 3f 0d 0a",
+        "17 a0 e1 b7 3f 0d 0a"
+      ],
+      "message_value": 0.6
+    },
+    {
+      "case": "repeat_decimal_high",
+      "command_bytes": [
+        "0d 9a 99 19 3f 9a 99 19 3f 0d 0a",
+        "17 a0 e1 b7 3f 0d 0a"
+      ],
+      "message_value": 0.6
+    }
+  ]
+}
