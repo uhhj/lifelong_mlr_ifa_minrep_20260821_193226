@@ -1,0 +1,160 @@
+{
+  "stock": {
+    "result": "recovered",
+    "next_good_ms": 7.372,
+    "replayed_order": [
+      "bad:misspelled_Position",
+      0.6926
+    ],
+    "actual_historical_disable_after_first_bad_ms": 5.123,
+    "position_writes_during_hold": 0,
+    "counts": {
+      "misspelled_Position": 1
+    },
+    "events": [
+      {
+        "t_ms": -0.0,
+        "event": "bad_motor_report",
+        "kind": "misspelled_Position",
+        "detail": "'Position'",
+        "count": 1
+      },
+      {
+        "t_ms": -0.0,
+        "event": "strict_hold",
+        "kind": "misspelled_Position"
+      },
+      {
+        "t_ms": -0.0,
+        "event": "strict_withheld",
+        "opcode": 23
+      },
+      {
+        "t_ms": 7.372,
+        "event": "strict_hold_end",
+        "ms": 7.372,
+        "recovered": true,
+        "mm": 35.153515601479796
+      },
+      {
+        "t_ms": 7.372,
+        "event": "strict_tx",
+        "opcode": 23
+      }
+    ]
+  },
+  "strict": {
+    "result": "consecutive invalid motor reports",
+    "next_good_ms": 11.963,
+    "replayed_order": [
+      -2.0,
+      "bad:truncated_or_invalid_json",
+      0.69
+    ],
+    "actual_historical_disable_after_first_bad_ms": 0.196,
+    "position_writes_during_hold": 0,
+    "counts": {
+      "angle_out_of_range": 1,
+      "truncated_or_invalid_json": 1
+    },
+    "events": [
+      {
+        "t_ms": 0.0,
+        "event": "bad_motor_report",
+        "kind": "angle_out_of_range",
+        "detail": "angle=-2.0, speed=0.0",
+        "count": 1
+      },
+      {
+        "t_ms": 0.0,
+        "event": "strict_hold",
+        "kind": "angle_out_of_range"
+      },
+      {
+        "t_ms": 0.0,
+        "event": "strict_withheld",
+        "opcode": 23
+      },
+      {
+        "t_ms": 6.812,
+        "event": "bad_motor_report",
+        "kind": "truncated_or_invalid_json",
+        "detail": "",
+        "count": 1
+      },
+      {
+        "t_ms": 6.812,
+        "event": "strict_stop",
+        "reason": "consecutive invalid motor reports"
+      },
+      {
+        "t_ms": 11.963,
+        "event": "strict_hold_end",
+        "ms": 11.963,
+        "recovered": false,
+        "mm": 34.991621621351484
+      }
+    ]
+  },
+  "isolated_negative_counterfactual": {
+    "result": "recovered",
+    "next_good_ms": 11.963,
+    "replayed_order": [
+      -2.0,
+      0.69
+    ],
+    "actual_historical_disable_after_first_bad_ms": 0.196,
+    "position_writes_during_hold": 0,
+    "counts": {
+      "angle_out_of_range": 1
+    },
+    "events": [
+      {
+        "t_ms": 0.0,
+        "event": "bad_motor_report",
+        "kind": "angle_out_of_range",
+        "detail": "angle=-2.0, speed=0.0",
+        "count": 1
+      },
+      {
+        "t_ms": 0.0,
+        "event": "strict_hold",
+        "kind": "angle_out_of_range"
+      },
+      {
+        "t_ms": 0.0,
+        "event": "strict_withheld",
+        "opcode": 23
+      },
+      {
+        "t_ms": 11.963,
+        "event": "strict_hold_end",
+        "ms": 11.963,
+        "recovered": true,
+        "mm": 34.991621621351484
+      },
+      {
+        "t_ms": 11.963,
+        "event": "strict_tx",
+        "opcode": 23
+      }
+    ]
+  },
+  "injections": {
+    "two_out_of_range": "consecutive invalid motor reports",
+    "missing_then_out_of_range": "consecutive invalid motor reports",
+    "timeout": "25 ms without a fresh complete report",
+    "reverse_speed": "reverse response",
+    "reverse_displacement": "reverse response",
+    "valid_zero": "valid position beyond 0.9 mm overshoot guard",
+    "status_during_bad_angle": "out-of-range angle with motion or abnormal drive",
+    "voltage_during_bad_angle": "out-of-range angle with motion or abnormal drive",
+    "moving_bad_angle": "out-of-range angle with motion or abnormal drive",
+    "within_tolerance": "recovered",
+    "corrupt_with_reverse_speed": "reverse response"
+  },
+  "sha256": {
+    "wire.pcap:posvel_steps_2wBd": "9f87bad4e91731617a96b3d6607793ca2d03237344c5f6753d8e267249c270d0",
+    "wire.pcap:posvel_steps_xtPE": "3187b4d9e9a23b6a12aec5115a3080b75fbda3704a2ff64d25ed10cb060acbfe"
+  }
+}
