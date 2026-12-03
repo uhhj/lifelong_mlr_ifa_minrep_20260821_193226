@@ -1,0 +1,77 @@
+{
+  "training_episodes": 74,
+  "validation_episodes": 0,
+  "complete_epochs": 50,
+  "steps": 25200,
+  "samples_per_epoch": 16126,
+  "elapsed_epoch_seconds": 4808.070000000001,
+  "config": {
+    "image_size": 128,
+    "crop_size": 112,
+    "history_steps": 8,
+    "action_steps": 8,
+    "hidden_dim": 1732,
+    "num_layers": 4,
+    "cond_dim": 512,
+    "side_head": 12,
+    "side_hidden": 256,
+    "field_use_s": true,
+    "cond_use_s": false,
+    "solver": "rk4",
+    "vel_scale": 0.05,
+    "perturb_prob": 0.5,
+    "perturb_decay": 0.7,
+    "seed": 42,
+    "epochs": 50,
+    "cosine_schedule_epochs": 100,
+    "batch_size": 32,
+    "lr": 0.0001,
+    "warmup": 500,
+    "original_commit": "a0ea1372fb0b0a89d6e8d8d45709a8e847133b4d",
+    "cameras": [
+      "overhead",
+      "wrist"
+    ],
+    "continuous_units": [
+      "rad",
+      "rad",
+      "rad",
+      "rad",
+      "rad",
+      "rad",
+      "mm"
+    ],
+    "task": "B1",
+    "single_instruction": "Pick up the wooden block and place it in the blue dish on the left.",
+    "spatial_variant": "B1 measured-state anchor, shared temporal crop and fixed workspace ROI",
+    "flange_tip_mm": [
+      11.359578220352521,
+      2.539541747091103,
+      198.68010113799787
+    ],
+    "spatial_supervision_sha256": "f47dd1ecc7b7760372247dcdd126ff9a9024e4a7a70c01506c79fa60e3627076"
+  },
+  "trainable_parameters": 46717985,
+  "source_sha256": {
+    "manifest.json": "7419b019b5efb4c6cd7ae2829a97d6ca5d1063178faa41b5533dec0c936e7205",
+    "supervision.npz": "f47dd1ecc7b7760372247dcdd126ff9a9024e4a7a70c01506c79fa60e3627076",
+    "spatial74_policy.py": "f63a634951d7d730cc848ebf8060ec3762faad5d6e537770e86971e34f750dc1",
+    "train74.py": "1afc8a34b8e5a625e3794ea5f631bf79dc30c546696a1b8871f7c48a0c646a68",
+    "prepare_candidate.py": "82e947b5e5e43e9358f3872332a0a5caa9072d8637979c3ec781846dee245a26",
+    "placement_replay.py": "cd4d051a71619b3631d7884c4ac0b924ec80e46568ca96e8018d8a19f9b3666e",
+    "run/epochs.json": "6220b1c74852a53cbf7cc06d6ae76ba46b206fb2ec8ca2c7f5acc4cef46e6a19"
+  },
+  "candidate_sha256": "5c27d3eb3b9b2b92ae82e7a93cb5d55bf063f74afde339841737d26ee00ce4d2",
+  "baseline_sha256": "2985d4582e076d6c7ebc6b49fee5528bb6f64571ce49a8b2aa71eb8015d3610e",
+  "roi_ltrb_input128": [
+    0,
+    30,
+    120,
+    122
+  ],
+  "proprioception_frames": 1,
+  "camera_frames": 8,
+  "integration_anchor": "current_measured_state",
+  "crop_offsets_shared_within_each_view": true,
+  "recorded_checkpoints_published": false
+}
