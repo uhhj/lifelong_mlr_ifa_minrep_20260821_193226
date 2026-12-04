@@ -16,7 +16,7 @@ def read_json(path):
     return json.loads(path.read_bytes())
 
 
-def verify_rx(archive, stem):
+def verify_rx(archive, stem, expected_angle=0.7698):
     sample = read_json(archive / (stem + ".json"))
     raw = (archive / (stem + ".raw")).read_bytes()
     assert hashlib.sha256(raw).hexdigest() == sample["raw_sha256"]
@@ -31,7 +31,7 @@ def verify_rx(archive, stem):
         except (KeyError, TypeError, ValueError):
             continue
     assert len(readings) == sample["reports"]
-    assert set(readings) == {(0.7698, 0.0, "0x00", 24.2)}
+    assert set(readings) == {(expected_angle, 0.0, "0x00", 24.2)}
     tz = timezone(timedelta(hours=8))
     def local(stamp):
         return datetime.fromtimestamp(stamp / 1e9, tz).isoformat(timespec="milliseconds")
@@ -60,7 +60,16 @@ def verify_sim(archive):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
+    parser.add_argument("--closed", type=Path, help="Check the subsequent disabled endpoint against the last open sample.")
     args = parser.parse_args()
+    if args.closed:
+        before = verify_rx(args.archive, "photo_check")
+        after = verify_rx(args.closed, "closed", expected_angle=0.0134)
+        assert before["end"] < after["start"]
+        assert read_json(args.closed / "axes_before.json") == [[60, 12, 0, 0]] * 6
+        print(json.dumps({"before": before, "after": after,
+                          "width_decrease_mm": round(before["width_mm"] - after["width_mm"], 4)}, indent=2))
+        return
     axes = read_json(args.archive / "initial_axes.json")
     assert axes == [[60, 12, 0, 0]] * 6
     results = {"actual_passive_rx": [verify_rx(args.archive, name) for name in ("ready2", "photo_check")],
