@@ -1,0 +1,113 @@
+{
+  "today": {
+    "raw_order": [
+      {
+        "ms": 0.0,
+        "event": "angle=-0.0"
+      },
+      {
+        "ms": 6.955,
+        "event": "unframed_bytes"
+      },
+      {
+        "ms": 13.036,
+        "event": "truncated_or_invalid_json"
+      },
+      {
+        "ms": 18.29,
+        "event": "angle=0.7694"
+      }
+    ],
+    "real": {
+      "fault": "consecutive invalid motor reports",
+      "disable_from_first_ms": 6.955,
+      "held_at_ms": [
+        0.0,
+        6.955
+      ],
+      "positions_during_review": 0,
+      "accepted_width_mm": 40.0153,
+      "position_write_times_ms": []
+    },
+    "isolated_counterfactual": {
+      "fault": null,
+      "disable_from_first_ms": null,
+      "held_at_ms": [
+        0.0
+      ],
+      "positions_during_review": 0,
+      "accepted_width_mm": 40.0153,
+      "position_write_times_ms": [
+        18.29
+      ]
+    },
+    "freshness_timeout": {
+      "fault": "25 ms without a fresh complete report",
+      "disable_from_first_ms": 19.01,
+      "held_at_ms": [
+        0.0
+      ],
+      "positions_during_review": 0,
+      "accepted_width_mm": 40.0153,
+      "position_write_times_ms": []
+    }
+  },
+  "archived_double_zero": {
+    "fault": "consecutive invalid motor reports",
+    "disable_from_first_ms": 6.406,
+    "held_at_ms": [
+      0.0,
+      6.406312
+    ],
+    "positions_during_review": 0,
+    "accepted_width_mm": 66.4348,
+    "position_write_times_ms": []
+  },
+  "physical_regression": {
+    "close15": {
+      "ms": 20.534,
+      "width_mm": 25.7603,
+      "speed_rad_s": 1.547,
+      "reason": "reverse response"
+    },
+    "close40": {
+      "ms": 19.871,
+      "width_mm": 59.4957,
+      "speed_rad_s": 0.83,
+      "reason": "reverse response"
+    },
+    "open60": {
+      "ms": 28.852,
+      "width_mm": 54.7619,
+      "speed_rad_s": 3.14,
+      "reason": "speed exceeded 2 rad/s"
+    }
+  },
+  "directed_fault_checks": {
+    "nonzero_jump_returns": "recovered",
+    "next_frame_outside_reference": "jump review did not return to the last valid width",
+    "two_nonzero_jumps": "consecutive invalid motor reports",
+    "jump_with_reverse_velocity": "reverse response",
+    "jump_with_overspeed": "speed exceeded 2 rad/s",
+    "jump_with_undervoltage": "drive state, voltage or encoder range",
+    "jump_with_fault_status": "drive state, voltage or encoder range"
+  },
+  "no_motion_retries": {
+    "first_eight_retry_count": 0,
+    "last_repeats_ms": [
+      201.641,
+      401.759
+    ],
+    "hypothetical_disable_ms": 603.974
+  },
+  "synthetic_retry": {
+    "position_writes": 2,
+    "repeat_ms": 235.0,
+    "repeat_during_hold": false
+  },
+  "hashes": {
+    "today": "48556a1196268619754358228c8677deb80c296323d19f8375488a3c8b815a92",
+    "double": "5e73fab6a13c25d7b7e6615e52651d88250d91148bc9f6cad277fd99f6554076",
+    "stall": "9936471abdba72d2715868e9986e7b55594eb4bc37e7fa5ce25f7b3973bf1dab"
+  }
+}
