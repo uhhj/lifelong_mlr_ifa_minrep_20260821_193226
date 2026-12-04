@@ -1,0 +1,20 @@
+--- a/runner.py
++++ b/runner.py
+@@ -283,6 +283,9 @@
+         self.aligned_b1 = bool(profile and profile.get('sha256') in FIXED_B1_PROFILES.values())
+         self.pure = bool(profile and profile.get("execution_mode") == "raw_ode_7")
+         self.six = bool(profile and profile.get("execution_mode")=="native_six")
++        if self.six:
++            from binary17 import Binary17Preview
++            self.jaw_preview = Binary17Preview()
+         self.checked_usb = self.pure or self.aligned_b1
+         self.gripper = None
+         self.spatial_height_limit = None
+@@ -522,4 +525,7 @@
+             self.last_dispatch_stamp=stamp
+             self.last_sent=now
+             row.update(mode="execute",sent=target,measured_at_send=measured,pika_target_mm=None if self.six else (goal if self.aligned_b1 else target[6]))
++        if self.six:
++            row["pika_17_preview"] = self.jaw_preview.observe(
++                (row["mode"], self.started), stamp, msg["p"][6], msg["q"][6])
+         self.log(row)
