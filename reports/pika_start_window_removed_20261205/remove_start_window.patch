@@ -1,0 +1,25 @@
+--- a/agilex_data_tools/piper_test_console_pika_b1_full_v1/binary17.py
++++ b/agilex_data_tools/piper_test_console_pika_b1_full_v1/binary17.py
+@@ -23,2 +23,2 @@
+-        if not math.isfinite(observed) or abs(observed - OPEN_MM) > 1:
+-            raise ValueError("initial width not at open target")
++        if not math.isfinite(observed):
++            raise ValueError("initial width feedback is not finite")
+@@ -99 +99 @@
+-            if not math.isfinite(measured_mm) or abs(measured_mm-OPEN_MM) > 1:
++            if not math.isfinite(measured_mm):
+--- a/agilex_data_tools/piper_test_console_pika_b1_full_v1/pika_binary_usb.py
++++ b/agilex_data_tools/piper_test_console_pika_b1_full_v1/pika_binary_usb.py
+@@ -24 +23,0 @@
+-START_TOLERANCE_MM = .65
+@@ -150,4 +148,0 @@
+-            lo, hi = OPEN_MM-START_TOLERANCE_MM, OPEN_MM+START_TOLERANCE_MM
+-            if not lo <= current_mm <= hi:
+-                raise ValueError(f"Pika 实测开度 {current_mm:.2f} mm，实体夹爪起步要求 "
+-                                 f"{lo:.2f}–{hi:.2f} mm")
+@@ -155 +150 @@
+-                    or any(code != 0 or not lo <= mm <= hi or abs(speed) > .1
++                    or any(code != 0 or abs(speed) > .1
+@@ -157 +152 @@
+-                raise ValueError("Pika 起始需在 66 mm 附近、静止且失能")
++                raise ValueError("Pika 起始需要新鲜、静止且失能的反馈")
