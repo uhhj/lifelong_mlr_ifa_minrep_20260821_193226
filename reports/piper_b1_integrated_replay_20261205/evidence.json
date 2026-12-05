@@ -1,0 +1,415 @@
+{
+  "hardware_commands": 0,
+  "actual_guard_socket": true,
+  "serial_transport": "pseudoterminal",
+  "scenarios": {
+    "preview_only": {
+      "result": "已结束只读预测",
+      "final_outcome": "preview",
+      "outcomes": {
+        "preview": 1,
+        "prediction": 22,
+        "end": 1
+      },
+      "arm_goals": 0,
+      "virtual_pika_targets": [],
+      "can_stop_ack": false,
+      "usb_disable_confirmed": false,
+      "timeline_ms": {
+        "ui_close": 1092.58
+      }
+    },
+    "confirm_without_click": {
+      "result": "已结束只读预测",
+      "final_outcome": "preview",
+      "outcomes": {
+        "preview": 1,
+        "prediction": 29,
+        "start_rejected": 1,
+        "end": 1
+      },
+      "arm_goals": 0,
+      "virtual_pika_targets": [],
+      "can_stop_ack": false,
+      "usb_disable_confirmed": false,
+      "timeline_ms": {
+        "ui_confirm": 1195.92,
+        "ui_stop": 1196.13
+      }
+    },
+    "cancel_confirm": {
+      "result": "已结束只读预测",
+      "final_outcome": "preview",
+      "outcomes": {
+        "preview": 1,
+        "prediction": 29,
+        "start_clicked": 1,
+        "start_cancelled": 1,
+        "start_rejected": 1,
+        "end": 1
+      },
+      "arm_goals": 0,
+      "virtual_pika_targets": [],
+      "can_stop_ack": false,
+      "usb_disable_confirmed": false,
+      "timeline_ms": {
+        "ui_start_clicked": 1195.37,
+        "ui_start_cancelled": 1195.48,
+        "ui_confirm": 1195.49,
+        "ui_stop": 1195.86
+      }
+    },
+    "opening": {
+      "result": "已结束只读预测",
+      "final_outcome": "preview",
+      "outcomes": {
+        "preview": 1,
+        "prediction": 33,
+        "start_clicked": 1,
+        "start_confirmed": 1,
+        "start_rejected": 1,
+        "end": 1
+      },
+      "arm_goals": 0,
+      "virtual_pika_targets": [],
+      "can_stop_ack": false,
+      "usb_disable_confirmed": false,
+      "timeline_ms": {
+        "ui_start_clicked": 1303.98,
+        "ui_confirm": 1304.0,
+        "ui_stop": 1327.47
+      }
+    },
+    "axes_disabled": {
+      "result": "已结束只读预测",
+      "final_outcome": "preview",
+      "outcomes": {
+        "preview": 1,
+        "prediction": 33,
+        "start_clicked": 1,
+        "start_confirmed": 1,
+        "start_rejected": 1,
+        "end": 1
+      },
+      "arm_goals": 0,
+      "virtual_pika_targets": [],
+      "can_stop_ack": false,
+      "usb_disable_confirmed": false,
+      "timeline_ms": {
+        "ui_start_clicked": 1302.82,
+        "ui_confirm": 1302.84,
+        "ui_stop": 1326.09
+      }
+    },
+    "normal": {
+      "result": "现场结束执行；已收到从臂 STOP 反馈；Pika 持续失能已确认",
+      "final_outcome": "aborted",
+      "outcomes": {
+        "preview": 1,
+        "prediction": 109,
+        "start_clicked": 1,
+        "start_confirmed": 1,
+        "start": 1,
+        "gripper_stable": 1,
+        "pika_binary17_trace": 1,
+        "end": 1
+      },
+      "arm_goals": 79,
+      "virtual_pika_targets": [
+        41.0,
+        66.0
+      ],
+      "can_stop_ack": true,
+      "usb_disable_confirmed": true,
+      "timeline_ms": {
+        "ui_start_clicked": 1194.87,
+        "ui_confirm": 1194.97,
+        "usb_current": 1227.87,
+        "usb_on": 1588.66,
+        "usb_enable_ack": 1706.03,
+        "can_mode": 1856.14,
+        "can_goal": 1889.44,
+        "usb_goal": 2287.56,
+        "ui_stop": 4475.6,
+        "can_stop_ack": 4475.61,
+        "can_stop": 4475.88,
+        "usb_off": 4475.95
+      }
+    },
+    "no_enable_ack": {
+      "result": "Pika 使能后 1 秒内未收到确认；已收到从臂 STOP 反馈；Pika 持续失能已确认",
+      "final_outcome": "aborted",
+      "outcomes": {
+        "preview": 1,
+        "prediction": 30,
+        "start_clicked": 1,
+        "start_confirmed": 1,
+        "start": 1,
+        "pika_binary17_trace": 1,
+        "end": 1
+      },
+      "arm_goals": 0,
+      "virtual_pika_targets": [],
+      "can_stop_ack": true,
+      "usb_disable_confirmed": true,
+      "timeline_ms": {
+        "ui_start_clicked": 1194.67,
+        "ui_confirm": 1194.69,
+        "usb_current": 1227.81,
+        "usb_on": 1589.99,
+        "can_stop_ack": 2600.93,
+        "can_stop": 2601.19,
+        "usb_off": 2601.27
+      }
+    },
+    "heartbeat": {
+      "result": "窗口心跳或预测超时 500 ms；已收到从臂 STOP 反馈；Pika 持续失能已确认",
+      "final_outcome": "aborted",
+      "outcomes": {
+        "preview": 1,
+        "prediction": 44,
+        "start_clicked": 1,
+        "start_confirmed": 1,
+        "start": 1,
+        "gripper_stable": 1,
+        "pika_binary17_trace": 1,
+        "end": 1
+      },
+      "arm_goals": 14,
+      "virtual_pika_targets": [
+        41.0
+      ],
+      "can_stop_ack": true,
+      "usb_disable_confirmed": true,
+      "timeline_ms": {
+        "ui_start_clicked": 1195.63,
+        "ui_confirm": 1195.71,
+        "usb_current": 1226.98,
+        "usb_on": 1588.55,
+        "usb_enable_ack": 1706.94,
+        "can_mode": 1856.24,
+        "can_goal": 1888.92,
+        "usb_goal": 2286.84,
+        "can_stop_ack": 2351.33,
+        "can_stop": 2351.59,
+        "usb_off": 2351.66
+      }
+    },
+    "stale_prediction": {
+      "result": "实时预测过期或八帧历史中断；已收到从臂 STOP 反馈；Pika 持续失能已确认",
+      "final_outcome": "aborted",
+      "outcomes": {
+        "preview": 1,
+        "prediction": 31,
+        "start_clicked": 1,
+        "start_confirmed": 1,
+        "start": 1,
+        "gripper_stable": 1,
+        "pika_binary17_trace": 1,
+        "end": 1
+      },
+      "arm_goals": 1,
+      "virtual_pika_targets": [],
+      "can_stop_ack": true,
+      "usb_disable_confirmed": true,
+      "timeline_ms": {
+        "ui_start_clicked": 1193.83,
+        "ui_confirm": 1193.86,
+        "usb_current": 1227.08,
+        "usb_on": 1588.19,
+        "usb_enable_ack": 1705.94,
+        "can_mode": 1855.73,
+        "can_goal": 1889.06,
+        "delayed_prediction": 1921.59,
+        "can_stop_ack": 2036.82,
+        "can_stop": 2037.07,
+        "usb_off": 2037.16
+      }
+    },
+    "no_stop_ack": {
+      "result": "现场结束执行；STOP 未确认，请使用实体急停：未收到急停反馈；Pika 持续失能已确认",
+      "final_outcome": "aborted",
+      "outcomes": {
+        "preview": 1,
+        "prediction": 31,
+        "start_clicked": 1,
+        "start_confirmed": 1,
+        "start": 1,
+        "gripper_stable": 1,
+        "pika_binary17_trace": 1,
+        "end": 1
+      },
+      "arm_goals": 1,
+      "virtual_pika_targets": [],
+      "can_stop_ack": false,
+      "usb_disable_confirmed": true,
+      "timeline_ms": {
+        "ui_start_clicked": 1194.45,
+        "ui_confirm": 1194.47,
+        "usb_current": 1227.26,
+        "usb_on": 1588.91,
+        "usb_enable_ack": 1707.7,
+        "can_mode": 1856.07,
+        "can_goal": 1889.47,
+        "ui_stop": 1889.76,
+        "can_stop": 1889.93,
+        "usb_off": 1890.0
+      }
+    },
+    "single_bad": {
+      "result": "现场结束执行；已收到从臂 STOP 反馈；Pika 持续失能已确认",
+      "final_outcome": "aborted",
+      "outcomes": {
+        "preview": 1,
+        "prediction": 109,
+        "start_clicked": 1,
+        "start_confirmed": 1,
+        "start": 1,
+        "gripper_stable": 1,
+        "pika_binary17_trace": 1,
+        "end": 1
+      },
+      "arm_goals": 79,
+      "virtual_pika_targets": [
+        41.0,
+        66.0
+      ],
+      "can_stop_ack": true,
+      "usb_disable_confirmed": true,
+      "timeline_ms": {
+        "ui_start_clicked": 1195.13,
+        "ui_confirm": 1195.19,
+        "usb_current": 1227.97,
+        "usb_on": 1589.02,
+        "usb_enable_ack": 1706.18,
+        "can_mode": 1857.06,
+        "can_goal": 1890.24,
+        "usb_goal": 2288.32,
+        "bad_feedback": 2292.57,
+        "can_stop_ack": 4476.58,
+        "ui_stop": 4476.58,
+        "can_stop": 4476.84,
+        "usb_off": 4476.94
+      }
+    },
+    "double_bad": {
+      "result": "Pika 0x17 保护：consecutive invalid motor reports；已收到从臂 STOP 反馈；Pika 持续失能已确认",
+      "final_outcome": "aborted",
+      "outcomes": {
+        "preview": 1,
+        "prediction": 43,
+        "start_clicked": 1,
+        "start_confirmed": 1,
+        "start": 1,
+        "gripper_stable": 1,
+        "pika_binary17_trace": 1,
+        "end": 1
+      },
+      "arm_goals": 13,
+      "virtual_pika_targets": [
+        41.0
+      ],
+      "can_stop_ack": true,
+      "usb_disable_confirmed": true,
+      "timeline_ms": {
+        "ui_start_clicked": 1194.25,
+        "ui_confirm": 1194.44,
+        "usb_current": 1227.06,
+        "usb_on": 1587.91,
+        "usb_enable_ack": 1705.12,
+        "can_mode": 1856.08,
+        "can_goal": 1889.23,
+        "usb_goal": 2287.09,
+        "bad_feedback": 2295.49,
+        "usb_off": 2300.01,
+        "can_stop_ack": 2306.75,
+        "can_stop": 2307.02
+      }
+    },
+    "success_during_startup": {
+      "result": "现场结束执行；已收到从臂 STOP 反馈；Pika 持续失能已确认",
+      "final_outcome": "success",
+      "outcomes": {
+        "preview": 1,
+        "prediction": 30,
+        "start_clicked": 1,
+        "start_confirmed": 1,
+        "start": 1,
+        "pika_binary17_trace": 1,
+        "end": 1
+      },
+      "arm_goals": 0,
+      "virtual_pika_targets": [],
+      "can_stop_ack": true,
+      "usb_disable_confirmed": true,
+      "timeline_ms": {
+        "ui_start_clicked": 1194.12,
+        "ui_confirm": 1194.34,
+        "usb_current": 1227.21,
+        "can_stop_ack": 1227.46,
+        "ui_success": 1227.59,
+        "can_stop": 1227.73,
+        "usb_off": 1227.79
+      }
+    }
+  },
+  "binary_corner_cases": {
+    "deferred_open_returned_on_neutral_frame_mm": 66.0,
+    "neutral_prediction_mm": 52.0,
+    "frames_since_open_prediction": 64
+  },
+  "archive": {
+    "id": "20261205_192035_478906_B1-native-roi74-six-20261204",
+    "preview_hardware_calls": 0,
+    "replayed_steps": 417,
+    "binary_commands": [
+      [
+        41.0,
+        3.425907393
+      ],
+      [
+        66.0,
+        10.199353611
+      ],
+      [
+        41.0,
+        12.226684757
+      ],
+      [
+        66.0,
+        14.290660862
+      ]
+    ],
+    "startup_motion_regression": {
+      "trigger_speed_rad_s": -0.134,
+      "trigger_open_mm": 65.5249105415227,
+      "startup_remains_guarded": true,
+      "same_frame_accepted_after_startup": true,
+      "overspeed_remains_guarded": true
+    }
+  },
+  "guard_hashes": {
+    "runner.py": "aa8ca1588faccbf31d6cc4d7de7d08e15f8a135ab2dbaa570b4a2c988c89506e",
+    "pika_binary_usb.py": "3e4075f7eaa36ea2013e9d41d5b8dc2fc982d131896bef177e1ccec90ee1ad36",
+    "binary17.py": "d9258ed97233f5fe21838d854a774fd55d24f51e9e017195daa0bc524726926b",
+    "desktop.py": "fd0e1e2c39e6aed267927ccd138819eab1aff478aa5e3eb7532ad30a7533439a",
+    "agilex_arm.py": "696f6fc2e315a1e38226d073a8e0aa3c456568a3a66e13e6e3a2fd10f3f52179",
+    "bus.py": "8d2d13f4a18d03f73ca6a314d7455f0f5e215b235dd12a6f1556a616eb6f78cb"
+  },
+  "stop_rx_drops": {
+    "motion_drop_trip": true,
+    "stop_only_drain_accepts_past_drops": true
+  },
+  "model_replay": {
+    "session": "20261205_194924_483076_B1-native-roi74-six-20261204",
+    "rows": 32,
+    "ready": 25,
+    "equivalent": 25,
+    "max_joint_difference_deg": 0.0,
+    "max_jaw_difference_mm": 0.0,
+    "model_and_warmup_ms": 6897.2,
+    "source_sha256": "b173f285f67af2e72609311859f16bc12bce5fea972b77723f9487d1d3c3a6ea"
+  },
+  "verification_source_sha256": "7d201dd1ca4722c65fc20d5067b8405929394a628e97366f35b6c16b8c5a7f1c",
+  "observed_at_utc8": "2026-12-05T20:12:43+08:00"
+}
