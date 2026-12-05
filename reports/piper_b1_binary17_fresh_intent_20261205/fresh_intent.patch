@@ -1,0 +1,55 @@
+--- a/binary17.py
++++ b/binary17.py
+@@ -1 +1 @@
+-"""Sparse binary jaw intent for the native six-axis preview. All openings are in mm."""
++"""Convert B1 predictions into one close and one release per run, in mm."""
+@@ -20 +19,0 @@
+-        self.candidate = None
+@@ -27 +26 @@
+-        self.sent = self.intent = OPEN_MM
++        self.sent = OPEN_MM
+@@ -33,0 +33,2 @@
++        if self.sent == OPEN_MM and self.last_write_ns is not None:
++            return None
+@@ -36,2 +36,0 @@
+-            self.candidate = None
+-            self.intent = self.sent
+@@ -39,7 +38,3 @@
+-        side = None
+-        if trusted:
+-            if width < CLOSE_BELOW_MM:
+-                side = CLOSE_MM
+-            elif width > OPEN_ABOVE_MM:
+-                side = OPEN_MM
+-        if side is None:
++        target = CLOSE_MM if self.sent == OPEN_MM else OPEN_MM
++        matches = width < CLOSE_BELOW_MM if target == CLOSE_MM else width > OPEN_ABOVE_MM
++        if not trusted or not matches:
+@@ -47,10 +42,5 @@
+-            self.candidate = None
+-            if not trusted:
+-                self.intent = self.sent
+-                return None
+-        else:
+-            self.count = self.count + 1 if side == self.candidate else 1
+-            self.candidate = side
+-            if self.count >= CONFIRM_FRAMES:
+-                self.intent = side
+-        if self.intent == self.sent or (self.last_write_ns is not None and now_ns - self.last_write_ns < MIN_INTERVAL_NS):
++            self.intent = None
++            return None
++        self.count += 1
++        self.intent = target if self.count >= CONFIRM_FRAMES else None
++        if self.last_write_ns is not None and now_ns - self.last_write_ns < MIN_INTERVAL_NS:
+@@ -66,0 +57,2 @@
++        self.intent = None
++        self.count = 0
+@@ -99 +91 @@
+-        self.session = self.previous_stamp = None
++        self.session = None
+@@ -102 +94 @@
+-        if session != self.session or self.previous_stamp is None or not 0 < stamp-self.previous_stamp <= 100_000_000:
++        if session != self.session:
+@@ -104 +96 @@
+-        self.session, self.previous_stamp = session, stamp
++        self.session = session
