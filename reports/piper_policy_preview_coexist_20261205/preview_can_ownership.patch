@@ -1,0 +1,92 @@
+--- a/agilex_data_tools/can0_owner.py
++++ b/agilex_data_tools/can0_owner.py
+@@ -40 +40 @@
+-    manual = project / "official_ui_teleop_v1" / "piper_ui.py"
++    manual = str(project / "official_ui_teleop_v1" / "piper_ui.py")
+@@ -42 +42 @@
+-    entries = {str(manual), str(console / "desktop.py"), str(console / "runner.py")}
++    runner = str(console / "runner.py")
+@@ -49,2 +49,3 @@
+-            matched = entries.intersection(argv)
+-            if not matched or (matched == {str(console / "runner.py")} and "guard" not in argv):
++            legacy_guard = runner in argv and argv[argv.index(runner) + 1:][:1] == ["guard"]
++            # Current guard-preview processes take the lock before writing.
++            if manual not in argv and not legacy_guard:
+--- a/agilex_data_tools/piper_test_console_pika_b1_full_v1/desktop.py
++++ b/agilex_data_tools/piper_test_console_pika_b1_full_v1/desktop.py
+@@ -13 +13 @@
+-from tkinter import filedialog, messagebox, ttk
++from tkinter import filedialog, ttk
+@@ -18,4 +17,0 @@
+-sys.path.insert(0,str(WORK))
+-from can0_owner import LOCK_NAME, ControlBusy, acquire, reject_legacy_controllers
+-
+-
+@@ -23 +19 @@
+-    def __init__(self, root, owner):
++    def __init__(self, root):
+@@ -25 +20,0 @@
+-        self.owner=owner
+@@ -161,3 +156 @@
+-                owner_fd=self.owner.fileno()
+-                args=[sdk_python,'-B',str(HERE/'runner.py'),'guard',str(b.fileno()),self.key,
+-                      '--can-owner-fd',str(owner_fd)]
++                args=[sdk_python,'-B',str(HERE/'runner.py'),'guard-preview',str(b.fileno()),self.key]
+@@ -168 +161 @@
+-                    self.proc=subprocess.Popen(args,pass_fds=(b.fileno(),owner_fd),stderr=startup)
++                    self.proc=subprocess.Popen(args,pass_fds=(b.fileno(),),stderr=startup)
+@@ -363,9 +356,2 @@
+-    try:
+-        with acquire(WORK.parent/LOCK_NAME) as owner:
+-            reject_legacy_controllers(WORK.parent,owner)
+-            Console(root,owner)
+-            root.mainloop()
+-    except (ControlBusy,OSError) as exc:
+-        root.withdraw()
+-        messagebox.showwarning("PiPER CAN 控制",str(exc),parent=root)
+-        root.destroy()
++    Console(root)
++    root.mainloop()
+--- a/agilex_data_tools/piper_test_console_pika_b1_full_v1/runner.py
++++ b/agilex_data_tools/piper_test_console_pika_b1_full_v1/runner.py
+@@ -563 +563 @@
+-def guard(ui, task, python, height_only=False, *, owner_fd=None):
++def guard(ui, task, python, height_only=False):
+@@ -577,4 +577,3 @@
+-    with ExitStack() as clean:
+-        owner=clean.enter_context(acquire(WORK.parent/LOCK_NAME, owner_fd))
+-        reject_legacy_controllers(WORK.parent,owner)
+-        clean.enter_context(acquire(WORK.parent/"teleop_control.lock"))
++    # Leave CAN control unclaimed during preview. Keep any execution lock
++    # through the STOP and actuator cleanup paths.
++    with ExitStack() as execution, ExitStack() as clean:
+@@ -782,5 +781,13 @@
+-                                check_path(allow_listen_only=False)
+-                                arm.drain(state)
+-                                begin_at=time.monotonic_ns()
+-                                if begin_at>=confirm_deadline: raise ValueError("现场确认已过期，本次启动已取消")
+-                                session.begin(begin_at)
++                                with ExitStack() as attempt:
++                                    owner = attempt.enter_context(acquire(WORK.parent/LOCK_NAME))
++                                    reject_legacy_controllers(WORK.parent, owner)
++                                    attempt.enter_context(acquire(WORK.parent/"teleop_control.lock"))
++                                    check_path(allow_listen_only=False)
++                                    arm.drain(state)
++                                    begin_at=time.monotonic_ns()
++                                    if begin_at>=confirm_deadline: raise ValueError("现场确认已过期，本次启动已取消")
++                                    try:
++                                        session.begin(begin_at)
++                                    finally:
++                                        if state.active:
++                                            execution.enter_context(attempt.pop_all())
+@@ -939 +946 @@
+-    parser.add_argument("role",choices=["guard","infer"])
++    parser.add_argument("role",choices=["guard-preview","infer"])
+@@ -945 +951,0 @@
+-    parser.add_argument("--can-owner-fd",type=int)
+@@ -947 +953 @@
+-    if args.role=='guard':
++    if args.role=='guard-preview':
+@@ -954 +960 @@
+-            else: guard(link,args.task,args.python,args.height_preview,owner_fd=args.can_owner_fd)
++            else: guard(link,args.task,args.python,args.height_preview)
