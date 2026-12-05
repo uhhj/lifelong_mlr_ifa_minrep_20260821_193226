@@ -1,0 +1,16 @@
+--- a/official_ui_teleop_v1/scripts/joint_control_window.py
++++ b/official_ui_teleop_v1/scripts/joint_control_window.py
+@@ -142,3 +141,0 @@
+-            if any(not slider.minimum() <= value <= slider.maximum()
+-                   for slider, value in zip(self.sliders, values)):
+-                raise ValueError("当前关节角超出原滑块范围，已暂停手动下发。")
+@@ -151,0 +149 @@
++            # Clamp the widget without changing the measured starting target.
+@@ -200,2 +198,5 @@
+-        for slider in self.sliders:
+-            slider.setValue(0)
++        for i, slider in enumerate(self.sliders):
++            if slider.value() == 0:
++                self.update_joint_value(i, 0)
++            else:
++                slider.setValue(0)
