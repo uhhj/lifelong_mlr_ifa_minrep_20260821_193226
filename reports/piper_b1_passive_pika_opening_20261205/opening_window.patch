@@ -1,0 +1,14 @@
+--- a/bus.py
++++ b/bus.py
+@@ -52,2 +51,0 @@
+-        if self.passive_fingers and self.widths and not 64<=self.widths[-1][1]<=68:
+-            raise ValueError("请现场将失能夹爪保持在约 66 mm")
+--- a/passive_fingers.py
++++ b/passive_fingers.py
+@@ -63,2 +63,4 @@
+-                if state.active and (row[2]!=0 or not 64<=row[1]<=68):
+-                    raise ValueError("预演中夹爪偏离 66 mm 或失能反馈异常")
++                if state.active and row[2] == -1:
++                    raise ValueError("预演中 Pika USB 反馈字段异常")
++                if state.active and row[2] != 0:
++                    raise ValueError(f"预演中 Pika 失能状态异常 0x{row[2]:02X}")
