@@ -1,0 +1,24 @@
+--- a/pika_binary_usb.py
++++ b/pika_binary_usb.py
+@@ -112 +112 @@
+-            elif self.last_goal is None and code == 0x40:
++            elif self.start_width is not None and code == 0x40:
+@@ -213,0 +214,10 @@
++    def finish_startup(self, *, deadline_ns):
++        with self.condition:
++            _, measured, _, _, speed = self.verify_feedback(deadline_ns=deadline_ns)
++            now = time.monotonic_ns()
++            if (not self.enable_confirmed or self.start_width is None or now < self.ready_after_ns
++                    or abs(measured-self.start_width) > .65 or abs(speed) > .1):
++                raise RuntimeError("Pika 启动静止检查未通过")
++            self.start_width = None
++            self._event("startup_complete", width_mm=measured, speed_rad_s=speed)
++
+@@ -223 +233 @@
+-            if goal != expected or now < self.ready_after_ns:
++            if goal != expected or self.start_width is not None or now < self.ready_after_ns:
+--- a/runner.py
++++ b/runner.py
+@@ -444,0 +445,2 @@
++                    if self.binary_active:
++                        self.gripper.finish_startup(deadline_ns=stamp+FRESH_NS)
