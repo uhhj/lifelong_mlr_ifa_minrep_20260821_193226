@@ -1,0 +1,59 @@
+--- a/verify_guard_flow.py
++++ b/verify_guard_flow.py
+@@ -103,0 +104,5 @@
++            if self.fault == "close_no_motion" and goal == 41.:
++                return
++            if self.fault == "close_blocked" and goal == 41.:
++                self.goal = 44.
++                return
+@@ -148 +153 @@
+-    def __init__(self, fd, events):
++    def __init__(self, fd, events, case):
+@@ -152,0 +158 @@
++        self.case = case
+@@ -174,0 +181,7 @@
++                            if self.case in ("close_no_motion", "close_blocked"):
++                                target[0] = POSE[0] + math.radians(.20 + .65 * elapsed)
++                            if self.case == "stale_open_in_guard":
++                                if .85 <= elapsed < 3.2:
++                                    target[6] = 52.
++                                else:
++                                    target[6] = 44. if .30 <= elapsed < .65 else 66.
+@@ -208 +221,2 @@
+-    fault = case if case in ("opening", "axes_disabled", "no_enable_ack", "no_stop_ack") else None
++    fault = case if case in ("opening", "axes_disabled", "no_enable_ack", "no_stop_ack",
++                              "close_no_motion", "close_blocked") else None
+@@ -226 +240 @@
+-            worker = ReplayProcess(pass_fds[0], events)
++            worker = ReplayProcess(pass_fds[0], events, case)
+@@ -302 +316 @@
+-            elif case in ("normal", "single_bad"):
++            elif case in ("normal", "single_bad", "stale_open_in_guard"):
+@@ -350 +364 @@
+-        if case in ("normal", "single_bad"):
++        if case in ("normal", "single_bad", "stale_open_in_guard"):
+@@ -352,0 +367,2 @@
++        if case == "stale_open_in_guard":
++            assert by_name["usb_goal"][1][0] - by_name["can_mode"][0][0] >= 3_200_000_000
+@@ -375,0 +392,15 @@
++    close_followup = None
++    if case in ("close_no_motion", "close_blocked"):
++        assert [mm for _, mm in by_name["usb_goal"]] == [41.]
++        assert "Pika did not settle within 4 s" in records[-1]["detail"]
++        close_at = by_name["usb_goal"][0][0]
++        stop_at = by_name["can_stop"][0][0]
++        goals_after = [(ts, target) for ts, target in by_name["can_goal"] if close_at < ts < stop_at]
++        stop_after_ms = (stop_at - close_at) / 1e6
++        assert 3950 <= stop_after_ms <= 4250 and len(goals_after) >= 100
++        close_followup = dict(
++            settled_at_mm=virtual_pika.width,
++            stop_after_ms=round(stop_after_ms, 2),
++            six_axis_goals_after_close=len(goals_after),
++            j1_goal_change_deg=round(math.degrees(goals_after[-1][1][0]-goals_after[0][1][0]), 3),
++        )
+@@ -378,0 +410 @@
++                close_followup=close_followup,
+@@ -412 +444,2 @@
+-                            "single_bad", "double_bad", "success_during_startup"]
++                            "single_bad", "double_bad", "success_during_startup", "stale_open_in_guard",
++                            "close_no_motion", "close_blocked"]
