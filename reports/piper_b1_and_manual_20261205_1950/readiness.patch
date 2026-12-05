@@ -1,0 +1,43 @@
+--- a/pika_binary_usb.py
++++ b/pika_binary_usb.py
+@@ -23,0 +24 @@
++START_TOLERANCE_MM = .65
+@@ -140,0 +142,18 @@
++    def check_start(self):
++        with self.condition:
++            self._check()
++            now = time.monotonic_ns()
++            recent = [row for row in self.feedback if now - row[0] <= 250_000_000]
++            if self.owned or self.boundary.bad_since is not None or not recent:
++                raise ValueError("Pika 未取得连续失能反馈")
++            current_mm = recent[-1][1]
++            lo, hi = OPEN_MM-START_TOLERANCE_MM, OPEN_MM+START_TOLERANCE_MM
++            if not lo <= current_mm <= hi:
++                raise ValueError(f"Pika 实测开度 {current_mm:.2f} mm，实体夹爪起步要求 "
++                                 f"{lo:.2f}–{hi:.2f} mm")
++            if (now - recent[-1][0] >= FRESH_NS or recent[-1][0] - recent[0][0] < START_STILL_NS
++                    or any(code != 0 or not lo <= mm <= hi or abs(speed) > .1
++                           for _, mm, code, _, speed in recent)):
++                raise ValueError("Pika 起始需在 66 mm 附近、静止且失能")
++            return current_mm
++
+@@ -147,10 +166 @@
+-            self._check()
+-            now = time.monotonic_ns()
+-            recent = [row for row in self.feedback if now - row[0] <= 250_000_000]
+-            if self.owned or self.boundary.bad_since is not None or not recent:
+-                raise ValueError("Pika 未取得连续失能反馈")
+-            if (now - recent[-1][0] >= FRESH_NS or recent[-1][0] - recent[0][0] < START_STILL_NS
+-                    or any(code != 0 or abs(mm - OPEN_MM) > .65 or abs(speed) > .1
+-                           for _, mm, code, _, speed in recent)):
+-                raise ValueError("Pika 起始需在 66 mm 附近、静止且失能")
+-            self.start_width = recent[-1][1]
++            self.start_width = self.check_start()
+--- a/runner.py
++++ b/runner.py
+@@ -379 +379 @@
+-                self.jaw_control.confirm_open_start(self.previous[6])
++                self.jaw_control.confirm_open_start(self.gripper.check_start())
+@@ -802 +802 @@
+-                                    if session.checked_usb:
++                                    if session.checked_usb or session.binary_active:
