@@ -1,0 +1,87 @@
+--- a/pika_binary_usb.py
++++ b/pika_binary_usb.py
+@@ -21,0 +22,2 @@
++CURRENT_SETTLE_NS = 350_000_000
++ENABLE_ACK_NS = 1_000_000_000
+@@ -42,0 +45 @@
++        self.current_written_ns = None
+@@ -43,0 +47 @@
++        self.enable_confirmed = False
+@@ -155,13 +159,33 @@
+-            self.boundary.command(ON)
+-            if self.last_written is None or self.last_written[0] != ON:
+-                raise OSError("Pika 使能未写入")
+-            self.enable_written_ns = self.last_written[1]
+-            deadline = time.monotonic() + .35
+-            while time.monotonic() < deadline:
+-                self._check()
+-                row = self.feedback[-1]
+-                if row[0] > self.enable_written_ns and row[2] == 0x40:
+-                    self.ready_after_ns = row[0] + START_STILL_NS
+-                    return
+-                self.condition.wait(.005)
+-            raise OSError("Pika 未确认使能")
++            if self.last_written is None or self.last_written[0] != CURRENT:
++                raise OSError("Pika 电流配置未写入")
++            self.current_written_ns = self.last_written[1]
++
++    def poll_enable(self):
++        """Advance the startup handshake without blocking the CAN receiver."""
++        with self.condition:
++            self._check()
++            if self.enable_confirmed:
++                return True
++            if not self.owned or self.current_written_ns is None:
++                raise RuntimeError("Pika 尚未启动使能流程")
++            now = time.monotonic_ns()
++            row = self.feedback[-1]
++            if self.enable_written_ns is None:
++                if row[2] != 0 or abs(row[1] - self.start_width) > .65 or abs(row[4]) > .1:
++                    raise RuntimeError("Pika 配置电流期间的开度或状态异常")
++                if now - self.current_written_ns < CURRENT_SETTLE_NS:
++                    return False
++                if now - row[0] >= FRESH_NS or self.boundary.bad_since is not None:
++                    raise RuntimeError("Pika 使能前缺少新鲜有效反馈")
++                self.boundary.command(ON)
++                if self.last_written is None or self.last_written[0] != ON:
++                    raise OSError("Pika 使能未写入")
++                self.enable_written_ns = self.last_written[1]
++                return False
++            if row[0] > self.enable_written_ns and row[2] == 0x40 and now - row[0] < FRESH_NS:
++                self.ready_after_ns = row[0] + START_STILL_NS
++                self.enable_confirmed = True
++                return True
++            if now - self.enable_written_ns >= ENABLE_ACK_NS:
++                raise OSError("Pika 使能后 1 秒内未收到确认")
++            return False
+--- a/runner.py
++++ b/runner.py
+@@ -347,0 +348,5 @@
++        if self.binary_active and self.grip_settling:
++            if self.gripper.poll_enable():
++                self.state.passive_fingers=False
++                self.gripper.drain(self.state)
++                now=time.monotonic_ns()
+@@ -379 +383,0 @@
+-                self.state.passive_fingers=False
+@@ -428,0 +433,2 @@
++                if self.binary_active and not self.gripper.enable_confirmed:
++                    return
+@@ -778 +784,3 @@
+-                            else: send(ui,dict(text="执行中",active=True))
++                            else:
++                                text=("Pika 正在等使能回执，六轴尚未启动" if session.binary_active else "执行中")
++                                send(ui,dict(text=text,active=True))
+@@ -872 +880 @@
+-                            arm.drain(state)
++                            arm.drain(state, after_stop=session.binary_active)
+--- a/agilex_arm.py
++++ b/agilex_arm.py
+@@ -79 +79,3 @@
+-    def drain(self, state):
++    def drain(self, state, *, after_stop=False):
++        if after_stop and state.active:
++            raise ValueError("执行中不可跳过 CAN 接收队列丢帧检查")
+@@ -84 +86 @@
+-                if self.drop_count() != self.drops:
++                if not after_stop and self.drop_count() != self.drops:
