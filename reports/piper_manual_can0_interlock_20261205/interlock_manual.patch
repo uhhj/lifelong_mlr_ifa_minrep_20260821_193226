@@ -1,0 +1,391 @@
+--- a/official_ui_teleop_v1/piper_ui.py
++++ b/official_ui_teleop_v1/piper_ui.py
+@@ -22,4 +22,5 @@
+ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'agilex_data_tools'))
+ from stop_link import check_path
++from can0_owner import LOCK_NAME, ControlBusy, acquire, reject_legacy_controllers
+ 
+ class MainWindow(QWidget):
+@@ -519,4 +520,5 @@
+     def create_piper_interface(self, port: str, is_virtual: bool) -> Optional[C_PiperInterface_V3]:
+         if self.piper_interface_flag.get(port) is False:
++            self.close_joint_control()
+             self.piper = C_PiperInterface_V3(port, is_virtual)
+             self.piper.ConnectPort()
+@@ -582,4 +584,5 @@
+ 
+     def run_enable(self):
++        self.close_joint_control()
+         self.end_disable_monitor()
+         self.disable_feedback.clear()
+@@ -627,4 +630,5 @@
+ 
+     def run_reset(self):
++        self.close_joint_control()
+         self.piper.MotionCtrl_1(0x02, 0, 0)
+         self.text_edit.append("[Info]: Arm reset.")
+@@ -634,4 +638,5 @@
+ 
+     def run_go_zero(self):
++        self.close_joint_control()
+         self.piper.MotionCtrl_2(0x01, 0x01, MOTION_SPEED_PERCENT, 0x00)
+         self.piper.JointCtrl(0, 0, 0, 0, 0, 0)
+@@ -806,4 +811,9 @@
+         self.joint_control_window.show()
+ 
++    def close_joint_control(self):
++        child = getattr(self, 'joint_control_window', None)
++        if child is not None:
++            child.close()
++
+     def update_gripper(self):
+         self.gripper = self.gripper_slider.value()
+@@ -813,4 +823,5 @@
+ 
+     def installation_position_config(self):
++        self.close_joint_control()
+         if self.installpos_combobox.currentIndex() == 0:
+             self.piper.MotionCtrl_2(0x01, 0x01, 0, 0, 0, 0x01)
+@@ -850,4 +861,5 @@
+             self.prompt_for_master_slave_config()
+             if self.flag == 1:
++                self.close_joint_control()
+                 self.piper.MotionCtrl_1(0x02, 0, 0)
+                 time.sleep(0.6) # 最小为0.51
+@@ -861,4 +873,5 @@
+             self.prompt_for_master_slave_config()
+             if self.flag == 1:
++                self.close_joint_control()
+                 self.master_flag = False
+                 self.known_master_modes[self.port_matches[self.selected_port][0]] = False
+@@ -909,14 +922,19 @@
+             self.text_edit.append("[Error]: No running process to terminate.")
+ 
+-    def close(self):
+-        child = getattr(self, 'joint_control_window', None)
+-        if child is not None: child.close()
+-        return super().close()
++    def closeEvent(self, event):
++        self.close_joint_control()
++        super().closeEvent(event)
+ # 运行程序的入口函数
+ def main():
+     app = QApplication(sys.argv)
+-    window = MainWindow()
+-    window.show()
+-    sys.exit(app.exec_())
++    try:
++        project = Path(__file__).resolve().parents[1]
++        with acquire(project / LOCK_NAME) as owner:
++            reject_legacy_controllers(project, owner)
++            window = MainWindow()
++            window.show()
++            sys.exit(app.exec_())
++    except (ControlBusy, OSError) as exc:
++        QMessageBox.warning(None, "PiPER CAN 控制", str(exc))
+ 
+ if __name__ == '__main__':
+--- a/official_ui_teleop_v1/scripts/joint_control_window.py
++++ b/official_ui_teleop_v1/scripts/joint_control_window.py
+@@ -3,9 +3,15 @@
+ # -*- coding:utf8 -*-
+ from PyQt5.QtWidgets import QWidget, QVBoxLayout, QSlider, QLabel, QPushButton, QGridLayout
+-from PyQt5.QtCore import Qt
++from PyQt5.QtCore import QSignalBlocker, QTimer, Qt
++import math
+ import time
+ import random
+ from functools import partial
+ 
++COMMAND_INTERVAL_MS = 40
++MAX_STEP_MDEG = 500
++MAX_LEAD_MDEG = 1500
++FEEDBACK_MAX_AGE_S = 0.20
++
+ class JointControlWindow(QWidget):
+     def __init__(self, piper):
+@@ -13,4 +19,8 @@
+ 
+         self.piper = piper
++        self.target = self.sent = None
++        self.timer = QTimer(self)
++        self.timer.setInterval(COMMAND_INTERVAL_MS)
++        self.timer.timeout.connect(self.control_arm)
+         self.setWindowTitle("Joint Control - LOW SPEED 1%")
+         self.setGeometry(350, 300, 200, 400)
+@@ -56,5 +66,5 @@
+             slider.setValue(0)  # 初始值设为 0
+             slider.setSingleStep(10)  # 每次调整 0.01rad
+-            slider.valueChanged.connect(self.update_joint_value)  # 绑定值变化
++            slider.valueChanged.connect(partial(self.update_joint_value, i))
+             self.sliders.append(slider)
+ 
+@@ -96,4 +106,7 @@
+         self.layout.addLayout(button_layout, 1, 0)  # 放在底部
+ 
++        self.motion_status = QLabel(self)
++        self.motion_status.setWordWrap(True)
++        self.layout.addWidget(self.motion_status, 7, 0, 1, 3)
+         self.setLayout(self.layout)
+ 
+@@ -105,29 +118,86 @@
+         self.piper.JointConfig(joint_num, 0xAE, 0xAE, 500, 0)
+ 
+-    def update_joint_value(self):
+-        joint_angles = [slider.value() / 1000.0 for slider in self.sliders]
+-
+-        # 更新每个滑块上方的显示值
+-        for i, angle in enumerate(joint_angles):
+-            self.value_labels[i].setText(f"Joint {i+1}: {angle:.3f} rad")
+-
+-        self.control_arm()
++    def feedback(self):
++        joints = self.piper.GetArmJointMsgs()
++        drives = self.piper.GetArmLowSpdInfoMsgs()
++        now = time.time()
++        if not all(0 <= now - report.time_stamp <= FEEDBACK_MAX_AGE_S for report in (joints, drives)):
++            raise ValueError("六轴反馈过期，请核对 CAN 后重新打开关节窗口。")
++        if any(getattr(drives, f"motor_{i}").foc_status_code != 0x40 for i in range(1, 7)):
++            raise ValueError("六轴未全部使能或驱动有故障，请核对后重新打开关节窗口。")
++        return [getattr(joints.joint_state, f"joint_{i}") for i in range(1, 7)]
++
++    def set_motion_error(self, error):
++        self.timer.stop()
++        self.sent = self.target = None
++        self.motion_status.setText(str(error))
++        for control in (*self.sliders, self.center_button, self.random_button):
++            control.setEnabled(False)
++
++    def showEvent(self, event):
++        super().showEvent(event)
++        try:
++            measured = self.feedback()
++            values = [round(math.radians(q / 1000) * 1000) for q in measured]
++            if any(not slider.minimum() <= value <= slider.maximum()
++                   for slider, value in zip(self.sliders, values)):
++                raise ValueError("当前关节角超出原滑块范围，已暂停手动下发。")
++        except (OSError, RuntimeError, ValueError) as exc:
++            self.set_motion_error(exc)
++            return
++        self.timer.stop()
++        self.sent = measured
++        self.target = measured.copy()
++        for i, (slider, value) in enumerate(zip(self.sliders, values)):
++            blocked = QSignalBlocker(slider)
++            slider.setValue(value)
++            del blocked
++            slider.setEnabled(True)
++            self.value_labels[i].setText(f"Joint {i+1}: {value / 1000:.3f} rad")
++        self.center_button.setEnabled(True)
++        self.random_button.setEnabled(True)
++        self.motion_status.setText("已同步六轴角度，拖动后按原 1% 速度下发。")
++
++    def hideEvent(self, event):
++        self.timer.stop()
++        self.sent = self.target = None
++        super().hideEvent(event)
++
++    def update_joint_value(self, axis, value):
++        self.value_labels[axis].setText(f"Joint {axis+1}: {value / 1000:.3f} rad")
++        if self.target is None:
++            return
++        self.target[axis] = round(math.degrees(value / 1000) * 1000)
++        if not self.timer.isActive():
++            self.timer.start()
++
++    @staticmethod
++    def next_joint_target(goal, previous, measured):
++        if goal > previous:
++            return max(previous, min(goal, previous + MAX_STEP_MDEG, measured + MAX_LEAD_MDEG))
++        return min(previous, max(goal, previous - MAX_STEP_MDEG, measured - MAX_LEAD_MDEG))
+ 
+     def control_arm(self):
+-        joint_angles = [slider.value() / 1000.0 for slider in self.sliders]
+-
+-        factor = 57324.840764  # 1000*180/3.14
+-        joint_values = [round(angle * factor) for angle in joint_angles]
+-
+-        self.piper.MotionCtrl_2(0x01, 0x01, MOTION_SPEED_PERCENT, 0x00)
+-        self.piper.JointCtrl(*joint_values)
+-
+-        # print(f"控制关节角度: {joint_angles} -> 指令值: {joint_values}")
+-        time.sleep(0.005)
++        if self.sent is None or not self.isVisible() or self.target == self.sent:
++            self.timer.stop()
++            return
++        try:
++            measured = self.feedback()
++            target = [self.next_joint_target(goal, prior, actual)
++                      for goal, prior, actual in zip(self.target, self.sent, measured)]
++            if target == self.sent:
++                return
++            self.piper.MotionCtrl_2(0x01, 0x01, MOTION_SPEED_PERCENT, 0x00)
++            self.piper.JointCtrl(*target)
++        except (OSError, RuntimeError, ValueError) as exc:
++            self.set_motion_error(exc)
++            return
++        self.sent = target
++        if self.target == self.sent:
++            self.timer.stop()
+ 
+     def center_arm(self):
+         for slider in self.sliders:
+             slider.setValue(0)
+-        self.update_joint_value()
+ 
+     def randomize_arm(self):
+@@ -136,3 +206,2 @@
+             random_value = random.randint(int(min_angle * 1000), int(max_angle * 1000))
+             slider.setValue(random_value)
+-        self.update_joint_value()
+\ No newline at end of file
+--- a/agilex_data_tools/piper_test_console_pika_b1_full_v1/desktop.py
++++ b/agilex_data_tools/piper_test_console_pika_b1_full_v1/desktop.py
+@@ -11,13 +11,17 @@
+ import time
+ import tkinter as tk
+-from tkinter import filedialog, ttk
++from tkinter import filedialog, messagebox, ttk
+ from PIL import Image, ImageTk
+ from catalog import HERE, WORK, catalog, outside_start
+ from runner import FIXED_B1_PROFILES, SYNC, receive, send
+ 
++sys.path.insert(0,str(WORK))
++from can0_owner import LOCK_NAME, ControlBusy, acquire, reject_legacy_controllers
++
+ 
+ class Console:
+-    def __init__(self, root):
++    def __init__(self, root, owner):
+         self.root=root
++        self.owner=owner
+         root.title('PiPER 策略测试台 · 完整执行 · CAN 六轴 / Pika USB 夹爪')
+         self.profiles=catalog()
+@@ -155,10 +159,12 @@
+             with b:
+                 sdk_python=(HERE/'sdk_python').read_text().strip()
+-                args=[sdk_python,'-B',str(HERE/'runner.py'),'guard',str(b.fileno()),self.key]
++                owner_fd=self.owner.fileno()
++                args=[sdk_python,'-B',str(HERE/'runner.py'),'guard',str(b.fileno()),self.key,
++                      '--can-owner-fd',str(owner_fd)]
+                 if height_only: args.append('--height-preview')
+                 startup_dir.mkdir(mode=0o700,parents=True,exist_ok=True)
+                 self.startup_log=startup_dir/f'{time.time_ns()}-{os.getpid()}.log'
+                 with self.startup_log.open('xb') as startup:
+-                    self.proc=subprocess.Popen(args,pass_fds=(b.fileno(),),stderr=startup)
++                    self.proc=subprocess.Popen(args,pass_fds=(b.fileno(),owner_fd),stderr=startup)
+         except OSError as exc:
+             a.close()
+@@ -355,4 +361,11 @@
+ if __name__=='__main__':
+     root=tk.Tk()
+-    Console(root)
+-    root.mainloop()
++    try:
++        with acquire(WORK.parent/LOCK_NAME) as owner:
++            reject_legacy_controllers(WORK.parent,owner)
++            Console(root,owner)
++            root.mainloop()
++    except (ControlBusy,OSError) as exc:
++        root.withdraw()
++        messagebox.showwarning("PiPER CAN 控制",str(exc),parent=root)
++        root.destroy()
+--- a/agilex_data_tools/piper_test_console_pika_b1_full_v1/runner.py
++++ b/agilex_data_tools/piper_test_console_pika_b1_full_v1/runner.py
+@@ -561,5 +561,5 @@
+ 
+ 
+-def guard(ui, task, python, height_only=False):
++def guard(ui, task, python, height_only=False, *, owner_fd=None):
+     if height_only and task != B1_WRIST_GRIP:
+         raise ValueError('相对高度只读预览需要 B1 腕部纠偏权重')
+@@ -573,6 +573,10 @@
+         raise ValueError("实体二值夹爪尚未通过离线回放核验")
+     sys.path.insert(0,str(WORK))
++    from can0_owner import LOCK_NAME, acquire, reject_legacy_controllers
+     from stop_link import check_path
+     with ExitStack() as clean:
++        owner=clean.enter_context(acquire(WORK.parent/LOCK_NAME, owner_fd))
++        reject_legacy_controllers(WORK.parent,owner)
++        clean.enter_context(acquire(WORK.parent/"teleop_control.lock"))
+         lock=clean.enter_context((SYNC/"recorder.lock").open("a"))
+         try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+@@ -939,4 +943,5 @@
+     parser.add_argument("--capture-dir",type=Path)
+     parser.add_argument("--height-preview",action="store_true")
++    parser.add_argument("--can-owner-fd",type=int)
+     args=parser.parse_args()
+     if args.role=='guard':
+@@ -947,5 +952,5 @@
+         try:
+             if args.role=="infer": infer(link,args.task,args.capture_dir,args.height_preview)
+-            else: guard(link,args.task,args.python,args.height_preview)
++            else: guard(link,args.task,args.python,args.height_preview,owner_fd=args.can_owner_fd)
+         except Exception as e:
+             try: send(link,dict(op="error",text=str(e),done=True))
+--- /dev/null
++++ b/agilex_data_tools/can0_owner.py
+@@ -0,0 +1,63 @@
++"""Shared CAN control ownership for the on-site manual and strategy applications."""
++
++import fcntl
++import os
++from pathlib import Path
++
++
++LOCK_NAME = "can0_control.lock"
++BUSY = "can0 已由另一控制程序占用，请先退出该程序。独立急停入口仍可用。"
++
++
++class ControlBusy(RuntimeError):
++    pass
++
++
++def acquire(path, inherited_fd=None):
++    """Hold one flock until the last copy of the owning descriptor closes."""
++    path = Path(path)
++    if inherited_fd is None:
++        fd = os.open(path, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC | os.O_NOFOLLOW, 0o600)
++    else:
++        fd = inherited_fd
++    lock = os.fdopen(fd, "r+")
++    try:
++        if inherited_fd is not None and not os.path.samestat(os.fstat(fd), path.stat()):
++            raise RuntimeError("收到的 CAN 控制锁与当前工作目录不符")
++        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
++    except BlockingIOError:
++        lock.close()
++        raise ControlBusy(BUSY) from None
++    except Exception:
++        lock.close()
++        raise
++    return lock
++
++
++def reject_legacy_controllers(project, owner):
++    """Exclude known older launchers during upgrades, while they hold no flock."""
++    project = Path(project).resolve()
++    manual = project / "official_ui_teleop_v1" / "piper_ui.py"
++    console = project / "agilex_data_tools" / "piper_test_console_pika_b1_full_v1"
++    entries = {str(manual), str(console / "desktop.py"), str(console / "runner.py")}
++    own_inode = os.fstat(owner.fileno())
++    for process in Path("/proc").iterdir():
++        if not process.name.isdecimal() or int(process.name) == os.getpid():
++            continue
++        try:
++            argv = (process / "cmdline").read_text(errors="replace").split("\0")
++            matched = entries.intersection(argv)
++            if not matched or (matched == {str(console / "runner.py")} and "guard" not in argv):
++                continue
++            handles_owner = False
++            for fd in (process / "fd").iterdir():
++                try:
++                    if os.path.samestat(fd.stat(), own_inode):
++                        handles_owner = True
++                        break
++                except FileNotFoundError:
++                    continue
++        except FileNotFoundError:
++            continue
++        if not handles_owner:
++            raise ControlBusy(f"检测到未使用共享锁的旧控制进程 PID {process.name}，请先退出旧窗口。")
