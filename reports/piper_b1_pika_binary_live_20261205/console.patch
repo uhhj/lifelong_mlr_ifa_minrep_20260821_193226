@@ -1,0 +1,103 @@
+--- a/runner.py
++++ b/runner.py
+@@ -285,0 +286 @@
++        self.binary_active = self.six and profile.get("physical_binary17") is True
+@@ -287 +288 @@
+-            from binary17 import Binary17Preview
++            from binary17 import Binary17, Binary17Preview
+@@ -288,0 +290 @@
++            self.jaw_control = Binary17() if self.binary_active else None
+@@ -370,0 +373,2 @@
++            if self.binary_active:
++                self.jaw_control.confirm_open_start(self.previous[6])
+@@ -373 +377,6 @@
+-            self.arm.start_joint_mode()
++            if self.binary_active:
++                self.gripper.switch(True)
++                self.state.passive_fingers=False
++                self.grip_settling=True
++            else:
++                self.arm.start_joint_mode()
+@@ -445,0 +455,4 @@
++            if self.binary_active:
++                self.gripper.verify_feedback(self.state, deadline_ns=stamp+FRESH_NS)
++                now=time.monotonic_ns()
++                self.watchdog(now)
+@@ -505 +518,9 @@
+-                if self.six:
++                if self.binary_active:
++                    intent = self.jaw_control.next_target(request[6], stamp, trusted=True)
++                    written = self.gripper.command_once(intent, deadline_ns=stamp+FRESH_NS) if intent is not None else None
++                    if written is not None:
++                        self.jaw_control.written(intent, written)
++                        goal = intent
++                    row["pika_write_sent"] = written is not None
++                    row["pika_17_dispatch"] = dict(intent_mm=intent, sent_mm=goal, usb_written_ns=written)
++                elif self.six:
+@@ -527,2 +548,2 @@
+-            row.update(mode="execute",sent=target,measured_at_send=measured,pika_target_mm=None if self.six else (goal if self.aligned_b1 else target[6]))
+-        if self.six:
++            row.update(mode="execute",sent=target,measured_at_send=measured,pika_target_mm=goal if self.six or self.aligned_b1 else target[6])
++        if self.six and (not self.binary_active or row["mode"]=="preview"):
+@@ -541,0 +563,3 @@
++    physical_binary17 = task == NATIVE_SIX and profile.get("physical_binary17") is True
++    if physical_binary17 and evidence.get("binary17_offline_verified") is not True:
++        raise ValueError("实体二值夹爪尚未通过离线回放核验")
+@@ -550 +574,5 @@
+-        if task == NATIVE_SIX:
++        if physical_binary17:
++            from pika_binary_usb import PikaBinaryUSB
++            gripper=PikaBinaryUSB()
++            clean.callback(gripper.close)
++        elif task == NATIVE_SIX:
+@@ -606,0 +635,4 @@
++            if session.binary_active:
++                header.update(gripper_transport=dict(transport="USB serial", opcode="0x17"),
++                              gripper_control=dict(mode="binary_position",close_mm=41.,open_mm=66.,
++                                                   min_interval_s=2.,enable="onsite_confirmation"))
+@@ -769 +801,2 @@
+-                                display["channels"] += "　纯六轴预演 · 夹爪失能只读"
++                                display["channels"] += ("　实体 Pika 0x17 · 41/66 mm" if session.binary_active
++                                                        else "　纯六轴预演 · 夹爪失能只读")
+@@ -825 +858,3 @@
+-                    if session.six:
++                    if session.binary_active:
++                        gripper.request_off()
++                    elif session.six:
+@@ -846,0 +882,14 @@
++            if was_active and session.binary_active:
++                try:
++                    gripper.confirm_off()
++                    result += "；Pika 持续失能已确认"
++                except Exception as exc:
++                    result += f"；Pika 失能未确认：{exc}"
++                    outcome = "aborted"
++                try:
++                    trace_path = capture_dir / "pika_binary17.jsonl"
++                    trace_path.parent.mkdir(mode=0o700, exist_ok=True)
++                    gripper.save_trace(trace_path)
++                    log(dict(event="pika_binary17_trace",file=trace_path.relative_to(path.parent).as_posix()))
++                except Exception as exc:
++                    result += f"；保存 Pika 二值反馈失败：{exc}"
+--- a/desktop.py
++++ b/desktop.py
+@@ -112 +112,3 @@
+-        if self.profile.get("execution_mode")=="native_six":
++        if self.profile.get("physical_binary17") is True:
++            self.detail.set("六轴 CAN · 实体 Pika USB 0x17 · 41 mm 收爪 / 66 mm 张开 · 15 秒")
++        elif self.profile.get("execution_mode")=="native_six":
+--- a/profiles.json
++++ b/profiles.json
+@@ -63 +63 @@
+-    "version": "原图 ROI · ImageNet74 · 纯六轴预演",
++    "version": "原图 ROI · ImageNet74 · USB 二值夹爪",
+@@ -102,0 +103 @@
++    "physical_binary17": true,
+--- a/verified-B1-native-roi74-six-20261204.json
++++ b/verified-B1-native-roi74-six-20261204.json
+@@ -27 +27,4 @@
+-  "stop_ms": 500
++  "stop_ms": 500,
++  "binary17_offline_verified": true,
++  "binary17_verification_sha256": "223c16ed270906050edd77f74a8ea65c509b19412c3d69772c0d7b4496e5e786",
++  "binary17_hardware_tested": false
