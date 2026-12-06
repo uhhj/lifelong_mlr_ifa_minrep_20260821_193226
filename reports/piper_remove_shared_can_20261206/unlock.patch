@@ -1,0 +1,144 @@
+--- a/official_ui_teleop_v1/piper_ui.py
++++ b/official_ui_teleop_v1/piper_ui.py
+@@ -12 +11,0 @@
+-from threading import RLock
+@@ -25,3 +23,0 @@
+-from can0_owner import LOCK_NAME, acquire, reject_legacy_controllers
+-
+-PROJECT = Path(__file__).resolve().parents[1]
+@@ -36,6 +31,0 @@
+-        self.can_owner = None
+-        self.can_send_lock = RLock()
+-        self.guarded_transports = set()
+-        self.control_button = self.widget_creator.create_button("接回手动控制")
+-        self.control_button.clicked.connect(self.toggle_can_control)
+-        self.layout.addWidget(self.control_button, self.layout.rowCount(), 0, 1, 2)
+@@ -51,53 +40,0 @@
+-
+-    def take_can_control(self):
+-        if self.can_owner is not None:
+-            return True
+-        try:
+-            owner = acquire(PROJECT / LOCK_NAME)
+-            try:
+-                reject_legacy_controllers(PROJECT, owner)
+-            except BaseException:
+-                owner.close()
+-                raise
+-        except (OSError, RuntimeError) as exc:
+-            self.text_edit.append(f"暂时无法接回手动控制：{exc}")
+-            return False
+-        with self.can_send_lock:
+-            self.can_owner = owner
+-        self.update_ui_states()
+-        return True
+-
+-    def release_can_control(self):
+-        if self.can_owner is None:
+-            return True
+-        if any(p.state() != QProcess.NotRunning for p in self.findChildren(QProcess)):
+-            self.text_edit.append("等待当前 CAN 操作结束后再交接。")
+-            return False
+-        self.close_joint_control()
+-        with self.can_send_lock:
+-            self.can_owner.close()
+-            self.can_owner = None
+-        self.update_ui_states()
+-        self.text_edit.append("已释放 CAN 控制权，可在策略台确认执行。")
+-        return True
+-
+-    def toggle_can_control(self):
+-        if self.can_owner is None:
+-            self.take_can_control()
+-        else:
+-            self.release_can_control()
+-
+-    def guard_can_writes(self, piper):
+-        transport = piper.GetCanBus()
+-        if transport in self.guarded_transports:
+-            return
+-        send = transport.SendCanMessage
+-
+-        def send_with_owner(*args, **kwargs):
+-            with self.can_send_lock:
+-                if self.can_owner is None:
+-                    raise RuntimeError("上位机尚未取得 CAN 控制权")
+-                return send(*args, **kwargs)
+-
+-        transport.SendCanMessage = send_with_owner
+-        self.guarded_transports.add(transport)
+@@ -349 +285,0 @@
+-        owns_can = self.can_owner is not None
+@@ -351,6 +287,2 @@
+-        self.base_state = owns_can and connected
+-        self.control_button.setText("交给策略台" if owns_can else "接回手动控制")
+-        self.button_findcan.setEnabled(owns_can or self.piper is None)
+-        self.port_combobox.setEnabled(owns_can)
+-        self.button_activatecan.setEnabled(owns_can and self.is_found)
+-        self.button_teleop_bind.setEnabled(owns_can)
++        self.base_state = connected
++        self.button_activatecan.setEnabled(self.is_found)
+@@ -381 +313 @@
+-        enabled = self.can_owner is not None and self.piper is not None and self.is_enable and self.disable_monitor is None
++        enabled = self.piper is not None and self.is_enable and self.disable_monitor is None
+@@ -480,3 +411,0 @@
+-        if not self.take_can_control():
+-            return
+-
+@@ -534,2 +462,0 @@
+-        if self.can_owner is None:
+-            return
+@@ -603 +530 @@
+-        if self.can_owner is not None and self.piper_interface_flag.get(port) is False:
++        if self.piper_interface_flag.get(port) is False:
+@@ -606 +532,0 @@
+-            self.guard_can_writes(self.piper)
+@@ -626,2 +551,0 @@
+-        if self.can_owner is None:
+-            return
+@@ -650,2 +573,0 @@
+-        if self.can_owner is None:
+-            return
+@@ -683,2 +604,0 @@
+-        if self.can_owner is None and not stop:
+-            return
+@@ -894,2 +814 @@
+-        if self.can_owner is not None:
+-            self.joint_control_window.show()
++        self.joint_control_window.show()
+@@ -927 +846 @@
+-        self.base_state = self.can_owner is not None and self.is_found and self.is_activated
++        self.base_state = self.is_found and self.is_activated
+@@ -973,2 +891,0 @@
+-        if self.can_owner is None:
+-            return
+@@ -1011,3 +927,0 @@
+-        if not self.release_can_control():
+-            event.ignore()
+-            return
+@@ -1019,10 +933,3 @@
+-    try:
+-        # Register as lock-aware for an already running strategy guard.
+-        # Only take_can_control takes the exclusive flock.
+-        flags = os.O_RDONLY | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC
+-        with os.fdopen(os.open(PROJECT / LOCK_NAME, flags, 0o600), "r"):
+-            window = MainWindow()
+-            window.show()
+-            sys.exit(app.exec_())
+-    except OSError as exc:
+-        QMessageBox.warning(None, "PiPER CAN 控制", str(exc))
++    window = MainWindow()
++    window.show()
++    sys.exit(app.exec_())
+--- a/agilex_data_tools/piper_test_console_pika_b1_full_v1/runner.py
++++ b/agilex_data_tools/piper_test_console_pika_b1_full_v1/runner.py
+@@ -575 +575 @@
+-    from can0_owner import LOCK_NAME, acquire, reject_legacy_controllers
++    from can0_owner import acquire
+@@ -577,2 +577 @@
+-    # Leave CAN control unclaimed during preview. Keep any execution lock
+-    # through the STOP and actuator cleanup paths.
++    # Keep the legacy leader/follower session exclusion through STOP and cleanup.
+@@ -782,2 +780,0 @@
+-                                    owner = attempt.enter_context(acquire(WORK.parent/LOCK_NAME))
+-                                    reject_legacy_controllers(WORK.parent, owner)
