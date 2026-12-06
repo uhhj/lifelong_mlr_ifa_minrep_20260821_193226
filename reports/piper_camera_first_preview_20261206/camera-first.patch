@@ -1,0 +1,203 @@
+--- a/runner.py
++++ b/runner.py
+@@ -159,23 +159,14 @@
+ def infer(link, task, capture_dir, height_only=False):
+     sys.path.insert(0,str(SYNC))
+     from cameras import CameraStream, configured_cameras
+-    import torch
+     import cv2
+     cv2.setNumThreads(1)
+-    torch.set_num_threads(4)
+     from capture import FrameArchive, start_preview
+     fixed_grip = uses_fixed_grip(task, PROFILES[task])
+-    model = load_policy(PROFILES[task])
+     coupled_route = task == B1_WRIST_GRIP and not height_only
+-    height_observer = None
+-    if height_only:
+-        if task != B1_WRIST_GRIP:
+-            raise ValueError('相对高度只读预览需要 B1 腕部纠偏权重')
+-        from b1_height_preview import HeightObserver
+-        height_observer = HeightObserver(PROFILES[task]['sha256'])
++    if height_only and task != B1_WRIST_GRIP:
++        raise ValueError('相对高度只读预览需要 B1 腕部纠偏权重')
+     with ExitStack() as clean:
+-        if task in (B1_SPATIAL_GRIP, B1_RELATIVE_GRIP, B1_SHARED_GRIP, B1_SMALL_GRIP):
+-            clean.callback(model.close)
+         conf=configured_cameras()
+         cameras=[]
+         for role in ("external","wrist"):
+@@ -184,6 +175,24 @@
+             cameras.append(cam)
+         archive=clean.enter_context(FrameArchive(capture_dir))
+         start_preview(cameras, capture_dir, clean, center=(247,342) if task==NATIVE_SIX else None)
++        deadline = time.monotonic() + 3
++        while not (capture_dir / "preview.jpg").is_file():
++            if time.monotonic() >= deadline:
++                raise RuntimeError("双相机连续 3 秒无预览图像，请检查相机连接和占用")
++            time.sleep(.02)
++        send(link, dict(op="cameras"))
++        if receive(link).get("op") != "prepare":
++            return
++
++        import torch
++        torch.set_num_threads(4)
++        model = load_policy(PROFILES[task])
++        if task in (B1_SPATIAL_GRIP, B1_RELATIVE_GRIP, B1_SHARED_GRIP, B1_SMALL_GRIP):
++            clean.callback(model.close)
++        height_observer = None
++        if height_only:
++            from b1_height_preview import HeightObserver
++            height_observer = HeightObserver(PROFILES[task]['sha256'])
+         height_workers = None
+         if height_observer is not None:
+             from concurrent.futures import ThreadPoolExecutor
+@@ -560,6 +569,38 @@
+         self.log(row)
+ 
+ 
++def wait_for_preview_can(ui, worker, check_path):
++    """Keep serving camera preview while the existing read-only CAN check fails."""
++    cameras_open = False
++    last_issue = None
++    next_check = 0.
++    while True:
++        readable = select.select([ui, worker], [], [], .2)[0]
++        if ui in readable and receive(ui)["op"] in ("stop", "close", "success", "failed"):
++            send(ui, dict(done=True, text="已结束只读预览"))
++            return False
++        if worker in readable:
++            message = receive(worker)
++            if message["op"] == "error":
++                raise RuntimeError(message["text"])
++            cameras_open = cameras_open or message["op"] == "cameras"
++        now = time.monotonic()
++        if not cameras_open or now < next_check:
++            continue
++        next_check = now + 1.
++        try:
++            check_path(allow_listen_only=True)
++        except subprocess.CalledProcessError as exc:
++            issue = (exc.stderr or "无法读取 can0").strip()
++        except (OSError, ValueError, RuntimeError, subprocess.TimeoutExpired) as exc:
++            issue = str(exc)
++        else:
++            return True
++        if issue != last_issue:
++            send(ui, dict(text="双相机预览 · 等待六轴 CAN：" + issue, q=None, ready=False))
++            last_issue = issue
++
++
+ def guard(ui, task, python, height_only=False):
+     if height_only and task != B1_WRIST_GRIP:
+         raise ValueError('相对高度只读预览需要 B1 腕部纠偏权重')
+@@ -579,7 +620,31 @@
+         lock=clean.enter_context((SYNC/"recorder.lock").open("a"))
+         try: fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+         except BlockingIOError: raise RuntimeError("相机已被录制台或另一执行窗口占用")
+-        check_path(allow_listen_only=True)
++        logs=WORK/"policy_runs"
++        logs.mkdir(mode=0o700,exist_ok=True)
++        path=logs/f"{time.strftime('%Y%m%d_%H%M%S')}_{os.getpid()}_{task}.jsonl"
++        capture_dir=path.with_suffix("")
++        capture_info=dict(capture_dir=capture_dir.name)
++        a,b=socket.socketpair(type=socket.SOCK_SEQPACKET)
++        clean.callback(a.close)
++        with b:
++            python=str(Path.home()/'miniconda3/envs'/('lerobot' if profile['family']=='SmolVLA' else 'VLANeXt')/'bin/python')
++            args=[python,"-B",str(HERE/"runner.py"),"infer",str(b.fileno()),str(task),"--capture-dir",str(capture_dir)]
++            if height_only: args.append("--height-preview")
++            proc=subprocess.Popen(args,
++                                  pass_fds=(b.fileno(),),env=dict(os.environ,HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1", **({"OPENBLAS_NUM_THREADS":"1"} if task in (B1_RELATIVE_GRIP,B1_SHARED_GRIP,B1_SMALL_GRIP) else {})))
++        def reap():
++            if proc.poll() is None:
++                proc.terminate()
++                try: proc.wait(2)
++                except subprocess.TimeoutExpired:
++                    proc.kill()
++                    proc.wait()
++        # This camera worker and the existing lock have the same session lifetime.
++        clean.callback(reap)
++        send(ui, dict(text="正在打开双相机", **capture_info))
++        if not wait_for_preview_can(ui, a, check_path):
++            return
+         gripper = None
+         if physical_binary17:
+             from pika_binary_usb import PikaBinaryUSB
+@@ -608,10 +673,6 @@
+         now=time.monotonic_ns()
+         state=State(now)
+         state.passive_fingers=(task==NATIVE_SIX)
+-        logs=WORK/"policy_runs"
+-        logs.mkdir(mode=0o700,exist_ok=True)
+-        task_name=task
+-        path=logs/f"{time.strftime('%Y%m%d_%H%M%S')}_{os.getpid()}_{task_name}.jsonl"
+         file=clean.enter_context(path.open("x",encoding="utf8",buffering=1))
+         def log(row):
+             file.write(json.dumps(row,ensure_ascii=False,allow_nan=False)+"\n")
+@@ -621,8 +682,6 @@
+             height_preview = PreviewGate(log, FRESH_NS)
+         session=Session(state,arm,log,now,b3_tracking=True,profile=profile)
+         session.gripper = gripper
+-        capture_dir=path.with_suffix("")
+-        capture_info=dict(capture_dir=capture_dir.name) if capture_dir else {}
+         header=dict(event="preview",task=task,wall_ns=time.time_ns(),mono_ns=now,**capture_info)
+         if session.b3_tracking:
+             header["tracking_guard"]=dict(axes=[f"J{i+1}" for i in B3_TRACKED_AXES],
+@@ -652,23 +711,7 @@
+         header["hardware_driver"]=dict(package='piper_sdk',version=arm.version,interface='C_PiperInterface_V3')
+         header["capture_format"]=dict(clock="CLOCK_MONOTONIC",view_order=["external","wrist"],joint_unit="rad",gripper_unit="mm")
+         log(header)
+-        a,b=socket.socketpair(type=socket.SOCK_SEQPACKET)
+-        clean.callback(a.close)
+-        with b:
+-            python=str(Path.home()/'miniconda3/envs'/('lerobot' if profile['family']=='SmolVLA' else 'VLANeXt')/'bin/python')
+-            args=[python,"-B",str(HERE/"runner.py"),"infer",str(b.fileno()),str(task)]
+-            if capture_dir: args.extend(["--capture-dir",str(capture_dir)])
+-            if height_only: args.append("--height-preview")
+-            proc=subprocess.Popen(args,
+-                                  pass_fds=(b.fileno(),),env=dict(os.environ,HF_HUB_OFFLINE="1",TRANSFORMERS_OFFLINE="1", **({"OPENBLAS_NUM_THREADS":"1"} if task in (B1_RELATIVE_GRIP,B1_SHARED_GRIP,B1_SMALL_GRIP) else {})))
+-        def reap():
+-            if proc.poll() is None:
+-                proc.terminate()
+-                try: proc.wait(2)
+-                except subprocess.TimeoutExpired:
+-                    proc.kill()
+-                    proc.wait()
+-        clean.callback(reap)
++        send(a, dict(op="prepare"))
+         result="已结束只读预测"
+         outcome="aborted"
+         confirm_open=False
+--- a/desktop.py
++++ b/desktop.py
+@@ -175,7 +175,7 @@
+         self.height_only=height_only
+         self.directory=self.last_image=None
+         self.rows(None,None)
+-        self.status.set('正在检查设备并加载权重')
++        self.status.set('正在打开双相机')
+         self.controls()
+ 
+     def command(self,op):
+@@ -253,8 +253,9 @@
+             subprocess.Popen([sys.executable,'-B',str(HERE/'review.py'),name])
+ 
+     def message(self,msg):
++        if 'capture_dir' in msg:
++            self.directory=WORK/'policy_runs'/msg['capture_dir']
+         if 'log' in msg:
+-            self.directory=WORK/'policy_runs'/msg['capture_dir']
+             self.detail.set('本轮日志　'+msg['log'])
+         if 'channels' in msg:
+             self.detail.set(msg['channels'] + (f"　记录 {self.directory.name}" if self.directory else ''))
+--- a/verify_guard.py
++++ b/verify_guard.py
+@@ -148,6 +148,8 @@
+                 close.wait(.005)
+         def mock_worker(link,directory):
+             try:
++                runner.send(link,dict(op="cameras"))
++                assert runner.receive(link)==dict(op="prepare")
+                 if case in ("preview","success","partial","capture_error"):
+                     try: camera_worker(link,directory,case)
+                     except OSError as e:
