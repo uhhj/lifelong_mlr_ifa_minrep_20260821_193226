@@ -176,7 +176,7 @@ def materialize_episode(source, dest, checked, interval, fingerprints, write):
                 stream_file_count=files, stream_bytes=size, stream_content_sha256=data_hash.hexdigest())
 
 
-def materialize(collection, src, reviewed, selected, originals, inputs, write):
+def materialize(collection, src, reviewed, selected, originals, inputs, write, set_name=SET_NAME):
     require(collection.resolve(strict=True) == collection, f"Unexpected collection link: {collection}")
     episodes_dir = collection / "episodes"
     if write:
@@ -190,7 +190,7 @@ def materialize(collection, src, reviewed, selected, originals, inputs, write):
         if index % 10 == 0 or index == len(selected):
             print(json.dumps({"kind": "progress", "stage": "copy" if write else "readback",
                               "episodes": index, "total": len(selected)}), flush=True)
-    doc = dict(set_name=SET_NAME, task=TASK, instruction=INSTRUCTION, format="agilex_direct_can_cropped_v1",
+    doc = dict(set_name=set_name, task=TASK, instruction=INSTRUCTION, format="agilex_direct_can_cropped_v1",
                indexing="zero_based_inclusive", inputs=inputs, episode_count=len(records),
                total_action_count=sum(e["action_count"] for e in records), episodes=records)
     manifest = serialized(doc)
