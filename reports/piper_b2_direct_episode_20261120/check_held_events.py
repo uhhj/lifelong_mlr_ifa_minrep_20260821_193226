@@ -8,15 +8,19 @@ import numpy as np
 RECORD=np.dtype([("wall","<u8"),("mono","<u8"),("cid","<u4"),("port","u1"),("size","u1"),("flags","<u2"),("data","V8")])
 
 
-def inspect(base,name):
+def inspect(base,name,segments=None):
     lines=(base/"recordings"/name/"alignment.jsonl").read_text().splitlines()
     start,end=(json.loads(lines[k])["sample_monotonic_ns"] for k in (0,-1))
     chunks=[]
-    for p in sorted((base.parent/"diagnostics").glob("piper_passive_*/frames-*.bin")):
+    if segments is None:
+        segments = sorted((base.parent/"diagnostics").glob("piper_passive_*/frames-*.bin"))
+    for p in segments:
         n=p.stat().st_size//RECORD.itemsize
         if not n:
             continue
         raw=np.memmap(p,mode="r",dtype=RECORD,shape=(n,))
+        if int(raw[-1]["mono"])<start-1000000000 or int(raw[0]["mono"])>end+50000000:
+            continue
         lo,hi=raw["mono"].searchsorted([start-1000000000,end+50000000])
         if hi>lo:
             v=raw[lo:hi]
