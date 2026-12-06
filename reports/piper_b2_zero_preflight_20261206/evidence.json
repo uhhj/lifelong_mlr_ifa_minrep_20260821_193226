@@ -1,7 +1,8 @@
 {
-  "sample_duration_seconds": 4,
+  "topology_confirmed_by_operator": "shared_single_can",
   "observations": [
     {
+      "sample_duration_seconds": 4,
       "sample_started_at": "2026-12-06T16:51:46+08:00",
       "archive": {
         "device": "/dev/sdb1",
@@ -71,6 +72,7 @@
       }
     },
     {
+      "sample_duration_seconds": 4,
       "sample_started_at": "2026-12-06T16:52:34+08:00",
       "archive": {
         "device": "/dev/sdb1",
@@ -135,6 +137,92 @@
           "state": "ERROR-ACTIVE",
           "bitrate": 1000000,
           "rx": 2893238,
+          "tx": 0
+        }
+      }
+    },
+    {
+      "sample_started_at": "2026-12-06T17:03:28+08:00",
+      "sample_duration_seconds": 8,
+      "archive": {
+        "device": "/dev/sdb1",
+        "zpwang_mounted": true,
+        "expert_manifests": [
+          {
+            "set": "B2_top50_20261120_173919",
+            "manifest_sha256": "481469382a4725d659874b33575bf9a254deff91b7292c8509431a06271d7dc7",
+            "declared_episodes": 50,
+            "listed_episodes": 50,
+            "available_episode_directories": 50,
+            "declared_actions": 15074,
+            "summed_actions": 15074
+          }
+        ]
+      },
+      "link_before": {
+        "can0": {
+          "up": true,
+          "state": "ERROR-ACTIVE",
+          "bitrate": 1000000,
+          "controller_modes": [],
+          "rx": 4466452,
+          "tx": 0
+        }
+      },
+      "samples": {
+        "can0": {
+          "joint_frames": {
+            "0x2a5": 1600,
+            "0x2a6": 1600,
+            "0x2a7": 1600
+          },
+          "arm_status": {
+            "0x0": 1600
+          },
+          "drive_status": {
+            "1": {
+              "0x40": 160
+            },
+            "2": {
+              "0x40": 160
+            },
+            "3": {
+              "0x40": 160
+            },
+            "4": {
+              "0x40": 160
+            },
+            "5": {
+              "0x40": 160
+            },
+            "6": {
+              "0x40": 160
+            }
+          },
+          "control_frames_bus_rx": {
+            "0x151": 0,
+            "0x155": 0,
+            "0x156": 0,
+            "0x157": 0,
+            "0x159": 0
+          },
+          "control_frames_host_echo": {
+            "0x151": 0,
+            "0x155": 0,
+            "0x156": 0,
+            "0x157": 0,
+            "0x159": 0
+          },
+          "error_frames": 0
+        }
+      },
+      "link_after": {
+        "can0": {
+          "up": true,
+          "state": "ERROR-ACTIVE",
+          "bitrate": 1000000,
+          "controller_modes": [],
+          "rx": 4485826,
           "tx": 0
         }
       }

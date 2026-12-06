@@ -1,4 +1,4 @@
-"""Read mounted B2 manifest metadata and sample both PiPER buses without sending frames."""
+"""Read B2 manifest metadata and passively distinguish target and feedback frames."""
 
 from collections import Counter
 from datetime import datetime, timedelta, timezone
@@ -10,6 +10,10 @@ import socket
 import struct
 import subprocess
 import time
+
+
+CONTROL_IDS = (0x151, 0x155, 0x156, 0x157, 0x159)
+SAMPLE_SECONDS = 8
 
 
 def read_command(*args):
@@ -55,6 +59,7 @@ def link_snapshot():
             "up": "UP" in link["flags"],
             "state": info.get("state"),
             "bitrate": info.get("bittiming", {}).get("bitrate"),
+            "controller_modes": info.get("ctrlmode", []),
             "rx": stats.get("rx", {}).get("packets"),
             "tx": stats.get("tx", {}).get("packets"),
         }
@@ -81,19 +86,25 @@ def sample_buses(links):
             samples[name] = {
                 "joint_frames": Counter(), "arm_status": Counter(),
                 "drive_status": {str(axis): Counter() for axis in range(1, 7)},
+                "control_frames_bus_rx": dict.fromkeys(map(hex, CONTROL_IDS), 0),
+                "control_frames_host_echo": dict.fromkeys(map(hex, CONTROL_IDS), 0),
                 "error_frames": 0,
             }
 
-        deadline = time.monotonic() + 4
+        deadline = time.monotonic() + SAMPLE_SECONDS
         while listeners and (remaining := deadline - time.monotonic()) > 0:
             ready, _, _ = select.select(listeners, [], [], remaining)
             for listener in ready:
-                frame_id, length, data = struct.unpack("=IB3x8s", listener.recv(16))
+                raw, _, flags, _ = listener.recvmsg(16)
+                frame_id, length, data = struct.unpack("=IB3x8s", raw)
                 sample = samples[listeners[listener]]
                 if frame_id & 0x20000000:
                     sample["error_frames"] += 1
                 elif length == 8:
-                    if frame_id in (0x2a5, 0x2a6, 0x2a7):
+                    if frame_id in CONTROL_IDS:
+                        counter = "control_frames_host_echo" if flags & socket.MSG_DONTROUTE else "control_frames_bus_rx"
+                        sample[counter][hex(frame_id)] += 1
+                    elif frame_id in (0x2a5, 0x2a6, 0x2a7):
                         sample["joint_frames"][hex(frame_id)] += 1
                     elif frame_id == 0x2a1:
                         sample["arm_status"][hex(data[1])] += 1
@@ -112,7 +123,7 @@ def main():
     before = link_snapshot()
     samples = sample_buses(before)
     after = link_snapshot()
-    print(json.dumps({"sample_started_at": started, "archive": archive,
+    print(json.dumps({"sample_started_at": started, "sample_duration_seconds": SAMPLE_SECONDS, "archive": archive,
                       "link_before": before, "samples": samples, "link_after": after}, indent=2))
 
 
