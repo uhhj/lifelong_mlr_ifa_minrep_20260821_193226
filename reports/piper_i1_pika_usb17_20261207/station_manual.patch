@@ -1,0 +1,683 @@
+--- a/agilex_data_tools/piper_test_console_pika_b1_full_v1/runner.py
++++ b/agilex_data_tools/piper_test_console_pika_b1_full_v1/runner.py
+@@ -30,6 +30,14 @@
+ PURE_KEY = 'B1-pure-ode74-20261202'
+ SAFETY_NS = 500_000_000
+ FRESH_NS = 100_000_000
++I1_PIKA_CLOSE_MM = 30.0
++I1_PIKA_OPEN_MM = 70.0
++I1_PIKA_MIDPOINT_MM = (I1_PIKA_CLOSE_MM + I1_PIKA_OPEN_MM) / 2
++
++
++def uses_i1_pika_usb17(profile):
++    return (profile.get('execution_mode') == 'i1_native_can'
++            and profile.get('gripper_transport') == 'pika_usb17')
+ 
+ 
+ def camera_time_valid(stamp, now, *, i1_native):
+@@ -331,8 +339,11 @@
+         self.checked_usb = self.pure or self.aligned_b1
+         self.gripper = None
+         self.native_i1 = bool(profile and profile.get('execution_mode') == 'i1_native_can')
++        self.i1_pika_usb17 = bool(profile and uses_i1_pika_usb17(profile))
++        self.i1_pika_goal_mm = None
++        self.i1_pika_ready_ns = None
+         self.bound_target = bounded_target
+-        if self.native_i1:
++        if self.native_i1 and not self.i1_pika_usb17:
+             from i1_native_can import bounded_i1_target
+             self.bound_target = bounded_i1_target
+         self.spatial_height_limit = None
+@@ -390,6 +401,12 @@
+                 self.finish_policy(now, "duration")
+             else:
+                 raise RuntimeError(f"本轮 {limit:.1f} 秒结束，请现场判定结果")
++        if self.i1_pika_usb17 and self.grip_settling and self.i1_pika_ready_ns is None:
++            if not self.gripper.poll_enable():
++                return
++            self.i1_pika_ready_ns = time.monotonic_ns()
++            self.gripper.drain(self.state)
++            now = time.monotonic_ns()
+         if self.binary_active and self.grip_settling:
+             if self.gripper.poll_enable():
+                 self.state.passive_fingers=False
+@@ -423,6 +440,12 @@
+         if self.native_i1:
+             self.state.active = True
+             self.log(start_event)
++            if self.i1_pika_usb17:
++                self.grip_settling = True
++                self.i1_pika_ready_ns = None
++                self.i1_pika_goal_mm = None
++                self.gripper.start_enable()
++                return
+             self.arm.start_joint_mode()
+             return
+         if self.six:
+@@ -484,6 +507,23 @@
+         if self.state.active:
+             self.watchdog(now)
+             if self.grip_settling:
++                if self.i1_pika_usb17:
++                    if self.i1_pika_ready_ns is None or stamp < self.i1_pika_ready_ns:
++                        return
++                    self.arm.drain(self.state)
++                    self.gripper.drain(self.state)
++                    fresh = time.monotonic_ns()
++                    self.watchdog(fresh)
++                    measured = self.state.observation(fresh)
++                    self.check_start_pose(measured)
++                    self.bound_target(msg['p'], measured, measured, 0, b3_tracking=self.b3_tracking)
++                    self.arm.start_joint_mode()
++                    self.started = self.last_sent = time.monotonic_ns()
++                    self.previous = measured
++                    self.grip_settling = False
++                    self.log(dict(event='i1_pika_enabled', mono_ns=self.started, initial=measured,
++                                  usb_enabled_ns=self.i1_pika_ready_ns, image_stamp=stamp))
++                    return
+                 if self.binary_active and not self.gripper.enable_confirmed:
+                     return
+                 if stamp >= self.gripper.ready_after_ns:
+@@ -544,8 +584,11 @@
+             try:
+                 target = self.bound_target(request, measured, reference, (now-self.last_sent)/NS,
+                                         b3_tracking=self.b3_tracking, reductions=reductions,
+-                                        arm_only=(self.aligned_b1 or self.six))
++                                        arm_only=(self.aligned_b1 or self.six or self.i1_pika_usb17))
+                 if self.six: target.append(measured[6])
++                if self.i1_pika_usb17:
++                    goal = I1_PIKA_CLOSE_MM if request[6] < I1_PIKA_MIDPOINT_MM else I1_PIKA_OPEN_MM
++                    target.append(goal)
+                 if self.aligned_b1:
+                     if not isinstance(msg.get("close_intent"), bool):
+                         raise ValueError("缺少本轮 B1 夹爪门控信息")
+@@ -571,13 +614,26 @@
+             receipts = ArmTargetReceipt(trace, stamp, target) if trace is not None else []
+             if self.spatial_height_limit is not None:
+                 row['spatial_target_height_mm'] = self.spatial_height_limit.check(target)
+-            if "images" in msg:
++            if "images" in msg or self.i1_pika_usb17:
+                 dispatch=dict(measured_at_send_ns=measured_ns,send_started_ns=time.monotonic_ns(),sent_ids=receipts)
+                 self.interrupted_send=dict(row,event="send_interrupted",mode="execute",attempted=target,
+                                            measured_at_send=measured,**dispatch)
+             try:
+                 self.arm.command(target, receipts)
+-                if self.binary_active:
++                if self.i1_pika_usb17:
++                    written = None
++                    if goal != self.i1_pika_goal_mm:
++                        try:
++                            written = self.gripper.move(goal)
++                        except (OSError, RuntimeError, ValueError) as exc:
++                            self.interrupted_send.update(pika_write_error=str(exc),
++                                                         pika_write_failed_ns=time.monotonic_ns())
++                            raise
++                        self.i1_pika_goal_mm = goal
++                    row['pika_write_sent'] = written is not None
++                    row['pika_17_dispatch'] = dict(intent_mm=goal, sent_mm=goal if written is not None else None,
++                                                   usb_written_ns=written)
++                elif self.binary_active:
+                     intent = self.jaw_control.next_target(request[6], stamp, trusted=True)
+                     written = self.gripper.command_once(intent, deadline_ns=stamp+FRESH_NS) if intent is not None else None
+                     if written is not None:
+@@ -608,7 +664,9 @@
+             self.last_dispatch_stamp=stamp
+             self.last_sent=now
+             row.update(mode="execute",sent=target,measured_at_send=measured)
+-            if self.native_i1:
++            if self.i1_pika_usb17:
++                row['pika_target_mm'] = goal
++            elif self.native_i1:
+                 row['native_can_target_mm'] = target[6]
+             else:
+                 row['pika_target_mm'] = goal if self.six or self.aligned_b1 else target[6]
+@@ -659,6 +717,7 @@
+     if evidence['profile']!=task or evidence['sha256']!=profile['sha256'] or len(evidence['windows'])<3:
+         raise ValueError('本权重尚未完成示教回放验证')
+     native_i1 = profile.get('execution_mode') == 'i1_native_can'
++    i1_pika_usb17 = uses_i1_pika_usb17(profile)
+     if native_i1 and (profile['task'] != 'I1' or profile['family'] != 'ODE'
+                       or evidence.get('native_can_offline_verified') is not True):
+         raise ValueError('I1 原生 CAN 版本尚未完成离线回放核验')
+@@ -699,7 +758,11 @@
+         if not wait_for_preview_can(ui, a, check_path):
+             return
+         gripper = None
+-        if physical_binary17:
++        if i1_pika_usb17:
++            from pika_usb17 import PikaUsb17
++            gripper = PikaUsb17()
++            clean.callback(gripper.close)
++        elif physical_binary17:
+             from pika_binary_usb import PikaBinaryUSB
+             gripper=PikaBinaryUSB()
+             clean.callback(gripper.close)
+@@ -717,7 +780,7 @@
+             from b1_gripper import B1Gripper
+             gripper = B1Gripper()
+             clean.callback(gripper.close)
+-        if native_i1:
++        if native_i1 and not i1_pika_usb17:
+             from i1_native_can import I1CanArm, I1CanState
+             arm = I1CanArm('can0')
+             state_type = I1CanState
+@@ -764,7 +827,13 @@
+                 header.update(gripper_transport=dict(transport="USB serial", opcode="0x17"),
+                               gripper_control=dict(mode="binary_position",close_mm=41.,open_mm=66.,
+                                                    min_interval_s=2.,enable="onsite_confirmation"))
+-        if native_i1:
++        if i1_pika_usb17:
++            header.update(end_mode='stop', gripper_transport={'device': 'Pika Gripper', 'transport': 'USB serial',
++                                                               'opcode': '0x17', 'width_unit': 'mm'},
++                          gripper_control={'mode': 'binary_position', 'close_mm': I1_PIKA_CLOSE_MM,
++                                           'open_mm': I1_PIKA_OPEN_MM, 'midpoint_mm': I1_PIKA_MIDPOINT_MM,
++                                           'enable': 'onsite_confirmation'})
++        elif native_i1:
+             header.update(end_mode='stop', gripper_transport={'device': 'PiPER native', 'transport': 'CAN', 'width_unit': 'mm'},
+                           gripper_control={'mode': 'ode_stream_mm', 'startup': 'onsite_enabled_feedback'})
+         header["policy"]=profile
+@@ -871,7 +940,7 @@
+                             reason="已收到双相机画面，等待同期的六轴和夹爪反馈"
+                             recent_joint = bool(state.joints and now-state.joints[-1][0]<=60_000_000)
+                             recent_usb = bool(state.widths and now-state.widths[-1][0]<=60_000_000)
+-                            grip_link = '原生 CAN' if native_i1 else 'USB'
++                            grip_link = '原生 CAN' if native_i1 and not i1_pika_usb17 else 'USB'
+                             reason += f"　六轴 CAN {'在线' if recent_joint else '等待'} / 夹爪 {grip_link} {'在线' if recent_usb else '等待'}"
+                             if state.status and not state.mode_ok():
+                                 reason+="　从臂状态 0x"+state.status[1].hex()
+@@ -901,7 +970,8 @@
+                                 if state.active: raise
+                                 reject_start(str(e))
+                             else:
+-                                text=("Pika 正在等使能回执，六轴尚未启动" if session.binary_active else "执行中")
++                                text=("Pika 正在等使能回执，六轴尚未启动"
++                                      if session.binary_active or i1_pika_usb17 else "执行中")
+                                 send(ui,dict(text=text,active=True))
+                         if not session.latest and not state.active and now-last_display>=200_000_000:
+                             waiting = dict(pred=msg["p"],q=msg["q"],ready=False,
+@@ -923,9 +993,11 @@
+                                     display.update(ready=False,text="启动未就绪："+str(exc))
+                             display["channels"] = (
+                                 ("六轴 CAN 在线" if state.joints and now-state.joints[-1][0] <= 60_000_000 else "六轴 CAN 等待反馈")
+-                                + " / " + ('夹爪原生 CAN' if native_i1 else '夹爪 Pika USB')
++                                + " / " + ('夹爪原生 CAN' if native_i1 and not i1_pika_usb17 else '夹爪 Pika USB')
+                                 + (' 在线' if state.widths and now-state.widths[-1][0] <= 60_000_000 else ' 等待反馈')
+                             )
++                            if i1_pika_usb17:
++                                display['channels'] += '　Pika 0x17 · 30/70 mm'
+                             if session.six:
+                                 display["channels"] += ("　实体 Pika 0x17 · 41/66 mm" if session.binary_active
+                                                         else "　纯六轴预演 · 夹爪失能只读")
+@@ -984,7 +1056,7 @@
+                     result += f"；CAN STOP 发送失败，请使用实体急停：{exc}"
+                     outcome = "aborted"
+                 try:
+-                    if session.binary_active:
++                    if session.binary_active or i1_pika_usb17:
+                         gripper.request_off()
+                     elif session.six:
+                         result += "；Pika 只读，未发送夹爪指令"
+@@ -1022,6 +1094,15 @@
+                     log(dict(event="pika_binary17_trace",file=trace_path.relative_to(path.parent).as_posix()))
+                 except Exception as exc:
+                     result += f"；保存 Pika 二值反馈失败：{exc}"
++            if was_active and i1_pika_usb17:
++                try:
++                    gripper.confirm_off()
++                    result += '；Pika USB 已收到失能反馈'
++                    log(dict(event='i1_pika_off', mono_ns=time.monotonic_ns(), confirmed=True))
++                except Exception as exc:
++                    result += f'；Pika USB 失能未确认：{exc}'
++                    log(dict(event='i1_pika_off', mono_ns=time.monotonic_ns(), confirmed=False, detail=str(exc)))
++                    outcome = 'aborted'
+             if was_active and session.checked_usb:
+                 # Motor I/O and both stop attempts have finished before trace serialization.
+                 try:
+--- a/agilex_data_tools/piper_test_console_pika_b1_full_v1/desktop.py
++++ b/agilex_data_tools/piper_test_console_pika_b1_full_v1/desktop.py
+@@ -114,7 +114,9 @@
+         self.status.set('就绪，先打开只读预览。' if self.verified else '此权重尚未通过离线回放核验。')
+         self.detail.set(f"六轴 CAN / 夹爪 Pika USB　单轮 {self.profile['duration']:.1f} 秒（示教时长中位数）　权重 {self.profile['sha256'][:12]}")
+         if self.profile.get('execution_mode') == 'i1_native_can':
+-            self.detail.set(f"六轴和原生夹爪 CAN · 连续开度 · {self.profile['duration']:.1f} 秒 · EMA {self.profile['sha256'][:12]}")
++            transport = ('六轴 CAN · Pika USB 0x17 · 30 mm 收爪 / 70 mm 张开'
++                         if self.profile.get('gripper_transport') == 'pika_usb17' else '六轴和原生夹爪 CAN · 连续开度')
++            self.detail.set(f"{transport} · {self.profile['duration']:.1f} 秒 · EMA {self.profile['sha256'][:12]}")
+         elif self.profile.get("physical_binary17") is True:
+             self.detail.set("六轴 CAN · 实体 Pika USB 0x17 · 41 mm 收爪 / 66 mm 张开 · 15 秒")
+         elif self.profile.get("execution_mode")=="native_six":
+--- a/official_ui_teleop_v1/piper_ui.py
++++ b/official_ui_teleop_v1/piper_ui.py
+@@ -1,4 +1,6 @@
+ from pathlib import Path
++from concurrent.futures import ThreadPoolExecutor
++from threading import Event
+ from PyQt5.QtWidgets import QLabel
+ from scripts.disable_monitor import DisableMonitor
+ from scripts.speed_config import MOTION_SPEED_PERCENT
+@@ -21,7 +23,10 @@
+ 
+ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'agilex_data_tools'))
+ from stop_link import check_path
+-from scripts.native_gripper_enable import NativeGripperEnable
++from piper_test_console_pika_b1_full_v1.pika_usb17 import PikaUsb17
++
++PIKA_CLOSE_MM = 30
++PIKA_OPEN_MM = 70
+ 
+ class MainWindow(QWidget):
+     def __init__(self):
+@@ -36,19 +41,28 @@
+         self.disable_feedback = QLabel(self)
+         self.disable_feedback.setWordWrap(True)
+         self.layout.addWidget(self.disable_feedback, self.layout.rowCount(), 0, 1, 7)
+-        self.native_gripper_request = None
+-        self.native_gripper_timer = QTimer(self)
+-        self.native_gripper_timer.setInterval(20)
+-        self.native_gripper_timer.timeout.connect(self.poll_native_gripper)
++        self.pika_worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="pika-usb17")
++        self.pika_stop = Event()
++        self.pika_device = None
++        self.pika_task = None
++        self.pika_read = None
++        self.pika_sample = None
++        self.pika_feedback_error = None
++        self.pika_note = "等待现场使能"
++        self.pika_closing = False
++        self.pika_timer = QTimer(self)
++        self.pika_timer.setInterval(50)
++        self.pika_timer.timeout.connect(self.poll_pika_gripper)
+         self.init_connections()   # 连接信号与槽 # 连接信号与槽
+ 
+         self.update_ui_states()
++        self.update_pika_controls()
+ 
+     def init_variables(self):
+         # 初始化各类标志和变量
+         self.is_found = False         # 是否查找到端口
+         self.is_activated = False     # 端口是否激活
+-        self.is_enable = False        # 夹爪行程是否设置
++        self.is_enable = False        # 六轴使能状态
+         self.master_flag = False      # 主从臂标志（True 表示主臂）
+         self.selected_port = 0        # 默认选中第 0 个端口
+         self.selected_arm = None      # 主/从臂模式
+@@ -70,7 +84,6 @@
+         self.last_findcan_time = 0 # 记录查找can触发时间
+         self.first_activatecan = False # 记录第一次activate，防止第一次触发can_warning
+         self.warning_shown = False # warning是否已弹出
+-        self.gripper = 0
+ 
+     def init_ui(self):
+         self.setWindowTitle('PiPER 控制与遥操 — 六轴＋夹爪')
+@@ -103,9 +116,8 @@
+         self.layout.addWidget(self.button_activatecan, 0, 3)
+         self.layout.addWidget(self.button_enable, 0, 4)
+         self.layout.addWidget(self.button_disable, 0, 5)
+-        # 第二行：重置、夹爪零点、到达零点、主从臂选择、参数初始化按钮
++        # 第二行：重置、到达零点、主从臂选择、参数初始化按钮
+         self.layout.addWidget(self.button_reset, 1, 0)
+-        self.layout.addWidget(self.button_gripper_zero, 1, 1)
+         self.layout.addWidget(self.button_go_zero, 1, 2)
+         self.layout.addWidget(self.arm_combobox, 1, 3)
+         self.layout.addWidget(self.button_config_init, 1, 4)
+@@ -138,12 +150,10 @@
+         self.button_go_zero.clicked.connect(self.run_go_zero)
+         self.button_j1_zero.clicked.connect(self.run_j1_zero)
+         self.button_teleop_bind.clicked.connect(self.run_teleop_binding)
+-        self.button_gripper_zero.clicked.connect(self.run_gripper_zero)
+         self.button_config_init.clicked.connect(self.run_config_init)
+         self.button_piper_stop.clicked.connect(self.run_piper_stop)
+         self.slider.valueChanged.connect(self.update_stroke)
+         self.button_confirm.clicked.connect(self.confirm_gripper_teaching_pendant_param_config)
+-        self.button_gripper_clear_err.clicked.connect(self.gripper_clear_err)
+         self.button_hardware.clicked.connect(self.readhardware)
+         self.button_joint_ctrl.clicked.connect(self.open_joint_control_window)
+         self.button_read_acc_limit.clicked.connect(self.read_max_acc_limit)
+@@ -154,8 +164,10 @@
+         self.port_combobox.currentIndexChanged.connect(self.on_port_combobox_select)
+         self.button_cancel.clicked.connect(self.cancel_process)
+         self.button_close.clicked.connect(self.close)
+-        self.gripper_slider.valueChanged.connect(self.update_gripper)
+-        self.button_native_gripper.clicked.connect(self.enable_native_gripper)
++        self.button_pika_enable.clicked.connect(self.enable_pika_gripper)
++        self.button_pika_close.clicked.connect(lambda: self.move_pika_gripper(PIKA_CLOSE_MM))
++        self.button_pika_open.clicked.connect(lambda: self.move_pika_gripper(PIKA_OPEN_MM))
++        self.button_pika_disable.clicked.connect(self.disable_pika_gripper)
+ 
+     # ==============================
+     # 创建各部分控件的函数
+@@ -181,7 +193,6 @@
+         self.button_disable = self.widget_creator.create_button(text="Disable", enabled=self.is_found and self.is_activated)
+         self.button_reset = self.widget_creator.create_button(text="Reset", enabled=self.is_found and self.is_activated)
+         self.button_go_zero = self.widget_creator.create_button(text="Go Zero (1%)", enabled=self.is_found and self.is_activated)
+-        self.button_gripper_zero = self.widget_creator.create_button(text="Gripper Zero", enabled=self.is_found and self.is_activated)
+         self.button_config_init = self.widget_creator.create_button(text="Config Init", enabled=self.is_found and self.is_activated)
+         self.button_piper_stop = self.widget_creator.create_button(text="Stop", enabled=self.is_found and self.is_activated)
+         self.button_joint_ctrl = self.widget_creator.create_button(text="Joint Ctrl", enabled=self.is_enable)
+@@ -202,15 +213,12 @@
+         self.gripper_combobox_level = \
+         self.widget_creator.create_combo_box(items=["1","2","3","4","5","6","7","8","9","10"], size=(40, 20), enabled=self.is_found and self.is_activated)
+         self.button_confirm = self.widget_creator.create_button(text="Confirm", size=(80, 40), enabled=self.is_found and self.is_activated)
+-        # 夹爪清错按钮
+-        self.button_gripper_clear_err = self.widget_creator.create_button(text="Gripper\ndisable\nand\nclear err", size=(60, 80), enabled=self.is_found and self.is_activated)
+-        # 夹爪控制滑块
+-        self.gripper_slider_label = self.widget_creator.create_label("原配夹爪开度（CAN）", size=(150, 18))
+-        self.gripper_slider = self.widget_creator.create_slider(min_value=0, max_value=70, value=0, orientation='horizontal', enabled=self.is_enable)
+-        self.gripper_slider_edit = self.widget_creator.create_text_edit(size=(60, 30), read_only=True)
+-        self.button_native_gripper = self.widget_creator.create_button("使能原配夹爪（CAN）", size=(180, 36))
+-        self.native_gripper_feedback = QLabel("can0 · 等待现场发起使能", self)
+-        self.native_gripper_feedback.setWordWrap(True)
++        self.button_pika_enable = self.widget_creator.create_button("夹爪使能", size=(108, 32))
++        self.button_pika_disable = self.widget_creator.create_button("夹爪失能", size=(108, 32))
++        self.button_pika_close = self.widget_creator.create_button(f"闭爪 {PIKA_CLOSE_MM} mm", size=(108, 32))
++        self.button_pika_open = self.widget_creator.create_button(f"松爪 {PIKA_OPEN_MM} mm", size=(108, 32))
++        self.pika_feedback = QLabel(self)
++        self.pika_feedback.setWordWrap(True)
+         gripper_teaching_layout = [
+             (self.slider_label, 0, 0),
+             (self.slider, 1, 0),
+@@ -219,12 +227,11 @@
+             (self.gripper_combobox, 3, 0),
+             (self.gripper_combobox_level, 4, 1),
+             (self.button_confirm, 3, 1),
+-            (self.button_gripper_clear_err, 1, 2, 5, 3),
+-            (self.gripper_slider_label, 4, 0),
+-            (self.gripper_slider, 5, 0),
+-            (self.gripper_slider_edit, 5, 1),
+-            (self.button_native_gripper, 6, 0),
+-            (self.native_gripper_feedback, 7, 0, 1, 3)
++            (self.button_pika_enable, 5, 0),
++            (self.button_pika_disable, 5, 1),
++            (self.button_pika_close, 6, 0),
++            (self.button_pika_open, 6, 1),
++            (self.pika_feedback, 7, 0, 1, 3)
+         ]
+         self.widget_creator.add_layout_to_frame(self.gripper_teaching_frame, gripper_teaching_layout)
+     
+@@ -305,7 +312,6 @@
+         self.button_disable.setEnabled(self.base_state)
+         self.button_reset.setEnabled(self.base_state and not self.master_flag)
+         self.button_go_zero.setEnabled(self.base_state and not self.master_flag)
+-        self.button_gripper_zero.setEnabled(self.base_state and not self.master_flag)
+         self.button_config_init.setEnabled(self.base_state and not self.master_flag)
+         self.button_piper_stop.setEnabled(connected)
+         self.slider.setEnabled(self.base_state and not self.master_flag)
+@@ -317,52 +323,130 @@
+         self.button_read_acc_limit.setEnabled(self.base_state)
+         self.read_combobox.setEnabled(self.base_state and not self.start_button_pressed)
+         self.button_hardware.setEnabled(self.base_state)
+-        self.button_gripper_clear_err.setEnabled(self.base_state)
+         self.name_edit.setEnabled(self.base_state)
+         self.button_start_print.setEnabled(self.base_state and not self.start_button_pressed)
+ 
+     def update_joint_controls(self):
+         enabled = self.piper is not None and self.is_enable and self.disable_monitor is None
+-        self.gripper_slider.setEnabled(enabled)
+         joint_enabled = self.is_activated and enabled
+         self.button_joint_ctrl.setEnabled(joint_enabled)
+         child = getattr(self, 'joint_control_window', None)
+         if child is not None:
+             child.set_controls_available(joint_enabled)
+ 
+-    def enable_native_gripper(self):
+-        self.finish_native_gripper("已结束上一条夹爪请求的回执等待")
++    def update_pika_controls(self):
++        idle = self.pika_task is None
++        connected = self.pika_device is not None
++        confirmed = self.pika_sample is not None and self.pika_sample[2] == 0x40
++        moves_allowed = (idle and connected and confirmed and not self.pika_stop.is_set()
++                         and self.pika_feedback_error is None)
++        self.button_pika_enable.setEnabled(idle and not connected and not self.pika_closing)
++        self.button_pika_close.setEnabled(moves_allowed)
++        self.button_pika_open.setEnabled(moves_allowed)
++        self.button_pika_disable.setEnabled((connected or not idle) and not self.pika_stop.is_set())
++        self.pika_feedback.setText(self.read_gripper_status())
++
++    def start_pika_task(self, operation, note, fn, *args):
++        self.pika_task = operation, self.pika_worker.submit(fn, *args)
++        self.pika_note = note
++        self.pika_timer.start()
++        self.update_pika_controls()
++
++    def enable_pika_gripper(self):
++        if self.pika_task is not None or self.pika_device is not None or self.pika_closing:
++            return
++        self.pika_stop.clear()
++        self.pika_feedback_error = None
++        self.start_pika_task("使能", "等待使能反馈…", self.open_pika_gripper)
++
++    def open_pika_gripper(self):
++        if self.pika_stop.is_set():
++            return None
++        device = PikaUsb17()
++        if self.pika_stop.is_set():
++            device.close()
++            return None
+         try:
+-            self.native_gripper_request = NativeGripperEnable()
+-        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+-            self.native_gripper_feedback.setText(f"CAN 夹爪未使能：{exc}")
++            device.enable()
++        except Exception:
++            device.close()
++            raise
++        return device
++
++    def move_pika_gripper(self, width):
++        if self.pika_task is not None or self.pika_device is None or self.pika_stop.is_set():
+             return
+-        self.native_gripper_feedback.setText("正在读取夹爪当前位置…")
+-        self.native_gripper_timer.start()
+-
+-    def poll_native_gripper(self):
+-        request = self.native_gripper_request
+-        if request is None:
+-            return
++        self.start_pika_task("开度", f"发送 {width} mm 请求…", self.send_pika_width, self.pika_device, width)
++
++    def send_pika_width(self, device, width):
++        if self.pika_stop.is_set():
++            return None
++        device.move(width)
++        return width
++
++    def disable_pika_gripper(self):
++        self.pika_stop.set()
++        if self.pika_task is not None:
++            if self.pika_task[0] != "失能":
++                self.pika_note = "已请求失能，等待当前 USB 操作返回…"
++            self.update_pika_controls()
++        elif self.pika_device is not None:
++            self.start_pika_task("失能", "等待失能反馈…", self.close_pika_gripper, self.pika_device)
++
++    @staticmethod
++    def close_pika_gripper(device):
+         try:
+-            message, confirmed = request.poll()
+-        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+-            self.finish_native_gripper(f"CAN 夹爪：{exc}")
+-            return
+-        if confirmed:
+-            self.finish_native_gripper(message)
+-        else:
+-            self.native_gripper_feedback.setText(message)
+-
+-    def finish_native_gripper(self, message):
+-        if self.native_gripper_request is None:
+-            return
+-        self.native_gripper_timer.stop()
+-        self.native_gripper_request.close()
+-        self.native_gripper_request = None
+-        self.native_gripper_feedback.setText(message)
+-        self.text_edit.append(message)
+-        self.update_ui_states()
++            device.disable()
++        finally:
++            device.close()
++
++    def poll_pika_gripper(self):
++        if self.pika_task is not None and self.pika_task[1].done():
++            operation, task = self.pika_task
++            self.pika_task = None
++            if operation == "失能":
++                self.pika_device = None
++            try:
++                result = task.result()
++            except Exception as exc:
++                self.pika_note = f"{operation}未确认：{exc}"
++                self.text_edit.append(f"Pika USB 0x17 · {self.pika_note}")
++            else:
++                if operation == "使能":
++                    self.pika_device = result
++                    self.pika_note = "已收到使能回执" if result is not None else "已取消使能"
++                elif operation == "开度":
++                    self.pika_note = f"已请求 {result} mm" if result is not None else "已取消开度请求"
++                else:
++                    self.pika_note = "已失能，已释放 USB 串口"
++            if self.pika_stop.is_set() and self.pika_device is not None:
++                self.disable_pika_gripper()
++
++        if self.pika_read is not None and self.pika_read.done():
++            read = self.pika_read
++            self.pika_read = None
++            if self.pika_device is not None and not self.pika_stop.is_set():
++                try:
++                    self.pika_sample, self.pika_feedback_error = read.result()
++                except Exception as exc:
++                    self.pika_sample = None
++                    self.pika_feedback_error = f"反馈不可用：{exc}"
++        if self.pika_device is None or self.pika_stop.is_set():
++            self.pika_sample = None
++            self.pika_feedback_error = None
++        elif self.pika_read is None and self.pika_task is None:
++            self.pika_read = self.pika_worker.submit(self.read_pika_feedback, self.pika_device)
++        self.update_pika_controls()
++
++        if self.pika_task is None and self.pika_device is None:
++            self.pika_timer.stop()
++            if self.pika_closing:
++                QTimer.singleShot(0, self.close)
++
++    @staticmethod
++    def read_pika_feedback(device):
++        sample = device.read()
++        return sample, device.fault
+     
+     # ==============================
+     # 以下为各功能模块的槽函数和业务逻辑
+@@ -534,7 +618,7 @@
+             self.disable_monitor = None
+ 
+     def request_disable(self, stop):
+-        self.finish_native_gripper("已结束 CAN 夹爪请求，处理六轴停机或失能")
++        self.disable_pika_gripper()
+         self.end_disable_monitor()
+         try:
+             port = self.port_matches[self.selected_port][0]
+@@ -576,12 +660,6 @@
+         time.sleep(0.01)
+         self.text_edit.append("[Info]: Arm go zero at 1%.")
+ 
+-    def run_gripper_zero(self):
+-        self.piper.GripperCtrl(0, 1000, 0x00, 0)
+-        time.sleep(1.5)
+-        self.piper.GripperCtrl(0, 1000, 0x00, 0xAE)
+-        self.text_edit.append("[Info]: Gripper zero set.")
+-
+     def run_config_init(self):
+         self.piper.ArmParamEnquiryAndConfig(0x01, 0x02, 0, 0, 0x02)
+         self.piper.SearchAllMotorMaxAngleSpd()
+@@ -599,13 +677,10 @@
+         self.teaching_fric = self.gripper_combobox_level.currentIndex() + 1
+         if self.gripper_combobox.currentIndex() == 0:
+             self.gripper_pendant = 70
+-            self.gripper_slider.setRange(0, 70)
+         elif self.gripper_combobox.currentIndex() == 1:
+             self.gripper_pendant = 0
+-            self.gripper_slider.setRange(0, 0)
+         elif self.gripper_combobox.currentIndex() == 2:
+             self.gripper_pendant = 100
+-            self.gripper_slider.setRange(0, 100)
+         # self.piper.GripperTeachingPendantParamConfig(self.Teach_pendant_stroke, self.gripper_pendant, self.teaching_fric)
+         # self.text_edit.append(f"Teaching pendant stroke: {self.Teach_pendant_stroke}\n \
+         #                     Gripper stroke: {self.gripper_pendant}\n \
+@@ -632,7 +707,16 @@
+         return f"{self.piper.GetArmJointMsgs()}"
+ 
+     def read_gripper_status(self):
+-        return f"{self.piper.GetArmGripperMsgs()}"
++        sample = self.pika_sample
++        status = f"Pika USB 0x17 · {self.pika_note}"
++        if self.pika_feedback_error:
++            status = f"{status} · {self.pika_feedback_error}"
++        elif sample is None and self.pika_device is not None and not self.pika_stop.is_set():
++            status = f"{status} · 无新鲜反馈"
++        if sample is None:
++            return status
++        _, width_mm, code, current_ma = sample
++        return f"{status} · 实际 {width_mm:.1f} mm · 0x{code:02X} · {current_ma:.0f} mA"
+ 
+     def read_piper_status(self):
+         return f"{self.piper.GetArmStatus()}"
+@@ -725,13 +809,6 @@
+         self.button_stop_print.setEnabled(self.start_button_pressed)
+         self.read_combobox.setEnabled(not self.start_button_pressed)
+ 
+-    def gripper_ctrl(self):
+-        self.piper.GripperCtrl(abs(self.gripper * 1000), 1000, 0x01, 0)
+-
+-    def gripper_clear_err(self):
+-        self.piper.GripperCtrl(abs(self.gripper * 1000), 1000, 0x02, 0)
+-        self.text_edit.append("[Info]: Gripper clear err.")
+-
+     def readhardware(self):
+         """
+         读取硬件版本信息，并显示在 hardware_edit 控件中。
+@@ -752,12 +829,6 @@
+         child = getattr(self, 'joint_control_window', None)
+         if child is not None:
+             child.discard_pending()
+-
+-    def update_gripper(self):
+-        self.gripper = self.gripper_slider.value()
+-        self.gripper_slider_edit.clear()
+-        self.gripper_slider_edit.append(f"{self.gripper}")
+-        self.gripper_ctrl()
+ 
+     def installation_position_config(self):
+         self.discard_joint_targets()
+@@ -783,7 +854,6 @@
+         self.button_enable.setEnabled(self.base_state and not self.master_flag)
+         self.button_disable.setEnabled(self.base_state)
+         self.button_go_zero.setEnabled(self.base_state and not self.master_flag)
+-        self.button_gripper_zero.setEnabled(self.base_state and not self.master_flag)
+         self.button_config_init.setEnabled(self.base_state and not self.master_flag)
+         self.button_piper_stop.setEnabled(self.is_found and self.is_activated)
+         self.slider.setEnabled(self.base_state and not self.master_flag)
+@@ -792,7 +862,6 @@
+         self.installpos_combobox.setEnabled(self.base_state and not self.master_flag)
+         self.button_installpos_confirm.setEnabled(self.base_state and not self.master_flag)
+         self.button_confirm.setEnabled(self.base_state and not self.master_flag)
+-        self.button_gripper_clear_err.setEnabled(self.base_state and not self.master_flag)
+ 
+     def master_slave_config(self):
+         if self.selected_arm == "master":
+@@ -858,10 +927,17 @@
+             self.text_edit.append("[Error]: No running process to terminate.")
+ 
+     def closeEvent(self, event):
+-        self.finish_native_gripper("已结束 CAN 夹爪请求")
++        self.pika_closing = True
+         child = getattr(self, 'joint_control_window', None)
+         if child is not None:
+             child.close()
++        if self.pika_task is not None or self.pika_device is not None:
++            self.disable_pika_gripper()
++            self.setEnabled(False)
++            event.ignore()
++            return
++        self.pika_timer.stop()
++        self.pika_worker.shutdown(wait=False)
+         super().closeEvent(event)
+ # 运行程序的入口函数
+ def main():
