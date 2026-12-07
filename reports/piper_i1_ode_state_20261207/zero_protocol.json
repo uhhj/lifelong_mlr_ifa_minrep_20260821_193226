@@ -1,0 +1,55 @@
+{
+  "group": "zero",
+  "epochs": 50,
+  "schedule_epochs": 100,
+  "batch_size": 32,
+  "microbatch": 8,
+  "learning_rate": 0.0001,
+  "warmup_steps": 500,
+  "seed": 42,
+  "ema_decay": 0.995,
+  "cache": {
+    "metadata.json": "315d7742701f830acb4456b113fb5eba66c900ed3850ae573c5d8e3a8c4b56b5",
+    "train.npy": "b69c0be0c45c4eb509bbecf69bff3edc6450edb511adda31bdccdeed5b6c6839",
+    "val.npy": "31ff6940ee50050d0c58b47816d421cc2bfe6acc4d79cf1bfc58d649ac867b50",
+    "test.npy": "e3b616a9cbbc6e1a1bb59963eeef7901659815338c5172974364d5cb843afbae"
+  },
+  "imagenet_weights_sha256": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "integration_gain": 0.05,
+  "perturb_probability": 0.5,
+  "perturb_std_rad": [
+    0.00461639603599906,
+    0.0049916417337954044,
+    0.0049916417337954044,
+    0.0049916417337954044,
+    0.0049916417337954044,
+    0.0049916417337954044
+  ],
+  "perturb_decay": 0.7,
+  "history": 8,
+  "horizon": 8,
+  "cadence_hz": 30,
+  "optimizer": "AdamW",
+  "weight_decay": 0.0001,
+  "noise_std_deg": 0.22,
+  "noise_clip_deg": 0.6,
+  "zero_probability": 0.1,
+  "image_shape": [
+    144,
+    192
+  ],
+  "views": [
+    "overhead",
+    "wrist"
+  ],
+  "solver": "RK4",
+  "field_width": 512,
+  "arm_loss": "normalized_path_mse",
+  "jaw_loss": "normalized_masked_smooth_l1_beta_0.1",
+  "batches_per_epoch": 321,
+  "windows": {
+    "train": 10243,
+    "val": 1429,
+    "test": 1335
+  }
+}

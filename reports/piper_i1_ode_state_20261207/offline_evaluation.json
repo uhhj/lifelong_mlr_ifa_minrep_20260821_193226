@@ -1,0 +1,1142 @@
+{
+  "evaluation_design_sha256": "ba130510c6a6d96265cdb5b1a05a7a543f5ffb3ec1e592432fd9b7ed0e387a1b",
+  "timing_method": "disjoint 8-step teacher-forced archive replay with clean measured state and the expert previous command",
+  "swap_method": "fixed receiving proprioception and previous command, replace both 8-frame camera histories, project the eighth goal shift onto the expert contact direction",
+  "swap_geometry": "approximate PiPER DH jaw tip and flange direction checks, same-batch archived placement variation",
+  "groups": {
+    "clean": {
+      "checkpoint_sha256": "9fdd206f7ff2284f2964159006833145801782ec2a649b56d9eeed9e625117ee",
+      "checkpoint_epoch": 50,
+      "epochs_completed": 50,
+      "optimizer_steps": 16050,
+      "swap": {
+        "qualified_pairs": 13,
+        "directed_swaps": 26,
+        "towards_donor_gt_1mm": 3,
+        "away_from_donor_gt_1mm": 11,
+        "median_projection_mm": -0.43427
+      },
+      "gripper": {
+        "close": {
+          "scored": 7,
+          "timed": 7,
+          "missed": 0,
+          "within_8_frames": 7,
+          "more_than_8_frames_early": 0,
+          "more_than_8_frames_late": 0,
+          "signed_median_ms": 99.895,
+          "abs_median_ms": 100.019
+        },
+        "release": {
+          "scored": 8,
+          "timed": 8,
+          "missed": 0,
+          "within_8_frames": 8,
+          "more_than_8_frames_early": 0,
+          "more_than_8_frames_late": 0,
+          "signed_median_ms": 66.622,
+          "abs_median_ms": 66.622
+        },
+        "sustained_open_during_expert_carry": 0
+      },
+      "swap_outcomes": [
+        {
+          "recipient": "20261206_223158_882440",
+          "donor": "20261206_223212_882440",
+          "projection_mm": -2.34529,
+          "shift_mm": 2.34531
+        },
+        {
+          "recipient": "20261206_223212_882440",
+          "donor": "20261206_223158_882440",
+          "projection_mm": -1.94516,
+          "shift_mm": 2.0839
+        },
+        {
+          "recipient": "20261206_223158_882440",
+          "donor": "20261206_223226_882440",
+          "projection_mm": -2.11862,
+          "shift_mm": 5.52871
+        },
+        {
+          "recipient": "20261206_223226_882440",
+          "donor": "20261206_223158_882440",
+          "projection_mm": -1.88677,
+          "shift_mm": 5.53221
+        },
+        {
+          "recipient": "20261206_223158_882440",
+          "donor": "20261206_223240_882440",
+          "projection_mm": -2.86787,
+          "shift_mm": 3.64921
+        },
+        {
+          "recipient": "20261206_223240_882440",
+          "donor": "20261206_223158_882440",
+          "projection_mm": -3.81303,
+          "shift_mm": 3.83837
+        },
+        {
+          "recipient": "20261206_223158_882440",
+          "donor": "20261206_223254_882440",
+          "projection_mm": -4.407,
+          "shift_mm": 4.89209
+        },
+        {
+          "recipient": "20261206_223254_882440",
+          "donor": "20261206_223158_882440",
+          "projection_mm": 2.32224,
+          "shift_mm": 2.34643
+        },
+        {
+          "recipient": "20261206_223158_882440",
+          "donor": "20261206_223319_882440",
+          "projection_mm": -7.34769,
+          "shift_mm": 7.54427
+        },
+        {
+          "recipient": "20261206_223319_882440",
+          "donor": "20261206_223158_882440",
+          "projection_mm": -2.18327,
+          "shift_mm": 2.39295
+        },
+        {
+          "recipient": "20261206_223212_882440",
+          "donor": "20261206_223226_882440",
+          "projection_mm": 0.9739,
+          "shift_mm": 2.29577
+        },
+        {
+          "recipient": "20261206_223226_882440",
+          "donor": "20261206_223212_882440",
+          "projection_mm": 0.13182,
+          "shift_mm": 2.25546
+        },
+        {
+          "recipient": "20261206_223226_882440",
+          "donor": "20261206_223240_882440",
+          "projection_mm": 0.30167,
+          "shift_mm": 1.48
+        },
+        {
+          "recipient": "20261206_223240_882440",
+          "donor": "20261206_223226_882440",
+          "projection_mm": -0.24316,
+          "shift_mm": 0.25993
+        },
+        {
+          "recipient": "20261206_223226_882440",
+          "donor": "20261206_223254_882440",
+          "projection_mm": -0.02908,
+          "shift_mm": 0.28658
+        },
+        {
+          "recipient": "20261206_223254_882440",
+          "donor": "20261206_223226_882440",
+          "projection_mm": -0.23149,
+          "shift_mm": 0.56059
+        },
+        {
+          "recipient": "20261206_223226_882440",
+          "donor": "20261206_223307_882440",
+          "projection_mm": -0.40762,
+          "shift_mm": 1.28648
+        },
+        {
+          "recipient": "20261206_223307_882440",
+          "donor": "20261206_223226_882440",
+          "projection_mm": -0.53079,
+          "shift_mm": 3.42976
+        },
+        {
+          "recipient": "20261206_223254_882440",
+          "donor": "20261206_223307_882440",
+          "projection_mm": 0.67032,
+          "shift_mm": 1.68187
+        },
+        {
+          "recipient": "20261206_223307_882440",
+          "donor": "20261206_223254_882440",
+          "projection_mm": 0.39837,
+          "shift_mm": 2.45674
+        },
+        {
+          "recipient": "20261206_223254_882440",
+          "donor": "20261206_223332_882440",
+          "projection_mm": 1.46799,
+          "shift_mm": 1.56342
+        },
+        {
+          "recipient": "20261206_223332_882440",
+          "donor": "20261206_223254_882440",
+          "projection_mm": -1.70491,
+          "shift_mm": 2.09353
+        },
+        {
+          "recipient": "20261206_223307_882440",
+          "donor": "20261206_223332_882440",
+          "projection_mm": -0.46092,
+          "shift_mm": 0.65249
+        },
+        {
+          "recipient": "20261206_223332_882440",
+          "donor": "20261206_223307_882440",
+          "projection_mm": 1.43467,
+          "shift_mm": 2.37044
+        },
+        {
+          "recipient": "20261206_223319_882440",
+          "donor": "20261206_223332_882440",
+          "projection_mm": -0.10547,
+          "shift_mm": 0.34409
+        },
+        {
+          "recipient": "20261206_223332_882440",
+          "donor": "20261206_223319_882440",
+          "projection_mm": -1.94716,
+          "shift_mm": 2.39476
+        }
+      ],
+      "gripper_outcomes": [
+        {
+          "episode": "20261206_223158_882440",
+          "replay_rows": 208,
+          "gripper_valid_replay_rows": 208,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 112,
+              "predicted_row": 115,
+              "offset_frames": 3,
+              "offset_ms": 100.025
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 154,
+              "predicted_row": 156,
+              "offset_frames": 2,
+              "offset_ms": 66.597
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223212_882440",
+          "replay_rows": 184,
+          "gripper_valid_replay_rows": 184,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 79,
+              "predicted_row": 76,
+              "offset_frames": -3,
+              "offset_ms": -100.019
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 123,
+              "predicted_row": 122,
+              "offset_frames": -1,
+              "offset_ms": -33.357
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223226_882440",
+          "replay_rows": 200,
+          "gripper_valid_replay_rows": 200,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 80,
+              "predicted_row": 80,
+              "offset_frames": 0,
+              "offset_ms": 0.0
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 122,
+              "predicted_row": 125,
+              "offset_frames": 3,
+              "offset_ms": 99.956
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223240_882440",
+          "replay_rows": 176,
+          "gripper_valid_replay_rows": 176,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "expert_event_outside_covered_clean_rows",
+              "expert_row": 68,
+              "predicted_row": 75
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 110,
+              "predicted_row": 110,
+              "offset_frames": 0,
+              "offset_ms": 0.0
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223254_882440",
+          "replay_rows": 192,
+          "gripper_valid_replay_rows": 192,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 87,
+              "predicted_row": 90,
+              "offset_frames": 3,
+              "offset_ms": 99.895
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 127,
+              "predicted_row": 130,
+              "offset_frames": 3,
+              "offset_ms": 99.932
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223307_882440",
+          "replay_rows": 200,
+          "gripper_valid_replay_rows": 122,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 76,
+              "predicted_row": 83,
+              "offset_frames": 7,
+              "offset_ms": 233.73
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 120,
+              "predicted_row": 120,
+              "offset_frames": 0,
+              "offset_ms": 0.0
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223319_882440",
+          "replay_rows": 184,
+          "gripper_valid_replay_rows": 184,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 79,
+              "predicted_row": 84,
+              "offset_frames": 5,
+              "offset_ms": 166.702
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 120,
+              "predicted_row": 122,
+              "offset_frames": 2,
+              "offset_ms": 66.647
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223332_882440",
+          "replay_rows": 128,
+          "gripper_valid_replay_rows": 128,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 73,
+              "predicted_row": 75,
+              "offset_frames": 2,
+              "offset_ms": 66.651
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 112,
+              "predicted_row": 115,
+              "offset_frames": 3,
+              "offset_ms": 100.066
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        }
+      ]
+    },
+    "noise": {
+      "checkpoint_sha256": "e011b422b7793d40a3c4c989df502aa10b37dabd7e11dc05a42507d4a706a461",
+      "checkpoint_epoch": 50,
+      "epochs_completed": 50,
+      "optimizer_steps": 16050,
+      "swap": {
+        "qualified_pairs": 13,
+        "directed_swaps": 26,
+        "towards_donor_gt_1mm": 4,
+        "away_from_donor_gt_1mm": 12,
+        "median_projection_mm": -0.7708
+      },
+      "gripper": {
+        "close": {
+          "scored": 7,
+          "timed": 7,
+          "missed": 0,
+          "within_8_frames": 7,
+          "more_than_8_frames_early": 0,
+          "more_than_8_frames_late": 0,
+          "signed_median_ms": 66.562,
+          "abs_median_ms": 66.687
+        },
+        "release": {
+          "scored": 8,
+          "timed": 8,
+          "missed": 0,
+          "within_8_frames": 8,
+          "more_than_8_frames_early": 0,
+          "more_than_8_frames_late": 0,
+          "signed_median_ms": 66.622,
+          "abs_median_ms": 66.622
+        },
+        "sustained_open_during_expert_carry": 0
+      },
+      "swap_outcomes": [
+        {
+          "recipient": "20261206_223158_882440",
+          "donor": "20261206_223212_882440",
+          "projection_mm": -1.68193,
+          "shift_mm": 1.68568
+        },
+        {
+          "recipient": "20261206_223212_882440",
+          "donor": "20261206_223158_882440",
+          "projection_mm": -2.27018,
+          "shift_mm": 2.94802
+        },
+        {
+          "recipient": "20261206_223158_882440",
+          "donor": "20261206_223226_882440",
+          "projection_mm": -4.31699,
+          "shift_mm": 9.05343
+        },
+        {
+          "recipient": "20261206_223226_882440",
+          "donor": "20261206_223158_882440",
+          "projection_mm": -1.03799,
+          "shift_mm": 5.39098
+        },
+        {
+          "recipient": "20261206_223158_882440",
+          "donor": "20261206_223240_882440",
+          "projection_mm": -3.42616,
+          "shift_mm": 4.27798
+        },
+        {
+          "recipient": "20261206_223240_882440",
+          "donor": "20261206_223158_882440",
+          "projection_mm": -3.5941,
+          "shift_mm": 3.74167
+        },
+        {
+          "recipient": "20261206_223158_882440",
+          "donor": "20261206_223254_882440",
+          "projection_mm": -6.45516,
+          "shift_mm": 6.88725
+        },
+        {
+          "recipient": "20261206_223254_882440",
+          "donor": "20261206_223158_882440",
+          "projection_mm": 1.29284,
+          "shift_mm": 1.31586
+        },
+        {
+          "recipient": "20261206_223158_882440",
+          "donor": "20261206_223319_882440",
+          "projection_mm": -10.29148,
+          "shift_mm": 10.29385
+        },
+        {
+          "recipient": "20261206_223319_882440",
+          "donor": "20261206_223158_882440",
+          "projection_mm": -2.10244,
+          "shift_mm": 2.47434
+        },
+        {
+          "recipient": "20261206_223212_882440",
+          "donor": "20261206_223226_882440",
+          "projection_mm": 0.51115,
+          "shift_mm": 3.74824
+        },
+        {
+          "recipient": "20261206_223226_882440",
+          "donor": "20261206_223212_882440",
+          "projection_mm": 0.81803,
+          "shift_mm": 3.87904
+        },
+        {
+          "recipient": "20261206_223226_882440",
+          "donor": "20261206_223240_882440",
+          "projection_mm": 1.28956,
+          "shift_mm": 2.53989
+        },
+        {
+          "recipient": "20261206_223240_882440",
+          "donor": "20261206_223226_882440",
+          "projection_mm": -1.6863,
+          "shift_mm": 1.70849
+        },
+        {
+          "recipient": "20261206_223226_882440",
+          "donor": "20261206_223254_882440",
+          "projection_mm": -0.12603,
+          "shift_mm": 0.85045
+        },
+        {
+          "recipient": "20261206_223254_882440",
+          "donor": "20261206_223226_882440",
+          "projection_mm": -0.25635,
+          "shift_mm": 0.31404
+        },
+        {
+          "recipient": "20261206_223226_882440",
+          "donor": "20261206_223307_882440",
+          "projection_mm": -0.38135,
+          "shift_mm": 0.40282
+        },
+        {
+          "recipient": "20261206_223307_882440",
+          "donor": "20261206_223226_882440",
+          "projection_mm": -0.98965,
+          "shift_mm": 3.7761
+        },
+        {
+          "recipient": "20261206_223254_882440",
+          "donor": "20261206_223307_882440",
+          "projection_mm": 0.69617,
+          "shift_mm": 3.2608
+        },
+        {
+          "recipient": "20261206_223307_882440",
+          "donor": "20261206_223254_882440",
+          "projection_mm": 0.16942,
+          "shift_mm": 2.80974
+        },
+        {
+          "recipient": "20261206_223254_882440",
+          "donor": "20261206_223332_882440",
+          "projection_mm": 2.05128,
+          "shift_mm": 2.06218
+        },
+        {
+          "recipient": "20261206_223332_882440",
+          "donor": "20261206_223254_882440",
+          "projection_mm": 0.58706,
+          "shift_mm": 0.74564
+        },
+        {
+          "recipient": "20261206_223307_882440",
+          "donor": "20261206_223332_882440",
+          "projection_mm": -1.03103,
+          "shift_mm": 1.51826
+        },
+        {
+          "recipient": "20261206_223332_882440",
+          "donor": "20261206_223307_882440",
+          "projection_mm": -0.55194,
+          "shift_mm": 1.22402
+        },
+        {
+          "recipient": "20261206_223319_882440",
+          "donor": "20261206_223332_882440",
+          "projection_mm": 2.16729,
+          "shift_mm": 2.45529
+        },
+        {
+          "recipient": "20261206_223332_882440",
+          "donor": "20261206_223319_882440",
+          "projection_mm": -5.42258,
+          "shift_mm": 5.53634
+        }
+      ],
+      "gripper_outcomes": [
+        {
+          "episode": "20261206_223158_882440",
+          "replay_rows": 208,
+          "gripper_valid_replay_rows": 208,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 112,
+              "predicted_row": 114,
+              "offset_frames": 2,
+              "offset_ms": 66.687
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 154,
+              "predicted_row": 156,
+              "offset_frames": 2,
+              "offset_ms": 66.597
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223212_882440",
+          "replay_rows": 184,
+          "gripper_valid_replay_rows": 184,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 79,
+              "predicted_row": 76,
+              "offset_frames": -3,
+              "offset_ms": -100.019
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 123,
+              "predicted_row": 123,
+              "offset_frames": 0,
+              "offset_ms": 0.0
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223226_882440",
+          "replay_rows": 200,
+          "gripper_valid_replay_rows": 200,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 80,
+              "predicted_row": 80,
+              "offset_frames": 0,
+              "offset_ms": 0.0
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 122,
+              "predicted_row": 125,
+              "offset_frames": 3,
+              "offset_ms": 99.956
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223240_882440",
+          "replay_rows": 176,
+          "gripper_valid_replay_rows": 176,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "expert_event_outside_covered_clean_rows",
+              "expert_row": 68,
+              "predicted_row": 75
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 110,
+              "predicted_row": 110,
+              "offset_frames": 0,
+              "offset_ms": 0.0
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223254_882440",
+          "replay_rows": 192,
+          "gripper_valid_replay_rows": 192,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 87,
+              "predicted_row": 89,
+              "offset_frames": 2,
+              "offset_ms": 66.562
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 127,
+              "predicted_row": 130,
+              "offset_frames": 3,
+              "offset_ms": 99.932
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223307_882440",
+          "replay_rows": 200,
+          "gripper_valid_replay_rows": 122,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 76,
+              "predicted_row": 82,
+              "offset_frames": 6,
+              "offset_ms": 200.135
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 120,
+              "predicted_row": 120,
+              "offset_frames": 0,
+              "offset_ms": 0.0
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223319_882440",
+          "replay_rows": 184,
+          "gripper_valid_replay_rows": 184,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 79,
+              "predicted_row": 84,
+              "offset_frames": 5,
+              "offset_ms": 166.702
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 120,
+              "predicted_row": 122,
+              "offset_frames": 2,
+              "offset_ms": 66.647
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223332_882440",
+          "replay_rows": 128,
+          "gripper_valid_replay_rows": 128,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 73,
+              "predicted_row": 74,
+              "offset_frames": 1,
+              "offset_ms": 33.246
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 112,
+              "predicted_row": 115,
+              "offset_frames": 3,
+              "offset_ms": 100.066
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        }
+      ]
+    },
+    "zero": {
+      "checkpoint_sha256": "03c77c41722a4445c6e09d68a332dd08225ab70403075f574e9e1b1cdc66ec70",
+      "checkpoint_epoch": 50,
+      "epochs_completed": 50,
+      "optimizer_steps": 16050,
+      "swap": {
+        "qualified_pairs": 13,
+        "directed_swaps": 26,
+        "towards_donor_gt_1mm": 5,
+        "away_from_donor_gt_1mm": 10,
+        "median_projection_mm": -0.49387
+      },
+      "gripper": {
+        "close": {
+          "scored": 7,
+          "timed": 7,
+          "missed": 0,
+          "within_8_frames": 7,
+          "more_than_8_frames_early": 0,
+          "more_than_8_frames_late": 0,
+          "signed_median_ms": 66.562,
+          "abs_median_ms": 66.687
+        },
+        "release": {
+          "scored": 8,
+          "timed": 8,
+          "missed": 0,
+          "within_8_frames": 8,
+          "more_than_8_frames_early": 0,
+          "more_than_8_frames_late": 0,
+          "signed_median_ms": 50.193,
+          "abs_median_ms": 50.193
+        },
+        "sustained_open_during_expert_carry": 0
+      },
+      "swap_outcomes": [
+        {
+          "recipient": "20261206_223158_882440",
+          "donor": "20261206_223212_882440",
+          "projection_mm": -4.82902,
+          "shift_mm": 5.06196
+        },
+        {
+          "recipient": "20261206_223212_882440",
+          "donor": "20261206_223158_882440",
+          "projection_mm": -4.62715,
+          "shift_mm": 7.13749
+        },
+        {
+          "recipient": "20261206_223158_882440",
+          "donor": "20261206_223226_882440",
+          "projection_mm": -4.06516,
+          "shift_mm": 10.57007
+        },
+        {
+          "recipient": "20261206_223226_882440",
+          "donor": "20261206_223158_882440",
+          "projection_mm": 0.24975,
+          "shift_mm": 2.83151
+        },
+        {
+          "recipient": "20261206_223158_882440",
+          "donor": "20261206_223240_882440",
+          "projection_mm": -5.12232,
+          "shift_mm": 5.69292
+        },
+        {
+          "recipient": "20261206_223240_882440",
+          "donor": "20261206_223158_882440",
+          "projection_mm": -6.14798,
+          "shift_mm": 6.19029
+        },
+        {
+          "recipient": "20261206_223158_882440",
+          "donor": "20261206_223254_882440",
+          "projection_mm": -6.67217,
+          "shift_mm": 7.71698
+        },
+        {
+          "recipient": "20261206_223254_882440",
+          "donor": "20261206_223158_882440",
+          "projection_mm": 7.32718,
+          "shift_mm": 7.34601
+        },
+        {
+          "recipient": "20261206_223158_882440",
+          "donor": "20261206_223319_882440",
+          "projection_mm": -12.5649,
+          "shift_mm": 12.63816
+        },
+        {
+          "recipient": "20261206_223319_882440",
+          "donor": "20261206_223158_882440",
+          "projection_mm": -2.97711,
+          "shift_mm": 4.77204
+        },
+        {
+          "recipient": "20261206_223212_882440",
+          "donor": "20261206_223226_882440",
+          "projection_mm": 1.71042,
+          "shift_mm": 2.00285
+        },
+        {
+          "recipient": "20261206_223226_882440",
+          "donor": "20261206_223212_882440",
+          "projection_mm": 0.08852,
+          "shift_mm": 0.69054
+        },
+        {
+          "recipient": "20261206_223226_882440",
+          "donor": "20261206_223240_882440",
+          "projection_mm": 1.20379,
+          "shift_mm": 1.24579
+        },
+        {
+          "recipient": "20261206_223240_882440",
+          "donor": "20261206_223226_882440",
+          "projection_mm": -0.87141,
+          "shift_mm": 0.91241
+        },
+        {
+          "recipient": "20261206_223226_882440",
+          "donor": "20261206_223254_882440",
+          "projection_mm": -0.16333,
+          "shift_mm": 0.20651
+        },
+        {
+          "recipient": "20261206_223254_882440",
+          "donor": "20261206_223226_882440",
+          "projection_mm": -0.55943,
+          "shift_mm": 2.93941
+        },
+        {
+          "recipient": "20261206_223226_882440",
+          "donor": "20261206_223307_882440",
+          "projection_mm": -0.05191,
+          "shift_mm": 0.14751
+        },
+        {
+          "recipient": "20261206_223307_882440",
+          "donor": "20261206_223226_882440",
+          "projection_mm": -0.8113,
+          "shift_mm": 1.78671
+        },
+        {
+          "recipient": "20261206_223254_882440",
+          "donor": "20261206_223307_882440",
+          "projection_mm": 1.096,
+          "shift_mm": 1.57233
+        },
+        {
+          "recipient": "20261206_223307_882440",
+          "donor": "20261206_223254_882440",
+          "projection_mm": 0.67022,
+          "shift_mm": 1.39441
+        },
+        {
+          "recipient": "20261206_223254_882440",
+          "donor": "20261206_223332_882440",
+          "projection_mm": 0.11032,
+          "shift_mm": 0.82998
+        },
+        {
+          "recipient": "20261206_223332_882440",
+          "donor": "20261206_223254_882440",
+          "projection_mm": -0.42831,
+          "shift_mm": 0.54048
+        },
+        {
+          "recipient": "20261206_223307_882440",
+          "donor": "20261206_223332_882440",
+          "projection_mm": -0.16912,
+          "shift_mm": 0.22326
+        },
+        {
+          "recipient": "20261206_223332_882440",
+          "donor": "20261206_223307_882440",
+          "projection_mm": 1.51114,
+          "shift_mm": 3.1697
+        },
+        {
+          "recipient": "20261206_223319_882440",
+          "donor": "20261206_223332_882440",
+          "projection_mm": -1.4473,
+          "shift_mm": 1.75076
+        },
+        {
+          "recipient": "20261206_223332_882440",
+          "donor": "20261206_223319_882440",
+          "projection_mm": -3.90148,
+          "shift_mm": 4.16227
+        }
+      ],
+      "gripper_outcomes": [
+        {
+          "episode": "20261206_223158_882440",
+          "replay_rows": 208,
+          "gripper_valid_replay_rows": 208,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 112,
+              "predicted_row": 114,
+              "offset_frames": 2,
+              "offset_ms": 66.687
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 154,
+              "predicted_row": 156,
+              "offset_frames": 2,
+              "offset_ms": 66.597
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223212_882440",
+          "replay_rows": 184,
+          "gripper_valid_replay_rows": 184,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 79,
+              "predicted_row": 76,
+              "offset_frames": -3,
+              "offset_ms": -100.019
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 123,
+              "predicted_row": 123,
+              "offset_frames": 0,
+              "offset_ms": 0.0
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223226_882440",
+          "replay_rows": 200,
+          "gripper_valid_replay_rows": 200,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 80,
+              "predicted_row": 80,
+              "offset_frames": 0,
+              "offset_ms": 0.0
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 122,
+              "predicted_row": 126,
+              "offset_frames": 4,
+              "offset_ms": 133.342
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223240_882440",
+          "replay_rows": 176,
+          "gripper_valid_replay_rows": 176,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "expert_event_outside_covered_clean_rows",
+              "expert_row": 68,
+              "predicted_row": 75
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 110,
+              "predicted_row": 109,
+              "offset_frames": -1,
+              "offset_ms": -33.256
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223254_882440",
+          "replay_rows": 192,
+          "gripper_valid_replay_rows": 192,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 87,
+              "predicted_row": 89,
+              "offset_frames": 2,
+              "offset_ms": 66.562
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 127,
+              "predicted_row": 130,
+              "offset_frames": 3,
+              "offset_ms": 99.932
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223307_882440",
+          "replay_rows": 200,
+          "gripper_valid_replay_rows": 122,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 76,
+              "predicted_row": 82,
+              "offset_frames": 6,
+              "offset_ms": 200.135
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 120,
+              "predicted_row": 119,
+              "offset_frames": -1,
+              "offset_ms": -31.022
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223319_882440",
+          "replay_rows": 184,
+          "gripper_valid_replay_rows": 184,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 79,
+              "predicted_row": 84,
+              "offset_frames": 5,
+              "offset_ms": 166.702
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 120,
+              "predicted_row": 121,
+              "offset_frames": 1,
+              "offset_ms": 33.789
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        },
+        {
+          "episode": "20261206_223332_882440",
+          "replay_rows": 128,
+          "gripper_valid_replay_rows": 128,
+          "predicted_closed_at_first_replay_row": false,
+          "phases": {
+            "close": {
+              "status": "timed",
+              "expert_row": 73,
+              "predicted_row": 74,
+              "offset_frames": 1,
+              "offset_ms": 33.246
+            },
+            "release": {
+              "status": "timed",
+              "expert_row": 112,
+              "predicted_row": 115,
+              "offset_frames": 3,
+              "offset_ms": 100.066
+            }
+          },
+          "sustained_open_during_expert_carry": false
+        }
+      ]
+    }
+  }
+}
