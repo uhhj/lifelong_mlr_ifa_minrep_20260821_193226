@@ -1,0 +1,69 @@
+--- a/official_ui_teleop_v1/scripts/joint_control_window.py
++++ b/official_ui_teleop_v1/scripts/joint_control_window.py
+@@ -1,4 +1,5 @@
+ from scripts.speed_config import MOTION_SPEED_PERCENT
++from scripts.i1_start_pose import I1_START_MDEG
+ #!/usr/bin/env python3
+ # -*- coding:utf8 -*-
+ from PyQt5.QtWidgets import QWidget, QVBoxLayout, QSlider, QLabel, QPushButton, QGridLayout
+@@ -96,10 +97,9 @@
+         self.random_button.clicked.connect(self.randomize_arm)
+         button_layout.addWidget(self.random_button, 1, 0)
+ 
+-        # 全部设置零点
+-        # self.all_set_zero_button = QPushButton("All Set Zero", self)
+-        # self.all_set_zero_button.clicked.connect(partial(self.set_zero, 7))
+-        # button_layout.addWidget(self.all_set_zero_button, 2, 0)
++        self.i1_start_button = QPushButton("I1 示范起姿 (1%)", self)
++        self.i1_start_button.clicked.connect(self.move_to_i1_start)
++        button_layout.addWidget(self.i1_start_button, 2, 0)
+ 
+         # 将按钮布局添加到主布局的底部
+         self.layout.addLayout(self.grid_layout, 0, 0)
+@@ -146,17 +146,21 @@
+         self.timer.stop()
+         self.sent = measured
+         self.target = measured.copy()
+-        for i, (slider, measured_angle) in enumerate(zip(self.sliders, measured)):
++        for i, measured_angle in enumerate(measured):
+             if i == edited_axis:
+                 continue
+             # Clamp the widget without changing the measured starting target.
+-            value = round(math.radians(measured_angle / 1000) * 1000)
+-            blocked = QSignalBlocker(slider)
+-            slider.setValue(value)
+-            del blocked
+-            self.value_labels[i].setText(f"Joint {i+1}: {slider.value() / 1000:.3f} rad")
++            self.show_joint_angle(i, measured_angle)
+         self.motion_status.setText("已同步六轴角度，拖动后按原 1% 速度下发。")
+         return True
++
++    def show_joint_angle(self, axis, angle_mdeg):
++        slider = self.sliders[axis]
++        value = round(math.radians(angle_mdeg / 1000) * 1000)
++        blocked = QSignalBlocker(slider)
++        slider.setValue(value)
++        del blocked
++        self.value_labels[axis].setText(f"Joint {axis+1}: {slider.value() / 1000:.3f} rad")
+ 
+     def set_motion_error(self, error):
+         self.discard_pending()
+@@ -206,6 +210,18 @@
+         if self.target == self.sent:
+             self.timer.stop()
+ 
++    def move_to_i1_start(self):
++        if not self.sync_feedback():
++            return
++        self.target = list(I1_START_MDEG)
++        for axis, angle_mdeg in enumerate(self.target):
++            self.show_joint_angle(axis, angle_mdeg)
++        if self.target == self.sent:
++            self.motion_status.setText("当前六轴角度已在 I1 示范起姿。")
++            return
++        self.motion_status.setText("已选择 I1 示范起姿，以 1% 速度发送六轴目标。")
++        self.timer.start()
++
+     def center_arm(self):
+         if self.target is None and not self.sync_feedback():
+             return
