@@ -1,0 +1,83 @@
+--- a/runner.py
++++ b/runner.py
+@@ -72,21 +72,6 @@
+             if abs(a["host_monotonic_ns"]-b["host_monotonic_ns"])<=20_000_000:
+                 return a,b
+     return None
+-
+-
+-def next_i1_pair(cameras, previous, last):
+-    now = time.monotonic_ns()
+-    if last:
+-        sequential = [next((f for f in cam.frames() if f['sequence'] == seq+1), None)
+-                      for cam, seq in zip(cameras, previous)]
+-        if all(sequential):
+-            times = [f['host_monotonic_ns'] for f in sequential]
+-            if (max(times)-min(times) <= 20_000_000 and 0 < max(times)-last <= 50_000_000
+-                    and camera_time_valid(max(times), now, i1_native=True)):
+-                return tuple(sequential)
+-        if now-last <= 50_000_000:
+-            return None
+-    return next_pair(cameras, previous)
+
+
+ def load_policy(profile):
+@@ -239,6 +224,10 @@
+             workers = clean.enter_context(ThreadPoolExecutor(max_workers=2))
+             coupled = CoupledPredictor(model, PROFILES[task]['sha256'], B1_COUPLED_CALIBRATION, workers)
+             model.predict_recorded = coupled.predict_recorded
++        if PROFILES[task].get('execution_mode') == 'i1_native_can':
++            from i1_schedule import WindowArchive
++            archive = WindowArchive(archive)
++            clean.callback(archive.close)
+         infer_loop(link,cameras,model,archive,fixed_grip,height_observer,height_workers,bridge_pairs=(coupled_route or task in (PURE_KEY,NATIVE_SIX)),
+                    i1_native=PROFILES[task].get('execution_mode')=='i1_native_can')
+
+@@ -248,11 +237,19 @@
+     gate_execution = None
+     prepare = model.prepare_views
+     previous=(0,0)
++    if i1_native:
++        from i1_schedule import latest_window
++        invalid_through = (0, 0)
+     last=0
+     last_pair=time.monotonic()
+     while True:
+-        pair = (next_i1_pair(cameras, previous, last) if i1_native else
+-                next_pair(cameras,previous,bridge=(last,time.monotonic_ns()) if bridge_pairs else None))
++        if i1_native:
++            groups = [[f for f in cam.frames() if f['sequence'] > low]
++                      for cam, low in zip(cameras, invalid_through)]
++            window = latest_window(groups, previous)
++            pair = window[-1] if window else None
++        else:
++            pair = next_pair(cameras,previous,bridge=(last,time.monotonic_ns()) if bridge_pairs else None)
+         if not pair:
+             if time.monotonic()-last_pair>3:
+                 raise RuntimeError("双相机连续 3 秒无同步图像，请关闭占用相机的录制台")
+@@ -268,6 +265,7 @@
+         q=query["q"]
+         if q is None:
+             if i1_native:
++                invalid_through = previous
+                 model.reset_history()
+             else:
+                 model.history.clear()
+@@ -289,9 +287,15 @@
+             height_jobs = (height_workers.submit(height_observer.edge_data, pair[1]['image']),
+                            height_workers.submit(height_observer.visible_face, pair[1]['image']))
+         if archive:
+-            pixels=prepare([f["image"] for f in pair])
+-            pred,paths=archive.predict(model,pair,pixels,query,stamp)
++            if i1_native:
++                pred,paths = archive.predict(model, window, query)
++            else:
++                pixels=prepare([f["image"] for f in pair])
++                pred,paths=archive.predict(model,pair,pixels,query,stamp)
+             refs=dict(images=paths,feedback_ns=query["feedback_ns"])
++            if i1_native:
++                refs['i1_plan'] = {k: model.trace.get(k) for k in
++                                   ('chunk_stamp', 'offset', 'advance', 'recomputed', 'solve_reason')}
+             if "gripper_feedback" in query:
+                 refs["gripper_at_image"] = query["gripper_feedback"]
+         else:
