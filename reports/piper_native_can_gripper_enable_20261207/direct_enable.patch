@@ -1,0 +1,229 @@
+diff --git a/official_ui_teleop_v1/piper_ui.py b/official_ui_teleop_v1/piper_ui.py
+--- a/official_ui_teleop_v1/piper_ui.py
++++ b/official_ui_teleop_v1/piper_ui.py
+@@ -295,16 +295,13 @@
+     # ==============================
+     def update_ui_states(self):
+         connected = self.is_found and self.is_activated
+-        pending = self.native_gripper_request is not None
+-        self.base_state = connected and not pending
+-        self.button_findcan.setEnabled(not pending)
+-        self.port_combobox.setEnabled(not pending)
+-        self.button_activatecan.setEnabled(self.is_found and not pending)
++        self.base_state = connected
++        self.button_activatecan.setEnabled(self.is_found)
+         self.update_joint_controls()
+         self.button_j1_zero.setEnabled(self.base_state and not self.master_flag)
+         self.arm_combobox.setEnabled(self.base_state)
+         self.button_enable.setEnabled(self.base_state and not self.master_flag)
+-        self.button_disable.setEnabled(connected)
++        self.button_disable.setEnabled(self.base_state)
+         self.button_reset.setEnabled(self.base_state and not self.master_flag)
+         self.button_go_zero.setEnabled(self.base_state and not self.master_flag)
+         self.button_gripper_zero.setEnabled(self.base_state and not self.master_flag)
+@@ -324,44 +321,23 @@
+         self.button_start_print.setEnabled(self.base_state and not self.start_button_pressed)
+ 
+     def update_joint_controls(self):
+-        idle = self.native_gripper_request is None
+-        enabled = idle and self.piper is not None and self.is_enable and self.disable_monitor is None
++        enabled = self.piper is not None and self.is_enable and self.disable_monitor is None
+         self.gripper_slider.setEnabled(enabled)
+         self.button_joint_ctrl.setEnabled(enabled)
+-        self.button_native_gripper.setEnabled(idle and self.can_use_native_gripper())
+-
+-    def can_use_native_gripper(self):
+-        selected = (self.port_matches[self.selected_port][0]
+-                    if 0 <= self.selected_port < len(self.port_matches) else 'can0')
+-        return (not self.master_flag and selected == 'can0'
+-                and (self.piper is None or self.piper.GetCanName() == 'can0'))
+ 
+     def enable_native_gripper(self):
+-        if self.native_gripper_request is not None or not self.can_use_native_gripper():
+-            return
+-        reply = QMessageBox.question(
+-            self, "使能原配夹爪（CAN）",
+-            "请确认 can0 上只有目标原配夹爪会响应，手和物体已离开夹指。\n\n"
+-            "按钮以夹爪当前开度为目标请求使能。夹爪可能施加保持力，六轴使能状态不变。",
+-            QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+-        if reply != QMessageBox.Yes or not self.can_use_native_gripper():
+-            return
+-        self.close_joint_control()
++        self.finish_native_gripper("已结束上一条夹爪请求的回执等待")
+         try:
+             self.native_gripper_request = NativeGripperEnable()
+         except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+             self.native_gripper_feedback.setText(f"CAN 夹爪未使能：{exc}")
+             return
+-        self.native_gripper_feedback.setText("等待 CAN 反馈与夹爪开度稳定…")
++        self.native_gripper_feedback.setText("正在读取夹爪当前位置…")
+         self.native_gripper_timer.start()
+-        self.update_ui_states()
+ 
+     def poll_native_gripper(self):
+         request = self.native_gripper_request
+         if request is None:
+-            return
+-        if not self.can_use_native_gripper():
+-            self.finish_native_gripper("端口或主从状态已变化，结束使能核查")
+             return
+         try:
+             message, confirmed = request.poll()
+diff --git a/official_ui_teleop_v1/scripts/native_gripper_enable.py b/official_ui_teleop_v1/scripts/native_gripper_enable.py
+--- a/official_ui_teleop_v1/scripts/native_gripper_enable.py
++++ b/official_ui_teleop_v1/scripts/native_gripper_enable.py
+@@ -1,31 +1,24 @@
+-"""Single operator-confirmed enable request for the original PiPER CAN gripper."""
++"""Send a direct enable request to the PiPER CAN gripper at its reported position."""
+ 
+ import socket
+ import struct
+ import time
+ 
+ from scripts.disable_monitor import FRAME, SO_TIMESTAMPNS, TIMESPEC
+-from stop_link import PORT, check_path
++from stop_link import PORT
+ 
+ 
+-DRIVES = tuple(range(0x261, 0x267))
+-ARM_STATUS = 0x2A1
+ GRIPPER_STATUS = 0x2A8
+ GRIPPER_CONTROL = 0x159
+-CONTROL_IDS = (*range(0x150, 0x160), 0x470, 0x471, 0x475, 0x477)
+-FEEDBACK_IDS = (*DRIVES, ARM_STATUS, GRIPPER_STATUS)
+-MAX_AGE_NS = 150_000_000
+-STABLE_WIDTH_NS = 100_000_000
+ EFFORT_MN_M = 1000  # Same torque setting as the existing CAN gripper slider.
+ 
+ 
+ def open_bus():
+     bus = socket.socket(socket.AF_CAN, socket.SOCK_RAW, socket.CAN_RAW)
+     try:
+-        filters = b"".join(struct.pack("=II", cid, 0xE00007FF)
+-                           for cid in (*FEEDBACK_IDS, *CONTROL_IDS))
+-        bus.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FILTER, filters)
+-        bus.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_ERR_FILTER, struct.pack("=I", 0x1FFFFFFF))
++        # CAN_ERR_FLAG in a filter mask selects the kernel's error-frame list.
++        bus.setsockopt(socket.SOL_CAN_RAW, socket.CAN_RAW_FILTER,
++                       struct.pack("=II", GRIPPER_STATUS, 0xC00007FF))
+         bus.setsockopt(socket.SOL_SOCKET, SO_TIMESTAMPNS, 1)
+         bus.bind((PORT,))
+         bus.setblocking(False)
+@@ -37,92 +30,51 @@
+ 
+ class NativeGripperEnable:
+     def __init__(self):
+-        self.binding = check_path(allow_listen_only=False)
+-        self.opened_ns = time.time_ns()
++        self.sent_ns = None
+         self.deadline = time.monotonic() + 1.0
+-        self.feedback = {}
+-        self.width_since_ns = None
+-        self.sent_ns = None
+         self.bus = open_bus()
+ 
+     def close(self):
+         self.bus.close()
+ 
+-    def drain(self):
++    def poll(self):
++        latest = None
+         for _ in range(256):
+             try:
+                 raw, ancillary, flags, _ = self.bus.recvmsg(FRAME.size, 128)
+             except BlockingIOError:
+-                return
++                break
+             if len(raw) != FRAME.size or flags & (socket.MSG_TRUNC | socket.MSG_CTRUNC):
+-                raise RuntimeError("CAN 帧不完整")
++                continue
+             cid, length, data = FRAME.unpack(raw)
+-            if cid & 0x20000000:
+-                raise RuntimeError("收到 CAN 错误通知")
+-            if cid in CONTROL_IDS:
+-                raise RuntimeError("检测到其他 CAN 控制指令")
+-            if cid not in FEEDBACK_IDS or flags & socket.MSG_DONTROUTE:
++            if cid != GRIPPER_STATUS or length != 8:
+                 continue
+-            if length != 8:
+-                raise RuntimeError("CAN 反馈长度不符")
+             for level, kind, stamp in ancillary:
+                 if (level, kind) == (socket.SOL_SOCKET, SO_TIMESTAMPNS):
+                     seconds, nanos = TIMESPEC.unpack_from(stamp)
+-                    self.observe(cid, seconds * 10**9 + nanos, data)
++                    latest = seconds * 10**9 + nanos, data
+                     break
+-        raise RuntimeError("CAN 接收队列积压")
+-
+-    def observe(self, cid, stamp, data):
+-        if stamp < self.opened_ns or not 0 <= time.time_ns() - stamp <= MAX_AGE_NS:
+-            return
+-        if cid in DRIVES and data[5] & 0xBF:
+-            raise RuntimeError(f"J{cid - 0x260} 回报驱动故障（0x{data[5]:02X}）")
+-        if cid == ARM_STATUS and (data[0] not in (0, 1) or data[1] or data[3] or any(data[6:])):
+-            raise RuntimeError("从臂回报急停、示教或非正常控制状态")
+-        if cid == GRIPPER_STATUS:
+-            width = struct.unpack_from(">i", data)[0]
+-            if data[7] != 0 or not 0 <= width <= 100_000 or data[6] & 0x3F:
+-                raise RuntimeError("夹爪开度模式、范围或驱动状态异常")
+-            previous = self.feedback.get(cid)
+-            if previous is None or previous[1][:4] != data[:4] or stamp - previous[0] > MAX_AGE_NS:
+-                self.width_since_ns = stamp
+-        self.feedback[cid] = stamp, data
+-
+-    def ready(self):
+-        now = time.time_ns()
+-        return all(cid in self.feedback and 0 <= now - self.feedback[cid][0] <= MAX_AGE_NS
+-                   for cid in FEEDBACK_IDS)
+-
+-    def poll(self):
+-        self.check_deadline()
+-        self.drain()
+-        if self.ready():
+-            stamp, data = self.feedback[GRIPPER_STATUS]
+-            width = struct.unpack_from(">i", data)[0]
+-            if data[6] & 0x40 and (self.sent_ns is None or stamp > self.sent_ns):
+-                return f"原配夹爪（CAN）本次使能已确认 · {width / 1000:.1f} mm", True
+-            if self.sent_ns is None and stamp - self.width_since_ns >= STABLE_WIDTH_NS:
+-                if check_path(allow_listen_only=False) != self.binding:
+-                    raise RuntimeError("USB-CAN 接口已变更")
+-                self.drain()
+-                self.check_deadline()
+-                if self.ready():
+-                    stamp, data = self.feedback[GRIPPER_STATUS]
+-                    if not data[6] & 0x40 and stamp - self.width_since_ns >= STABLE_WIDTH_NS:
+-                        self.submit(struct.unpack_from(">i", data)[0])
++        if latest is not None:
++            stamp, data = latest
++            position, _, status, mode = struct.unpack(">ihBB", data)
++            if self.sent_ns is None:
++                if mode not in (0, 1):
++                    raise ValueError(f"夹爪反馈模式 0x{mode:02X} 无法编码")
++                self.submit(position, mode)
++            elif stamp > self.sent_ns and status & 0x40:
++                unit = "mm" if mode == 0 else "°"
++                return f"原配夹爪（CAN）本次使能已确认 · {position / 1000:.1f} {unit}", True
++        if time.monotonic() >= self.deadline:
++            if self.sent_ns is None:
++                raise RuntimeError("未收到夹爪位置反馈，无法填写使能指令的目标位置")
++            raise RuntimeError("请求已提交，夹爪未回报使能")
+         if self.sent_ns is None:
+-            return "等待 CAN 反馈与夹爪开度稳定…", False
++            return "正在读取夹爪当前位置…", False
+         return "夹爪使能请求已提交，等待 CAN 反馈…", False
+ 
+-    def check_deadline(self):
+-        if time.monotonic() < self.deadline:
+-            return
+-        if self.sent_ns is None:
+-            raise RuntimeError("缺少连续的 CAN 反馈或稳定的夹爪开度，未发送")
+-        raise RuntimeError("请求已提交，夹爪使能未确认")
+-
+-    def submit(self, width):
+-        payload = struct.pack(">iHBB", width, EFFORT_MN_M, 0x01, 0)
++    def submit(self, position, mode):
++        code = 0x01 if mode == 0 else 0x05
++        payload = struct.pack(">iHBB", position, EFFORT_MN_M, code, 0)
+         stamp = time.time_ns()
+         if self.bus.send(FRAME.pack(GRIPPER_CONTROL, len(payload), payload)) != FRAME.size:
+             raise OSError("夹爪使能帧提交不完整")

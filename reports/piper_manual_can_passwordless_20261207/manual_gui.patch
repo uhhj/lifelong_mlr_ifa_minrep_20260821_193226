@@ -1,0 +1,316 @@
+diff --git a/official_ui_teleop_v1/piper_ui.py b/official_ui_teleop_v1/piper_ui.py
+--- a/official_ui_teleop_v1/piper_ui.py
++++ b/official_ui_teleop_v1/piper_ui.py
+@@ -7,10 +7,10 @@
+ import os
+ import sys
+ import time
+-import re
++import json
+ import subprocess
+ from typing import Optional
+-from PyQt5.QtWidgets import (QWidget, QApplication, QGridLayout, QTextEdit, QFrame, QMessageBox, QInputDialog, QLineEdit)
++from PyQt5.QtWidgets import (QWidget, QApplication, QGridLayout, QTextEdit, QFrame, QMessageBox)
+ from PyQt5.QtGui import QPixmap, QTextCursor
+ from PyQt5.QtCore import Qt, QProcess, QTimer
+ 
+@@ -57,7 +57,8 @@
+         self.known_master_modes = {}
+         self.quiet_can_port = None
+         self.piper_interface_flag = {}# 每个端口对应的 piper 接口创建标志
+-        self.password = None          # 密码
++        self.process = None
++        self.piper_ifindex = None
+         self.enable_status_thread = None  # 关节使能状态线程
+         self.Teach_pendant_stroke = 100   # 示教器行程
+         self.start_button_pressed = False  # 信息读取开始标志
+@@ -372,49 +373,6 @@
+         else:
+             self.text_edit.append("[Error]: Operation cancelled.")
+ 
+-    # 弹出密码输入框
+-    # def prompt_for_password(self):
+-    #     self.password, ok = QInputDialog.getText(self, "Permission Required", "Enter password:", QLineEdit.Password)
+-    #     if not ok or not self.password:
+-    #         self.text_edit.append("[Error]: No password entered or operation cancelled.")
+-    #         return None
+-    #     return self.password
+-        # 弹出密码输入框并验证密码
+-    def prompt_for_password(self):
+-        while True:
+-            self.password, ok = QInputDialog.getText(self, "Permission Required", "Enter password:", QLineEdit.Password)
+-            
+-            if not ok or not self.password:
+-                self.text_edit.append("[Error]: No password entered or operation cancelled.")
+-                return None
+-            
+-            # 验证密码是否正确
+-            if not self.verify_sudo_password(self.password):
+-                QMessageBox.warning(self, "Error", "Incorrect password. Please try again.")
+-                continue  # 密码错误时重新输入
+-            return self.password
+-
+-    # 验证密码函数，通过sudo验证
+-    def verify_sudo_password(self, password):
+-        try:
+-            process = subprocess.Popen(
+-                ['sudo', '-S', '-v'],  # '-S'表示从标准输入读取密码，'-v'验证密码有效性
+-                stdin=subprocess.PIPE,
+-                stdout=subprocess.PIPE,
+-                stderr=subprocess.PIPE
+-            )
+-
+-            # 将密码传递给sudo进程
+-            stdout, stderr = process.communicate(input=f"{password}\n".encode())
+-
+-            # 检查返回码，若为非零表示密码错误
+-            if process.returncode != 0:
+-                return False  # 密码错误
+-            return True  # 密码正确
+-
+-        except Exception as e:
+-            print(f"Error: {e}")
+-            return False
+     # can断开提醒
+     def can_warning(self):
+         current_time = time.time()
+@@ -436,139 +394,60 @@
+         # 当点击“确定”按钮时，重置标志位
+         self.warning_shown = False
+ 
+-    # 输出终端信息
+-    def handle_stdout(self):
+-        data = self.process.readAllStandardOutput().data().decode()
+-        self.text_edit.append(data)
+-
+-    # 查找端口
+-    def run_findcan(self):
++    def run_findcan(self, preferred=None):
+         self.first_activatecan = True
+-        current_time = time.time()
+-        if current_time - self.last_findcan_time < 0.1:
++        try:
++            output = subprocess.check_output(['/usr/sbin/ip', '-j', 'link', 'show', 'type', 'can'],
++                                             text=True, timeout=2)
++            links = json.loads(output)
++        except (OSError, ValueError, subprocess.SubprocessError) as exc:
++            self.text_edit.append(f"CAN 枚举失败：{exc}")
+             return
+-        self.last_findcan_time = current_time  # 更新触发时间
+-        
+-        if not self.password:
+-            self.password = self.prompt_for_password()
+-            if not self.password:
+-                return
+-        
+-        self.port_combobox.clear()  # 清空下拉框中的旧数据
+-        script_dir = os.path.dirname(os.path.realpath(__file__))
+-        script_path = os.path.join(script_dir, 'find_all_can_port.sh')
+-        
+-        self.process = QProcess(self)
+-        command_find = f"echo '{self.password}' | sudo -S sh {script_path}"
+-        self.process.start('sh', ['-c', command_find])  # 通过 sudo 运行脚本
+-        
+-        def updateprint():
+-            data = self.process.readAllStandardOutput().data().decode('utf-8')
+-            self.text_edit.append(data)
+-            
+-            matches = re.findall(r'接口名称:\s*(\w+)\s*端口号:\s*([\w.-]+:\d+\.\d+)\s*是否已激活:\s*(\S+)', data)
+-            if matches:
+-                for match in matches:
+-                    self.text_edit.append(f"Port Name: {match[0]}  Port: {match[1]}  Activated: {match[2]}\n")
+-                    match_num = next((row for row in self.port_matches if row[1] == match[1]), None)
+-                    if match_num:
+-                        index = self.port_matches.index(match_num)
+-                        self.port_matches[index] = list(match)
+-                    else:
+-                        self.port_matches.append(list(match))
+-                    port_text = f"{match[0]}   Activated: {match[2]}"
+-                    port_name = match[0]
+-                    for i in range(self.port_combobox.count()):
+-                        if port_name in self.port_combobox.itemText(i):
+-                            self.port_combobox.setItemText(i, port_text)
+-                            break
+-                    else:
+-                        self.port_combobox.addItem(port_text)
+-                    
+-                    if 0 <= self.selected_port < len(self.port_matches):
+-                        self.is_activated = self.port_matches[self.selected_port][2] == "True"
+-                
+-                self.update_ui_states()
+-            else:
+-                self.is_activated = False
+-                self.update_ui_states()
+-            
+-            for row in self.port_matches:
+-                if row:
+-                    self.piper_interface_flag[row[0]] = False
+-            
+-            self.text_edit.append(f"Found {len(self.port_matches)} ports\n")
+-        
+-        self.process.readyReadStandardOutput.connect(updateprint)
+-        self.is_found = True
+-        self.button_activatecan.setEnabled(self.is_found)
+-
+-    # 激活端口
++        current = self.port_combobox.currentData()
++        self.port_matches = []
++        self.port_combobox.blockSignals(True)
++        try:
++            self.port_combobox.clear()
++            for link in links:
++                name = link['ifname']
++                device = Path('/sys/class/net', name, 'device')
++                port = device.resolve().name if device.exists() else name
++                active = str('UP' in link['flags'])
++                self.port_matches.append((name, port, active, link['ifindex']))
++                self.port_combobox.addItem(f"{name}   Activated: {active}", name)
++            index = self.port_combobox.findData(preferred or current)
++            self.port_combobox.setCurrentIndex(max(index, 0) if self.port_matches else -1)
++        finally:
++            self.port_combobox.blockSignals(False)
++        self.is_found = bool(self.port_matches)
++        self.text_edit.append(f"找到 {len(self.port_matches)} 个 CAN 接口")
++        self.on_port_combobox_select()
++
+     def run_activatecan(self):
+         self.first_activatecan = True
+-        if not self.port_matches:
+-            self.text_edit.append("[Error]: No ports found. Please run 'Find CAN Port' first.")
++        if not 0 <= self.selected_port < len(self.port_matches):
++            self.text_edit.append("请先查找并选择 CAN 接口")
+             return
+-        script_dir = os.path.dirname(os.path.realpath(__file__))
+-        script_path = os.path.join(script_dir, 'can_activate.sh')
+-        port_speed = 1000000
+-        if 0 <= self.selected_port < len(self.port_matches):
+-            name_text = self.name_edit.toPlainText()
+-            if name_text != self.port_matches[self.selected_port][0]:
+-                port_match = list(self.port_matches[self.selected_port])
+-                port_match[0] = str(name_text)
+-                self.port_matches[self.selected_port] = tuple(port_match)
+-                port_text_local = f"{name_text}   Activated: {self.port_matches[self.selected_port][2]}"
+-                self.port_combobox.setItemText(self.selected_port, port_text_local)
+-            command = f"echo '{self.password}' | sudo -S sh {script_path} {name_text} {port_speed} {self.port_matches[self.selected_port][1]}"
++        source, _, _, ifindex = self.port_matches[self.selected_port]
++        target = self.name_edit.toPlainText().strip() or source
++        process = QProcess(self)
++        self.process = process
++        process.finished.connect(lambda code, _status: self.can_activation_finished(process, code, target))
++        process.errorOccurred.connect(lambda _error: self.text_edit.append(f"CAN 激活失败：{process.errorString()}"))
++        process.start('/usr/bin/sudo', ['-n', '--', '/usr/local/libexec/piper-manual-can',
++                                        source, target, str(ifindex)])
++
++    def can_activation_finished(self, process, code, target):
++        stdout = process.readAllStandardOutput().data().decode(errors='replace').strip()
++        stderr = process.readAllStandardError().data().decode(errors='replace').strip()
++        if code == 0:
++            self.text_edit.append(stdout or f"{target} 已就绪")
++            self.run_findcan(target)
+         else:
+-            self.text_edit.append("[Error]: Please select a port again.")
+-            return
+-        self.process = QProcess(self)
+-        self.process.start('sh', ['-c', command])
+-        try:
+-            self.create_piper_interface(self.port_matches[self.selected_port][0], False)
+-            self.piper.ConnectPort(True)
+-            self.process.readyReadStandardOutput.connect(self.handle_stdout)
+-            self.readhardware()
+-        except Exception as e:
+-            print(e)
+-        # 重新查找端口以更新状态
+-        script_dir = os.path.dirname(os.path.realpath(__file__))
+-        script_path = os.path.join(script_dir, 'find_all_can_port.sh')
+-        self.process_find = QProcess(self)
+-        command_find = f"echo {self.password} | sudo -S sh {script_path}"
+-        self.process_find.start('sh', ['-c', command_find])
+-        
+-        def updateprint():
+-            data = self.process_find.readAllStandardOutput().data().decode('utf-8')
+-            self.text_edit.append(data)
+-            matches = re.findall(r'接口名称:\s*(\w+)\s*端口号:\s*([\w.-]+:\d+\.\d+)\s*是否已激活:\s*(\S+)', data)
+-            if matches:
+-                for match in matches:
+-                    self.text_edit.append(f"Port Name: {match[0]}  Port: {match[1]}  Activated: {match[2]}\n")
+-                    match_num = next((row for row in self.port_matches if row[1] == match[1]), None)
+-                    if match_num:
+-                        index = self.port_matches.index(match_num)
+-                        self.port_matches[index] = list(match)
+-                    else:
+-                        self.port_matches.append(list(match))
+-                    port_text = f"{match[0]}   Activated: {match[2]}"
+-                    port_name = match[0]
+-                    for i in range(self.port_combobox.count()):
+-                        if port_name in self.port_combobox.itemText(i):
+-                            self.port_combobox.setItemText(i, port_text)
+-                            break
+-                    else:
+-                        self.port_combobox.addItem(port_text)
+-                    
+-                    if 0 <= self.selected_port < len(self.port_matches):
+-                        self.is_activated = self.port_matches[self.selected_port][2] == "True"
+-                
+-                self.update_ui_states()
+-        
+-        self.process_find.readyReadStandardOutput.connect(updateprint)
+-        self.run_findcan()
++            self.text_edit.append(f"CAN 激活失败：{stderr or stdout or code}")
++        process.deleteLater()
++        if self.process is process:
++            self.process = None
+ 
+     # 创建 piper 接口
+     def create_piper_interface(self, port: str, is_virtual: bool) -> Optional[C_PiperInterface_V3]:
+@@ -935,31 +814,29 @@
+                 self.text_edit.append(f"Master-Slave config still set to: Master")
+ 
+     def on_port_combobox_select(self):
+-        if not self.selected_port:
+-            self.selected_port = 0
+-        current_index = self.port_combobox.currentIndex()
+-        self.piper_interface_flag[f"{self.port_matches[self.selected_port][0]}"] = False
+-        if current_index >= 0:
+-            self.selected_port = current_index  # 更新为有效的选择
+-            self.create_piper_interface(f"{self.port_matches[self.selected_port][0]}", False)
+-            self.text_edit.append(f"Selected Port: can{self.selected_port}")
+-        else:
+-            self.text_edit.append("No valid port selected. Please select again.")
++        self.selected_port = self.port_combobox.currentIndex()
++        if not 0 <= self.selected_port < len(self.port_matches):
++            self.is_activated = False
++            self.name_edit.clear()
++            self.update_ui_states()
+             return
+-        if 0 <= self.selected_port < len(self.port_matches):
+-            self.name_edit.clear()
+-            self.name_edit.append(self.port_matches[self.selected_port][0])
+-            if self.port_matches[self.selected_port][2] == str(True):
+-                self.is_activated = True
++        port, _, up, ifindex = self.port_matches[self.selected_port]
++        self.name_edit.setPlainText(port)
++        self.is_activated = up == 'True'
++        if self.is_activated:
++            try:
++                if self.piper is None or self.piper.GetCanName() != port or self.piper_ifindex != ifindex:
++                    self.piper_interface_flag[port] = False
++                    self.create_piper_interface(port, False)
++                    self.piper_ifindex = ifindex
+                 self.readhardware()
+-            if self.enable_status_thread is None:
+-                self.enable_status_thread = MyClass() # 线程初始化
+-                self.enable_status_thread.start_reading_thread(self.display_enable_fun)  # 启动线程
+-                self.enable_status_thread.worker.update_signal.connect(self.update_enable_status)
+-            elif self.port_matches[self.selected_port][2] == str(False): 
++                if self.enable_status_thread is None:
++                    self.enable_status_thread = MyClass()
++                    self.enable_status_thread.start_reading_thread(self.display_enable_fun)
++                    self.enable_status_thread.worker.update_signal.connect(self.update_enable_status)
++            except Exception as exc:
+                 self.is_activated = False
+-        else :
+-            self.show_warning()
++                self.text_edit.append(f"CAN 连接失败：{exc}")
+         self.update_ui_states()
+         self.sync_known_arm_mode()
+ 

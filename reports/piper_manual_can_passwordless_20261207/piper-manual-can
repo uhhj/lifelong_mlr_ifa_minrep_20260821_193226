@@ -1,0 +1,73 @@
+#!/usr/bin/python3 -I
+"""Apply an explicit manual-UI activation to an existing CAN interface."""
+
+import json
+import re
+import subprocess
+import sys
+
+
+IP = '/usr/sbin/ip'
+BITRATE = 1_000_000
+
+
+def link(name):
+    call = subprocess.run([IP, '-j', '-d', 'link', 'show', 'dev', name],
+                          capture_output=True, text=True, timeout=2)
+    if call.returncode:
+        raise OSError(call.stderr.strip())
+    link_info, = json.loads(call.stdout)
+    return link_info
+
+
+def all_names():
+    output = subprocess.check_output([IP, '-j', 'link', 'show'], text=True, timeout=2)
+    return {row['ifname'] for row in json.loads(output)}
+
+
+def changed(name, index, *operation):
+    row = link(name)
+    if row['ifindex'] != index or row.get('linkinfo', {}).get('info_kind') != 'can':
+        raise ValueError('所选 CAN 接口已变化，请刷新端口列表')
+    subprocess.run([IP, 'link', 'set', 'dev', name, *operation], check=True, timeout=2)
+
+
+def activate(source, target, index):
+    row = link(source)
+    info = row.get('linkinfo', {})
+    if info.get('info_kind') != 'can' or row['ifindex'] != index:
+        raise ValueError('所选网络设备已变化或不是 CAN')
+    rate = info.get('info_data', {}).get('bittiming', {}).get('bitrate')
+    up = 'UP' in row['flags']
+    if source == target and up and rate == BITRATE:
+        return
+    if source != target and target in all_names():
+        raise ValueError(f'接口 {target} 已存在')
+    if up:
+        changed(source, index, 'down')
+    if rate != BITRATE:
+        changed(source, index, 'type', 'can', 'bitrate', str(BITRATE))
+    if source != target:
+        changed(source, index, 'name', target)
+    changed(target, index, 'up')
+
+
+def main(args):
+    if args == ['--check']:
+        print('piper-manual-can ready')
+        return
+    if len(args) != 3:
+        raise ValueError('需要提供 CAN 源接口、目标名称和接口索引')
+    source, target, raw_index = args
+    if not all(re.fullmatch(r'[A-Za-z0-9_][A-Za-z0-9_.-]{0,14}', name) for name in (source, target)):
+        raise ValueError('CAN 接口名称无效')
+    activate(source, target, int(raw_index))
+    print(f'{target} 已就绪（{BITRATE} bit/s）')
+
+
+if __name__ == '__main__':
+    try:
+        main(sys.argv[1:])
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        print(str(error), file=sys.stderr)
+        raise SystemExit(1)
