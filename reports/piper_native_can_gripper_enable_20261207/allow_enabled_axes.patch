@@ -1,0 +1,54 @@
+diff --git a/official_ui_teleop_v1/piper_ui.py b/official_ui_teleop_v1/piper_ui.py
+--- a/official_ui_teleop_v1/piper_ui.py
++++ b/official_ui_teleop_v1/piper_ui.py
+@@ -341,8 +341,8 @@
+             return
+         reply = QMessageBox.question(
+             self, "使能原配夹爪（CAN）",
+-            "请确认 can0 上只有目标从臂会响应夹爪指令，六轴已失能，手和物体已离开夹指。\n\n"
+-            "按钮会先读取六轴和夹爪反馈，再以夹爪当前开度为目标请求使能。夹爪可能施加保持力。",
++            "请确认 can0 上只有目标原配夹爪会响应，手和物体已离开夹指。\n\n"
++            "按钮以夹爪当前开度为目标请求使能。夹爪可能施加保持力，六轴使能状态不变。",
+             QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+         if reply != QMessageBox.Yes or not self.can_use_native_gripper():
+             return
+@@ -352,7 +352,7 @@
+         except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
+             self.native_gripper_feedback.setText(f"CAN 夹爪未使能：{exc}")
+             return
+-        self.native_gripper_feedback.setText("等待六轴失能与夹爪开度反馈…")
++        self.native_gripper_feedback.setText("等待 CAN 反馈与夹爪开度稳定…")
+         self.native_gripper_timer.start()
+         self.update_ui_states()
+ 
+diff --git a/official_ui_teleop_v1/scripts/native_gripper_enable.py b/official_ui_teleop_v1/scripts/native_gripper_enable.py
+--- a/official_ui_teleop_v1/scripts/native_gripper_enable.py
++++ b/official_ui_teleop_v1/scripts/native_gripper_enable.py
+@@ -75,8 +75,8 @@
+     def observe(self, cid, stamp, data):
+         if stamp < self.opened_ns or not 0 <= time.time_ns() - stamp <= MAX_AGE_NS:
+             return
+-        if cid in DRIVES and data[5] != 0:
+-            raise RuntimeError(f"J{cid - 0x260} 尚未失能或存在驱动故障（0x{data[5]:02X}）")
++        if cid in DRIVES and data[5] & 0xBF:
++            raise RuntimeError(f"J{cid - 0x260} 回报驱动故障（0x{data[5]:02X}）")
+         if cid == ARM_STATUS and (data[0] not in (0, 1) or data[1] or data[3] or any(data[6:])):
+             raise RuntimeError("从臂回报急停、示教或非正常控制状态")
+         if cid == GRIPPER_STATUS:
+@@ -111,14 +111,14 @@
+                     if not data[6] & 0x40 and stamp - self.width_since_ns >= STABLE_WIDTH_NS:
+                         self.submit(struct.unpack_from(">i", data)[0])
+         if self.sent_ns is None:
+-            return "等待六轴失能与夹爪开度反馈…", False
++            return "等待 CAN 反馈与夹爪开度稳定…", False
+         return "夹爪使能请求已提交，等待 CAN 反馈…", False
+ 
+     def check_deadline(self):
+         if time.monotonic() < self.deadline:
+             return
+         if self.sent_ns is None:
+-            raise RuntimeError("缺少连续的夹爪开度或六轴失能反馈，未发送")
++            raise RuntimeError("缺少连续的 CAN 反馈或稳定的夹爪开度，未发送")
+         raise RuntimeError("请求已提交，夹爪使能未确认")
+ 
+     def submit(self, width):
