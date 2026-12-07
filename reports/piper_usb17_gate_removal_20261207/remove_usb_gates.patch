@@ -1,0 +1,848 @@
+--- a/agilex_data_tools/piper_test_console_pika_b1_full_v1/pika_usb17.py
++++ b/agilex_data_tools/piper_test_console_pika_b1_full_v1/pika_usb17.py
+@@ -1,212 +1,239 @@
+-"""PiPER I1 and manual Pika USB transport for the 30/70 mm binary targets."""
++"""Share the Pika serial stream across the I1 and manual UI processes."""
+ 
+ from collections import deque
++from hashlib import sha256
+ import fcntl
++import json
+ import os
+-import select
++from pathlib import Path
++import selectors
++import socket
+ import struct
++import subprocess
++import sys
+ import termios
+-import threading
+ import time
+ import tty
+ 
+ if __package__:
+-    from .pika17_guard.boundary import CURRENT, OFF, ON, impossible_fields, motor_events, width
++    from .pika17_guard.boundary import OFF, ON, motor_events, width
+ else:
+-    from pika17_guard.boundary import CURRENT, OFF, ON, impossible_fields, motor_events, width
++    from pika17_guard.boundary import OFF, ON, motor_events, width
+ 
+ 
+ PORT = '/dev/serial/by-id/usb-1a86_USB_Serial-if00-port0'
+ CLOSE_MM = 30
+ OPEN_MM = 70
+-FEEDBACK_NS = 25_000_000
+-CURRENT_SETTLE_S = 0.35
+-ACK_S = 1.0
+ POSITION = {
+     CLOSE_MM: struct.pack('<Bf2s', 0x17, 0.6082233786582947, b'\r\n'),
+     OPEN_MM: struct.pack('<Bf2s', 0x17, 1.2174055576324463, b'\r\n'),
+ }
++DATAGRAM_SIZE = 32768
++
++
++class SerialLink:
++    def __init__(self, port):
++        self.port = port
++        self.fd = None
++        self.original_tty = None
++        self.buffer = bytearray()
++        self.rows = deque(maxlen=128)
++
++    def open(self):
++        if self.fd is not None:
++            return
++        fd = os.open(self.port, os.O_RDWR | os.O_NONBLOCK | os.O_NOCTTY)
++        original = None
++        try:
++            fcntl.ioctl(fd, termios.TIOCEXCL)
++            original = termios.tcgetattr(fd)
++            tty.setraw(fd, termios.TCSANOW)
++            settings = termios.tcgetattr(fd)
++            settings[4] = settings[5] = termios.B460800
++            settings[2] |= termios.CLOCAL | termios.CREAD
++            termios.tcsetattr(fd, termios.TCSANOW, settings)
++        except OSError:
++            try:
++                if original is not None:
++                    termios.tcsetattr(fd, termios.TCSANOW, original)
++            finally:
++                os.close(fd)
++            raise
++        self.fd = fd
++        self.original_tty = original
++
++    def close(self):
++        if self.fd is None:
++            return
++        fd, self.fd = self.fd, None
++        try:
++            termios.tcsetattr(fd, termios.TCSANOW, self.original_tty)
++        except OSError:
++            pass
++        finally:
++            os.close(fd)
++        self.buffer.clear()
++        self.rows.clear()
++
++    def receive(self):
++        try:
++            self.open()
++            for _ in range(32):
++                try:
++                    chunk = os.read(self.fd, 8192)
++                except BlockingIOError:
++                    return
++                if not chunk:
++                    self.close()
++                    return
++                self.buffer.extend(chunk)
++                for item in motor_events(self.buffer):
++                    if not isinstance(item, dict):
++                        continue
++                    motor, driver = item['motor'], item['motorstatus']
++                    try:
++                        measurement = width(motor['Position'])
++                        status = int(driver['Status'], 16)
++                    except ValueError:
++                        continue
++                    self.rows.append((time.monotonic_ns(), measurement, status, motor['Current']))
++        except OSError:
++            self.close()
++
++    def request(self, message):
++        name = message['op']
++        if name == 'read':
++            return self.rows[-1] if self.rows else None
++        if name == 'rows':
++            return [row for row in self.rows if row[0] > message['after']]
++        if name == 'move':
++            packet = POSITION[message['width_mm']]
++        else:
++            packet = {'enable': ON, 'disable': OFF}[name]
++        self.open()
++        if os.write(self.fd, packet) != len(packet):
++            raise OSError('Pika USB 指令写入不完整')
++        return time.monotonic_ns()
++
++
++def serve(address, port):
++    link = SerialLink(port)
++    listener = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
++    listener.bind(address)
++    listener.listen()
++    clients = set()
++    last_client = time.monotonic()
++    with listener, selectors.DefaultSelector() as selector:
++        selector.register(listener, selectors.EVENT_READ)
++        try:
++            while clients or time.monotonic() - last_client < 1.0:
++                if clients:
++                    link.receive()
++                for key, _ in selector.select(.008 if clients else .05):
++                    connection = key.fileobj
++                    if connection is listener:
++                        client, _ = listener.accept()
++                        clients.add(client)
++                        selector.register(client, selectors.EVENT_READ)
++                        continue
++                    try:
++                        raw = connection.recv(DATAGRAM_SIZE)
++                        if not raw:
++                            raise ConnectionError('client closed')
++                        try:
++                            result = {'result': link.request(json.loads(raw))}
++                        except (KeyError, TypeError, ValueError, OSError) as exc:
++                            result = {'error': str(exc)}
++                        connection.sendall(json.dumps(result, allow_nan=False).encode())
++                    except (OSError, ConnectionError):
++                        selector.unregister(connection)
++                        clients.remove(connection)
++                        connection.close()
++                        last_client = time.monotonic()
++        finally:
++            for connection in clients:
++                connection.close()
++            link.close()
++            Path(address).unlink(missing_ok=True)
++
++
++def connect(port):
++    folder = Path('/tmp') / f'pika-usb17-{os.getuid()}'
++    folder.mkdir(mode=0o700, exist_ok=True)
++    if folder.is_symlink() or folder.stat().st_uid != os.getuid() or folder.stat().st_mode & 0o077:
++        raise OSError('Pika USB 本地代理目录权限异常')
++    identity = sha256(os.fsencode(port)).hexdigest()[:20]
++    address = folder / (identity + '.sock')
++
++    def client():
++        handle = socket.socket(socket.AF_UNIX, socket.SOCK_SEQPACKET)
++        handle.settimeout(2.0)
++        try:
++            handle.connect(str(address))
++            return handle
++        except OSError:
++            handle.close()
++            raise
++
++    with (folder / (identity + '.lock')).open('a') as startup:
++        fcntl.flock(startup, fcntl.LOCK_EX)
++        try:
++            return client()
++        except (FileNotFoundError, ConnectionRefusedError):
++            address.unlink(missing_ok=True)
++        worker = subprocess.Popen([sys.executable, '-B', __file__, '--broker', str(address), os.fspath(port)],
++                                  stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
++                                  stderr=subprocess.DEVNULL, start_new_session=True)
++        until = time.monotonic() + 2.0
++        while worker.poll() is None and time.monotonic() < until:
++            try:
++                return client()
++            except (FileNotFoundError, ConnectionRefusedError):
++                time.sleep(.012)
++        raise OSError('未能启动 Pika USB 本地代理')
+ 
+ 
+ class PikaUsb17:
+     def __init__(self, port=PORT):
+-        self.lock = threading.RLock()
+-        self.fd = os.open(port, os.O_RDWR | os.O_NONBLOCK | os.O_NOCTTY)
+-        self.original_tty = None
+-        try:
+-            fcntl.ioctl(self.fd, termios.TIOCEXCL)
+-            self.original_tty = termios.tcgetattr(self.fd)
+-            tty.setraw(self.fd, termios.TCSANOW)
+-            configured = termios.tcgetattr(self.fd)
+-            configured[4] = configured[5] = termios.B460800
+-            configured[2] |= termios.CLOCAL | termios.CREAD
+-            termios.tcsetattr(self.fd, termios.TCSANOW, configured)
+-        except BaseException:
+-            try:
+-                if self.original_tty is not None:
+-                    termios.tcsetattr(self.fd, termios.TCSANOW, self.original_tty)
+-            finally:
+-                os.close(self.fd)
+-            raise
+-        self.buffer = bytearray()
+-        self.feedback = deque(maxlen=256)
+-        self.trace = deque(maxlen=4096)
+-        self.previous_status = None
+-        self.armed = False
+-        self.off_ns = None
+-        self.fault = None
+-        self.enable_started = None
+-        self.current_written_ns = None
+-        self.enable_written_ns = None
+-
+-    @property
+-    def enabled(self):
+-        return self.armed and self.enable_started is None and self.off_ns is None and self.fault is None
+-
+-    def _send(self, packet):
+-        if os.write(self.fd, packet) != len(packet):
+-            raise OSError('Pika USB 指令未完整写入')
+-        stamp = time.monotonic_ns()
+-        self.trace.append(dict(event='usb_write', mono_ns=stamp, opcode=packet[0], packet=packet.hex()))
+-        return stamp
+-
+-    def _receive(self):
+-        for _ in range(32):
+-            try:
+-                block = os.read(self.fd, 8192)
+-            except BlockingIOError:
+-                break
+-            if not block:
+-                break
+-            self.buffer.extend(block)
+-            for item in motor_events(self.buffer):
+-                if not isinstance(item, dict) or impossible_fields(item, self.previous_status):
+-                    continue
+-                motor, driver = item['motor'], item['motorstatus']
+-                try:
+-                    status = int(driver['Status'], 16)
+-                except ValueError:
+-                    continue
+-                self.previous_status = driver
+-                current = motor['Current']
+-                self.feedback.append((time.monotonic_ns(), width(motor['Position']), status, current))
+-                if not self.armed or self.off_ns is not None or status != 0x40:
+-                    continue
+-                if abs(current) >= 1000 or max(driver['DriverTemp'], driver['MotorTemp']) > 55:
+-                    self.fault = 'Pika 已因 1 A 过流或过温停止'
+-                    self.request_off()
++        self.socket = connect(port)
++
++    def _request(self, name, **fields):
++        if self.socket is None:
++            raise OSError('Pika USB 连接已关闭')
++        self.socket.sendall(json.dumps(dict(op=name, **fields)).encode())
++        raw = self.socket.recv(DATAGRAM_SIZE)
++        if not raw:
++            raise OSError('Pika USB 代理连接已断开')
++        reply = json.loads(raw)
++        if 'error' in reply:
++            raise OSError(reply['error'])
++        return reply['result']
+ 
+     def read(self):
+-        with self.lock:
+-            self._receive()
+-            if self.feedback and time.monotonic_ns() - self.feedback[-1][0] <= FEEDBACK_NS:
+-                return self.feedback[-1]
+-            return None
+-
+-    def _wait_status(self, statuses, after_ns=0):
+-        deadline = time.monotonic() + ACK_S
+-        while time.monotonic() < deadline:
+-            row = self.read()
+-            if row and row[0] > after_ns and row[2] in statuses:
+-                return row
+-            select.select([self.fd], [], [], .01)
+-        raise OSError('Pika USB 未收到新鲜状态回执')
+-
+-    def start_enable(self):
+-        with self.lock:
+-            if self.fault:
+-                raise RuntimeError(self.fault)
+-            if self.enabled or self.enable_started is not None:
+-                return
+-            self.enable_started = time.monotonic()
+-            self.current_written_ns = None
+-            self.enable_written_ns = None
+-            self.off_ns = None
+-            self.armed = True
+-
+-    def poll_enable(self):
+-        with self.lock:
+-            row = self.read()
+-            if self.fault:
+-                raise RuntimeError(self.fault)
+-            if self.enable_started is None:
+-                return self.enabled
+-            if time.monotonic() - self.enable_started >= ACK_S + CURRENT_SETTLE_S:
+-                self.request_off()
+-                raise OSError('Pika USB 未收到使能回执')
+-            if not row:
+-                return False
+-            stamp, _, status, _ = row
+-            if status == 0x40 and (self.current_written_ns is None
+-                                  or (self.enable_written_ns is not None and stamp > self.enable_written_ns)):
+-                self.enable_started = None
+-                return True
+-            if status == 0x00 and self.current_written_ns is None:
+-                self.current_written_ns = self._send(CURRENT)
+-            elif (status == 0x00 and self.enable_written_ns is None
+-                  and stamp - self.current_written_ns >= int(CURRENT_SETTLE_S * 1e9)):
+-                self.enable_written_ns = self._send(ON)
+-            return False
++        row = self._request('read')
++        return tuple(row) if row is not None else None
++
++    def drain(self, state):
++        last = state.widths[-1][0] if state.widths else -1
++        state.widths.extend(tuple(row) for row in self._request('rows', after=last))
+ 
+     def enable(self):
+-        with self.lock:
+-            self.start_enable()
+-            while not self.poll_enable():
+-                select.select([self.fd], [], [], .01)
+-            return True
+-
+-    def verify_feedback(self):
+-        with self.lock:
+-            row = self.read()
+-            if self.fault:
+-                raise RuntimeError(self.fault)
+-            if not self.enabled or row is None or row[2] != 0x40:
+-                raise RuntimeError('Pika USB 缺少新鲜使能反馈')
+-            return row
++        return self._request('enable')
+ 
+     def move(self, width_mm):
+-        packet = POSITION[width_mm]
+-        with self.lock:
+-            self.verify_feedback()
+-            return self._send(packet)
+-
+-    def drain(self, state):
+-        with self.lock:
+-            self._receive()
+-            last = state.widths[-1][0] if state.widths else -1
+-            state.widths.extend(row for row in self.feedback if row[0] > last)
+-            if state.active and self.enable_started is None:
+-                self.verify_feedback()
++        return self._request('move', width_mm=width_mm)
++
++    def disable(self):
++        return self._request('disable')
+ 
+     def request_off(self):
+-        with self.lock:
+-            if self.off_ns is None:
+-                self.off_ns = self._send(OFF)
+-            self.enable_started = None
+-
+-    def confirm_off(self):
+-        with self.lock:
+-            if self.off_ns is not None:
+-                self._wait_status((0x00,), self.off_ns)
+-            self.armed = False
+-            return True
+-
+-    def disable(self):
+-        with self.lock:
+-            self.request_off()
+-            return self.confirm_off()
++        return self.disable()
+ 
+     def close(self):
+-        with self.lock:
+-            if self.fd is None:
+-                return
+-            fd = self.fd
+-            try:
+-                if self.armed:
+-                    self.disable()
+-            finally:
+-                self.fd = None
+-                try:
+-                    termios.tcsetattr(fd, termios.TCSANOW, self.original_tty)
+-                finally:
+-                    os.close(fd)
++        if self.socket is not None:
++            self.socket.close()
++            self.socket = None
++
++
++if __name__ == '__main__' and len(sys.argv) == 4 and sys.argv[1] == '--broker':
++    serve(sys.argv[2], sys.argv[3])
+--- a/agilex_data_tools/piper_test_console_pika_b1_full_v1/runner.py
++++ b/agilex_data_tools/piper_test_console_pika_b1_full_v1/runner.py
+@@ -32,12 +32,17 @@
+ FRESH_NS = 100_000_000
+ I1_PIKA_CLOSE_MM = 30.0
+ I1_PIKA_OPEN_MM = 70.0
+-I1_PIKA_MIDPOINT_MM = (I1_PIKA_CLOSE_MM + I1_PIKA_OPEN_MM) / 2
++I1_PIKA_MIDPOINT_MM = 50.0
+ 
+ 
+ def uses_i1_pika_usb17(profile):
+     return (profile.get('execution_mode') == 'i1_native_can'
+             and profile.get('gripper_transport') == 'pika_usb17')
++
++
++class I1PikaState(State):
++    def ready(self, now):
++        super().ready(now, check_gripper_status=False)
+ 
+ 
+ def camera_time_valid(stamp, now, *, i1_native):
+@@ -341,9 +346,8 @@
+         self.native_i1 = bool(profile and profile.get('execution_mode') == 'i1_native_can')
+         self.i1_pika_usb17 = bool(profile and uses_i1_pika_usb17(profile))
+         self.i1_pika_goal_mm = None
+-        self.i1_pika_ready_ns = None
+         self.bound_target = bounded_target
+-        if self.native_i1 and not self.i1_pika_usb17:
++        if self.native_i1:
+             from i1_native_can import bounded_i1_target
+             self.bound_target = bounded_i1_target
+         self.spatial_height_limit = None
+@@ -401,12 +405,6 @@
+                 self.finish_policy(now, "duration")
+             else:
+                 raise RuntimeError(f"本轮 {limit:.1f} 秒结束，请现场判定结果")
+-        if self.i1_pika_usb17 and self.grip_settling and self.i1_pika_ready_ns is None:
+-            if not self.gripper.poll_enable():
+-                return
+-            self.i1_pika_ready_ns = time.monotonic_ns()
+-            self.gripper.drain(self.state)
+-            now = time.monotonic_ns()
+         if self.binary_active and self.grip_settling:
+             if self.gripper.poll_enable():
+                 self.state.passive_fingers=False
+@@ -441,11 +439,8 @@
+             self.state.active = True
+             self.log(start_event)
+             if self.i1_pika_usb17:
+-                self.grip_settling = True
+-                self.i1_pika_ready_ns = None
+                 self.i1_pika_goal_mm = None
+-                self.gripper.start_enable()
+-                return
++                self.gripper.enable()
+             self.arm.start_joint_mode()
+             return
+         if self.six:
+@@ -507,23 +502,6 @@
+         if self.state.active:
+             self.watchdog(now)
+             if self.grip_settling:
+-                if self.i1_pika_usb17:
+-                    if self.i1_pika_ready_ns is None or stamp < self.i1_pika_ready_ns:
+-                        return
+-                    self.arm.drain(self.state)
+-                    self.gripper.drain(self.state)
+-                    fresh = time.monotonic_ns()
+-                    self.watchdog(fresh)
+-                    measured = self.state.observation(fresh)
+-                    self.check_start_pose(measured)
+-                    self.bound_target(msg['p'], measured, measured, 0, b3_tracking=self.b3_tracking)
+-                    self.arm.start_joint_mode()
+-                    self.started = self.last_sent = time.monotonic_ns()
+-                    self.previous = measured
+-                    self.grip_settling = False
+-                    self.log(dict(event='i1_pika_enabled', mono_ns=self.started, initial=measured,
+-                                  usb_enabled_ns=self.i1_pika_ready_ns, image_stamp=stamp))
+-                    return
+                 if self.binary_active and not self.gripper.enable_confirmed:
+                     return
+                 if stamp >= self.gripper.ready_after_ns:
+@@ -619,7 +597,9 @@
+                 self.interrupted_send=dict(row,event="send_interrupted",mode="execute",attempted=target,
+                                            measured_at_send=measured,**dispatch)
+             try:
+-                self.arm.command(target, receipts)
++                # The six-axis CAN adapter does not use the seventh component.
++                # Pass zero there so it cannot apply its Pika-width check to I1 feedback.
++                self.arm.command([*target[:6], 0.] if self.i1_pika_usb17 else target, receipts)
+                 if self.i1_pika_usb17:
+                     written = None
+                     if goal != self.i1_pika_goal_mm:
+@@ -665,7 +645,7 @@
+             self.last_sent=now
+             row.update(mode="execute",sent=target,measured_at_send=measured)
+             if self.i1_pika_usb17:
+-                row['pika_target_mm'] = goal
++                row['pika_target_mm'] = target[6]
+             elif self.native_i1:
+                 row['native_can_target_mm'] = target[6]
+             else:
+@@ -786,7 +766,7 @@
+             state_type = I1CanState
+         else:
+             arm = AgileXArm('can0')
+-            state_type = State
++            state_type = I1PikaState if i1_pika_usb17 else State
+         clean.callback(arm.close)
+         if gripper is None and not native_i1:
+             from pika_usb import PikaUSB
+@@ -970,8 +950,7 @@
+                                 if state.active: raise
+                                 reject_start(str(e))
+                             else:
+-                                text=("Pika 正在等使能回执，六轴尚未启动"
+-                                      if session.binary_active or i1_pika_usb17 else "执行中")
++                                text=("Pika 正在等使能回执，六轴尚未启动" if session.binary_active else "执行中")
+                                 send(ui,dict(text=text,active=True))
+                         if not session.latest and not state.active and now-last_display>=200_000_000:
+                             waiting = dict(pred=msg["p"],q=msg["q"],ready=False,
+@@ -1056,7 +1035,10 @@
+                     result += f"；CAN STOP 发送失败，请使用实体急停：{exc}"
+                     outcome = "aborted"
+                 try:
+-                    if session.binary_active or i1_pika_usb17:
++                    if i1_pika_usb17:
++                        gripper.request_off()
++                        result += '；已发送 Pika USB 失能请求'
++                    elif session.binary_active:
+                         gripper.request_off()
+                     elif session.six:
+                         result += "；Pika 只读，未发送夹爪指令"
+@@ -1064,7 +1046,10 @@
+                         gripper.switch(False)
+                         result += "；Pika 已反馈失能"
+                 except Exception as exc:
+-                    result += f"；Pika 失能未确认：{exc}"
++                    if i1_pika_usb17:
++                        result += f'；Pika USB 失能请求发送失败：{exc}'
++                    else:
++                        result += f"；Pika 失能未确认：{exc}"
+                     outcome = "aborted"
+                 if can_sent:
+                     try:
+@@ -1094,15 +1079,6 @@
+                     log(dict(event="pika_binary17_trace",file=trace_path.relative_to(path.parent).as_posix()))
+                 except Exception as exc:
+                     result += f"；保存 Pika 二值反馈失败：{exc}"
+-            if was_active and i1_pika_usb17:
+-                try:
+-                    gripper.confirm_off()
+-                    result += '；Pika USB 已收到失能反馈'
+-                    log(dict(event='i1_pika_off', mono_ns=time.monotonic_ns(), confirmed=True))
+-                except Exception as exc:
+-                    result += f'；Pika USB 失能未确认：{exc}'
+-                    log(dict(event='i1_pika_off', mono_ns=time.monotonic_ns(), confirmed=False, detail=str(exc)))
+-                    outcome = 'aborted'
+             if was_active and session.checked_usb:
+                 # Motor I/O and both stop attempts have finished before trace serialization.
+                 try:
+--- a/agilex_data_tools/piper_test_console_pika_b1_full_v1/bus.py
++++ b/agilex_data_tools/piper_test_console_pika_b1_full_v1/bus.py
+@@ -38,7 +38,7 @@
+         data = self.status[1]
+         return data[:4] == bytes((1,0,1,0)) and data[6:8] == bytes(2)
+ 
+-    def ready(self, now):
++    def ready(self, now, *, check_gripper_status=True):
+         if now-self.last_other < NS:
+             raise ValueError("有其他控制源，或独立接线观察时间不足 1 秒")
+         if not self.status or not 0<=now-self.status[0]<=150_000_000:
+@@ -49,8 +49,9 @@
+                not 0<=now-self.drives[cid][0]<=500_000_000 for cid in DRIVES):
+             raise ValueError("六轴驱动反馈未就绪，请现场核对使能和故障")
+         allowed = (0,) if self.passive_fingers else ((0x40,) if self.active else (0,0x40))
+-        if self.observation(now) is None or self.widths[-1][2] not in allowed:
+-            raise ValueError("从臂位置或夹爪使能反馈未就绪")
++        if self.observation(now) is None or (check_gripper_status and self.widths[-1][2] not in allowed):
++            reason = ("从臂位置或夹爪使能反馈未就绪" if check_gripper_status else "从臂与夹爪开度反馈未同步")
++            raise ValueError(reason)
+ 
+ 
+ B3_TRACKED_AXES = tuple(range(6))
+--- a/official_ui_teleop_v1/piper_ui.py
++++ b/official_ui_teleop_v1/piper_ui.py
+@@ -1,6 +1,6 @@
+ from pathlib import Path
++from collections import deque
+ from concurrent.futures import ThreadPoolExecutor
+-from threading import Event
+ from PyQt5.QtWidgets import QLabel
+ from scripts.disable_monitor import DisableMonitor
+ from scripts.speed_config import MOTION_SPEED_PERCENT
+@@ -42,21 +42,19 @@
+         self.disable_feedback.setWordWrap(True)
+         self.layout.addWidget(self.disable_feedback, self.layout.rowCount(), 0, 1, 7)
+         self.pika_worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="pika-usb17")
+-        self.pika_stop = Event()
+         self.pika_device = None
+-        self.pika_task = None
++        self.pika_tasks = deque()
+         self.pika_read = None
+         self.pika_sample = None
+         self.pika_feedback_error = None
+-        self.pika_note = "等待现场使能"
+-        self.pika_closing = False
++        self.pika_note = "等待指令"
+         self.pika_timer = QTimer(self)
+         self.pika_timer.setInterval(50)
+         self.pika_timer.timeout.connect(self.poll_pika_gripper)
+         self.init_connections()   # 连接信号与槽 # 连接信号与槽
+ 
+         self.update_ui_states()
+-        self.update_pika_controls()
++        self.pika_feedback.setText(self.read_gripper_status())
+ 
+     def init_variables(self):
+         # 初始化各类标志和变量
+@@ -334,119 +332,65 @@
+         if child is not None:
+             child.set_controls_available(joint_enabled)
+ 
+-    def update_pika_controls(self):
+-        idle = self.pika_task is None
+-        connected = self.pika_device is not None
+-        confirmed = self.pika_sample is not None and self.pika_sample[2] == 0x40
+-        moves_allowed = (idle and connected and confirmed and not self.pika_stop.is_set()
+-                         and self.pika_feedback_error is None)
+-        self.button_pika_enable.setEnabled(idle and not connected and not self.pika_closing)
+-        self.button_pika_close.setEnabled(moves_allowed)
+-        self.button_pika_open.setEnabled(moves_allowed)
+-        self.button_pika_disable.setEnabled((connected or not idle) and not self.pika_stop.is_set())
++    def start_pika_task(self, label, method, *args):
++        future = self.pika_worker.submit(self.run_pika_command, method, *args)
++        self.pika_tasks.append((label, future))
++        self.pika_note = f"已排队 {label}"
++        if not self.pika_timer.isActive():
++            self.pika_timer.start()
+         self.pika_feedback.setText(self.read_gripper_status())
+ 
+-    def start_pika_task(self, operation, note, fn, *args):
+-        self.pika_task = operation, self.pika_worker.submit(fn, *args)
+-        self.pika_note = note
+-        self.pika_timer.start()
+-        self.update_pika_controls()
+-
+     def enable_pika_gripper(self):
+-        if self.pika_task is not None or self.pika_device is not None or self.pika_closing:
+-            return
+-        self.pika_stop.clear()
+-        self.pika_feedback_error = None
+-        self.start_pika_task("使能", "等待使能反馈…", self.open_pika_gripper)
+-
+-    def open_pika_gripper(self):
+-        if self.pika_stop.is_set():
+-            return None
+-        device = PikaUsb17()
+-        if self.pika_stop.is_set():
++        self.start_pika_task("使能", "enable")
++
++    def move_pika_gripper(self, width):
++        self.start_pika_task(f"{width} mm 开度", "move", width)
++
++    def disable_pika_gripper(self):
++        self.start_pika_task("失能", "disable")
++
++    def run_pika_command(self, method, *args):
++        if self.pika_device is None:
++            self.pika_device = PikaUsb17()
++        try:
++            getattr(self.pika_device, method)(*args)
++        except OSError:
++            self.close_pika_connection()
++            raise
++
++    def close_pika_connection(self):
++        device = self.pika_device
++        self.pika_device = None
++        if device is not None:
+             device.close()
+-            return None
+-        try:
+-            device.enable()
+-        except Exception:
+-            device.close()
+-            raise
+-        return device
+-
+-    def move_pika_gripper(self, width):
+-        if self.pika_task is not None or self.pika_device is None or self.pika_stop.is_set():
+-            return
+-        self.start_pika_task("开度", f"发送 {width} mm 请求…", self.send_pika_width, self.pika_device, width)
+-
+-    def send_pika_width(self, device, width):
+-        if self.pika_stop.is_set():
+-            return None
+-        device.move(width)
+-        return width
+-
+-    def disable_pika_gripper(self):
+-        self.pika_stop.set()
+-        if self.pika_task is not None:
+-            if self.pika_task[0] != "失能":
+-                self.pika_note = "已请求失能，等待当前 USB 操作返回…"
+-            self.update_pika_controls()
+-        elif self.pika_device is not None:
+-            self.start_pika_task("失能", "等待失能反馈…", self.close_pika_gripper, self.pika_device)
+-
+-    @staticmethod
+-    def close_pika_gripper(device):
+-        try:
+-            device.disable()
+-        finally:
+-            device.close()
+ 
+     def poll_pika_gripper(self):
+-        if self.pika_task is not None and self.pika_task[1].done():
+-            operation, task = self.pika_task
+-            self.pika_task = None
+-            if operation == "失能":
+-                self.pika_device = None
++        while self.pika_tasks and self.pika_tasks[0][1].done():
++            label, task = self.pika_tasks.popleft()
+             try:
+-                result = task.result()
++                task.result()
+             except Exception as exc:
+-                self.pika_note = f"{operation}未确认：{exc}"
++                self.pika_note = f"{label}发送失败：{exc}"
+                 self.text_edit.append(f"Pika USB 0x17 · {self.pika_note}")
+             else:
+-                if operation == "使能":
+-                    self.pika_device = result
+-                    self.pika_note = "已收到使能回执" if result is not None else "已取消使能"
+-                elif operation == "开度":
+-                    self.pika_note = f"已请求 {result} mm" if result is not None else "已取消开度请求"
+-                else:
+-                    self.pika_note = "已失能，已释放 USB 串口"
+-            if self.pika_stop.is_set() and self.pika_device is not None:
+-                self.disable_pika_gripper()
++                self.pika_note = f"已发送 {label}"
+ 
+         if self.pika_read is not None and self.pika_read.done():
+-            read = self.pika_read
++            try:
++                self.pika_sample = self.pika_read.result()
++                self.pika_feedback_error = None
++            except Exception as exc:
++                self.pika_sample = None
++                self.pika_feedback_error = f"反馈不可用：{exc}"
+             self.pika_read = None
+-            if self.pika_device is not None and not self.pika_stop.is_set():
+-                try:
+-                    self.pika_sample, self.pika_feedback_error = read.result()
+-                except Exception as exc:
+-                    self.pika_sample = None
+-                    self.pika_feedback_error = f"反馈不可用：{exc}"
+-        if self.pika_device is None or self.pika_stop.is_set():
+-            self.pika_sample = None
+-            self.pika_feedback_error = None
+-        elif self.pika_read is None and self.pika_task is None:
+-            self.pika_read = self.pika_worker.submit(self.read_pika_feedback, self.pika_device)
+-        self.update_pika_controls()
+-
+-        if self.pika_task is None and self.pika_device is None:
+-            self.pika_timer.stop()
+-            if self.pika_closing:
+-                QTimer.singleShot(0, self.close)
+-
+-    @staticmethod
+-    def read_pika_feedback(device):
+-        sample = device.read()
+-        return sample, device.fault
++        if self.pika_read is None and not self.pika_tasks:
++            self.pika_read = self.pika_worker.submit(self.read_pika_feedback)
++        self.pika_feedback.setText(self.read_gripper_status())
++
++    def read_pika_feedback(self):
++        if self.pika_device is not None:
++            return self.pika_device.read()
++        return None
+     
+     # ==============================
+     # 以下为各功能模块的槽函数和业务逻辑
+@@ -618,7 +562,6 @@
+             self.disable_monitor = None
+ 
+     def request_disable(self, stop):
+-        self.disable_pika_gripper()
+         self.end_disable_monitor()
+         try:
+             port = self.port_matches[self.selected_port][0]
+@@ -709,10 +652,12 @@
+     def read_gripper_status(self):
+         sample = self.pika_sample
+         status = f"Pika USB 0x17 · {self.pika_note}"
++        if self.pika_tasks:
++            status = f"{status} · 队列 {len(self.pika_tasks)}"
+         if self.pika_feedback_error:
+             status = f"{status} · {self.pika_feedback_error}"
+-        elif sample is None and self.pika_device is not None and not self.pika_stop.is_set():
+-            status = f"{status} · 无新鲜反馈"
++        elif sample is None and self.pika_timer.isActive():
++            status = f"{status} · 尚无反馈"
+         if sample is None:
+             return status
+         _, width_mm, code, current_ma = sample
+@@ -927,16 +872,12 @@
+             self.text_edit.append("[Error]: No running process to terminate.")
+ 
+     def closeEvent(self, event):
+-        self.pika_closing = True
+         child = getattr(self, 'joint_control_window', None)
+         if child is not None:
+             child.close()
+-        if self.pika_task is not None or self.pika_device is not None:
+-            self.disable_pika_gripper()
+-            self.setEnabled(False)
+-            event.ignore()
+-            return
+-        self.pika_timer.stop()
++        if self.pika_timer.isActive():
++            self.pika_timer.stop()
++            self.pika_worker.submit(self.close_pika_connection)
+         self.pika_worker.shutdown(wait=False)
+         super().closeEvent(event)
+ # 运行程序的入口函数
