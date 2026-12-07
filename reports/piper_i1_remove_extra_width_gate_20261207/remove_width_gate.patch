@@ -1,0 +1,35 @@
+diff --git a/agilex_data_tools/piper_test_console_pika_b1_full_v1/i1_native_can.py b/agilex_data_tools/piper_test_console_pika_b1_full_v1/i1_native_can.py
+--- a/agilex_data_tools/piper_test_console_pika_b1_full_v1/i1_native_can.py
++++ b/agilex_data_tools/piper_test_console_pika_b1_full_v1/i1_native_can.py
+@@ -7,22 +7,15 @@
+ 
+ 
+ MAX_WIDTH_MM = 100.0
+-SMALL_WIDTH_MM = 70.0
+ GRIPPER_FEEDBACK_ID = 0x2A8
+ GRIPPER_ENABLED = 0x40
+ 
+ 
+ class I1CanState(State):
+-    def __init__(self, now):
+-        super().__init__(now)
+-        self.observed_large_gripper = False
+-
+     def ready(self, now):
+         super().ready(now)
+         if self.widths[-1][2] != GRIPPER_ENABLED:
+             raise ValueError("原生 CAN 夹爪未使能，请现场确认")
+-        if not self.observed_large_gripper:
+-            raise ValueError("等待原生 CAN 夹爪回报大于 70 mm 的示教开度")
+ 
+ 
+ class I1CanArm(AgileXArm):
+@@ -41,8 +34,6 @@
+             raise ValueError("原生 CAN 夹爪实测开度超出保护范围")
+         if state.active and status != GRIPPER_ENABLED:
+             raise RuntimeError("原生 CAN 夹爪状态异常")
+-        if status in (0, GRIPPER_ENABLED) and width_mm > SMALL_WIDTH_MM:
+-            state.observed_large_gripper = True
+         # The CAN field reports torque rather than current. Keep the fourth slot empty.
+         state.widths.append((stamp, width_mm, status, None))
+ 

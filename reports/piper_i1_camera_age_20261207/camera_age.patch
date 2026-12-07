@@ -1,0 +1,77 @@
+--- a/agilex_data_tools/piper_test_console_pika_b1_full_v1/runner.py
++++ b/agilex_data_tools/piper_test_console_pika_b1_full_v1/runner.py
+@@ -32,6 +32,11 @@
+ FRESH_NS = 100_000_000
+ 
+ 
++def camera_time_valid(stamp, now, *, i1_native):
++    age = now - stamp
++    return age >= 0 and (i1_native or age <= FRESH_NS)
++
++
+ def send(sock, msg):
+     sock.sendall(json.dumps(msg, allow_nan=False,ensure_ascii=False).encode())
+ 
+@@ -64,7 +69,7 @@
+         if all(sequential):
+             times = [f['host_monotonic_ns'] for f in sequential]
+             if (max(times)-min(times) <= 20_000_000 and 0 < max(times)-last <= 50_000_000
+-                    and 0 <= now-max(times) <= FRESH_NS):
++                    and camera_time_valid(max(times), now, i1_native=True)):
+                 return tuple(sequential)
+         if now-last <= 50_000_000:
+             return None
+@@ -243,7 +248,7 @@
+         last_pair=time.monotonic()
+         previous=tuple(f["sequence"] for f in pair)
+         stamp=max(f["host_monotonic_ns"] for f in pair)
+-        if not 0<=time.monotonic_ns()-stamp<=FRESH_NS:
++        if not camera_time_valid(stamp, time.monotonic_ns(), i1_native=i1_native):
+             continue
+         send(link,dict(op="query",stamp=stamp))
+         query=receive(link)
+@@ -406,7 +411,8 @@
+         if self.finish is not None:
+             raise ValueError(B1_RETURN_PENDING)
+         self.state.ready(now)
+-        if (not self.latest or not self.latest["full"] or not 0<=now-self.latest["stamp"]<=FRESH_NS
++        if (not self.latest or not self.latest["full"]
++                or not camera_time_valid(self.latest["stamp"], now, i1_native=self.native_i1)
+                 or now-self.beat>=SAFETY_NS):
+             raise ValueError("请等待连续八帧的新鲜预测和窗口心跳")
+         self.previous=self.state.observation(now)
+@@ -464,9 +470,12 @@
+                 raise ValueError('预测或实测值含无效分量')
+         stamp=msg["stamp"]
+         if (stamp!=self.requested or stamp<=self.last_sample or
+-                not 0<=now-stamp<=FRESH_NS or not msg["full"]):
++                not camera_time_valid(stamp, now, i1_native=self.native_i1) or not msg["full"]):
+             self.latest=None
+-            if self.state.active and not self.grip_settling: raise ValueError("实时预测过期或八帧历史中断")
++            if self.state.active and not self.grip_settling:
++                reason = ("I1 预测时间戳无效或八帧历史中断" if self.native_i1
++                          else "实时预测过期或八帧历史中断")
++                raise ValueError(reason)
+             return
+         self.last_sample=stamp
+         self.predicted=now
+@@ -837,7 +846,8 @@
+                     if msg["op"]=="query":
+                         stamp=msg["stamp"]
+                         session.requested=stamp
+-                        q,feedback_ns=state.observation_sample(stamp) if 0<=now-stamp<=FRESH_NS else (None,None)
++                        q,feedback_ns=(state.observation_sample(stamp)
++                                       if camera_time_valid(stamp, now, i1_native=native_i1) else (None,None))
+                         query=dict(q=q,feedback_ns=feedback_ns,mode_at_query="execute" if state.active else "preview")
+                         if session.aligned_b1:
+                             query["gripper_phase"] = session.placement.phase if state.active else "approach"
+@@ -895,7 +905,8 @@
+                                 send(ui,dict(text=text,active=True))
+                         if not session.latest and not state.active and now-last_display>=200_000_000:
+                             waiting = dict(pred=msg["p"],q=msg["q"],ready=False,
+-                                           text="等待连续 8 次有效预测（每次采样到判定须在 100 ms 内）")
++                                           text=("等待连续 8 次有效预测" if native_i1 else
++                                                 "等待连续 8 次有效预测（每次采样到判定须在 100 ms 内）"))
+                             if height_row is not None:
+                                 waiting["channels"] = height_preview.display(height_row)
+                             send(ui,waiting)
