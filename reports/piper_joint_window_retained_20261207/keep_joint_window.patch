@@ -1,0 +1,257 @@
+--- a/official_ui_teleop_v1/piper_ui.py
++++ b/official_ui_teleop_v1/piper_ui.py
+@@ -324,7 +324,11 @@
+     def update_joint_controls(self):
+         enabled = self.piper is not None and self.is_enable and self.disable_monitor is None
+         self.gripper_slider.setEnabled(enabled)
+-        self.button_joint_ctrl.setEnabled(enabled)
++        joint_enabled = self.is_activated and enabled
++        self.button_joint_ctrl.setEnabled(joint_enabled)
++        child = getattr(self, 'joint_control_window', None)
++        if child is not None:
++            child.set_controls_available(joint_enabled)
+ 
+     def enable_native_gripper(self):
+         self.finish_native_gripper("已结束上一条夹爪请求的回执等待")
+@@ -452,11 +456,16 @@
+     # 创建 piper 接口
+     def create_piper_interface(self, port: str, is_virtual: bool) -> Optional[C_PiperInterface_V3]:
+         if self.piper_interface_flag.get(port) is False:
+-            self.close_joint_control()
+-            self.piper = C_PiperInterface_V3(port, is_virtual)
+-            self.piper.ConnectPort()
++            self.discard_joint_targets()
++            piper = C_PiperInterface_V3(port, is_virtual)
++            piper.ConnectPort()
++            self.piper = piper
+             self.piper_interface_flag[port] = True
+-            self.joint_control_window = JointControlWindow(self.piper)  # 实例化控制窗口
++            child = getattr(self, 'joint_control_window', None)
++            if child is None:
++                self.joint_control_window = JointControlWindow(piper)
++            else:
++                child.piper = piper
+ 
+     # 线程中用于更新关节使能状态的函数
+     def display_enable_fun(self):
+@@ -474,8 +483,7 @@
+ 
+     def run_teleop_binding(self):
+         # Modal ownership prevents manual movement/role/zero controls during forwarding.
+-        child = getattr(self, 'joint_control_window', None)
+-        if child is not None: child.close()
++        self.discard_joint_targets()
+         dialog = TeleopBindingDialog(self)
+         QTimer.singleShot(0, dialog.begin)
+         dialog.exec_()
+@@ -509,7 +517,7 @@
+             QMessageBox.warning(self, 'J1 零位', str(exc))
+ 
+     def run_enable(self):
+-        self.close_joint_control()
++        self.discard_joint_targets()
+         self.end_disable_monitor()
+         self.disable_feedback.clear()
+         for joint_id in range(1, 7):
+@@ -532,13 +540,11 @@
+             port = self.port_matches[self.selected_port][0]
+             if self.selected_port < 0 or self.piper is None or self.piper.GetCanName() != port:
+                 raise RuntimeError("请选择当前已连接的 CAN 接口")
+-            child = getattr(self, 'joint_control_window', None)
+-            if child is not None:
+-                child.close()
++            self.discard_joint_targets()
+             if port == 'can0':
+                 check_path(allow_listen_only=False)
+             self.disable_monitor = DisableMonitor(port, stop)
+-            self.button_joint_ctrl.setEnabled(False)
++            self.update_joint_controls()
+             self.disable_timer.start()
+             self.poll_disable()
+         except Exception as exc:
+@@ -556,7 +562,7 @@
+             self.disable_feedback.setText(f"接口中断，六轴失能未确认：{exc}")
+ 
+     def run_reset(self):
+-        self.close_joint_control()
++        self.discard_joint_targets()
+         self.piper.MotionCtrl_1(0x02, 0, 0)
+         self.text_edit.append("[Info]: Arm reset.")
+     
+@@ -564,7 +570,7 @@
+         self.request_disable(stop=True)
+ 
+     def run_go_zero(self):
+-        self.close_joint_control()
++        self.discard_joint_targets()
+         self.piper.MotionCtrl_2(0x01, 0x01, MOTION_SPEED_PERCENT, 0x00)
+         self.piper.JointCtrl(0, 0, 0, 0, 0, 0)
+         time.sleep(0.01)
+@@ -736,12 +742,16 @@
+             self.hardware_edit.setText(f"Hardware version\n{version}")
+ 
+     def open_joint_control_window(self):
+-        self.joint_control_window.show()
+-
+-    def close_joint_control(self):
++        child = self.joint_control_window
++        if child.isVisible() and child.target is None and child.isEnabled():
++            child.sync_feedback()
++        child.show()
++        child.raise_()
++
++    def discard_joint_targets(self):
+         child = getattr(self, 'joint_control_window', None)
+         if child is not None:
+-            child.close()
++            child.discard_pending()
+ 
+     def update_gripper(self):
+         self.gripper = self.gripper_slider.value()
+@@ -750,7 +760,7 @@
+         self.gripper_ctrl()
+ 
+     def installation_position_config(self):
+-        self.close_joint_control()
++        self.discard_joint_targets()
+         if self.installpos_combobox.currentIndex() == 0:
+             self.piper.MotionCtrl_2(0x01, 0x01, 0, 0, 0, 0x01)
+             mode = "Parallel"
+@@ -788,7 +798,7 @@
+         if self.selected_arm == "master":
+             self.prompt_for_master_slave_config()
+             if self.flag == 1:
+-                self.close_joint_control()
++                self.discard_joint_targets()
+                 self.piper.MotionCtrl_1(0x02, 0, 0)
+                 time.sleep(0.6) # 最小为0.51
+                 self.piper.MasterSlaveConfig(0xFA, 0, 0, 0)
+@@ -800,7 +810,7 @@
+         elif self.selected_arm == "slave":
+             self.prompt_for_master_slave_config()
+             if self.flag == 1:
+-                self.close_joint_control()
++                self.discard_joint_targets()
+                 self.master_flag = False
+                 self.known_master_modes[self.port_matches[self.selected_port][0]] = False
+                 self.update_ui_states_master()
+@@ -849,7 +859,9 @@
+ 
+     def closeEvent(self, event):
+         self.finish_native_gripper("已结束 CAN 夹爪请求")
+-        self.close_joint_control()
++        child = getattr(self, 'joint_control_window', None)
++        if child is not None:
++            child.close()
+         super().closeEvent(event)
+ # 运行程序的入口函数
+ def main():
+--- a/official_ui_teleop_v1/scripts/joint_control_window.py
++++ b/official_ui_teleop_v1/scripts/joint_control_window.py
+@@ -122,48 +122,60 @@
+         drives = self.piper.GetArmLowSpdInfoMsgs()
+         now = time.time()
+         if not all(0 <= now - report.time_stamp <= FEEDBACK_MAX_AGE_S for report in (joints, drives)):
+-            raise ValueError("六轴反馈过期，请核对 CAN 后重新打开关节窗口。")
++            raise ValueError("六轴反馈过期。CAN 反馈恢复后再调节。")
+         if any(getattr(drives, f"motor_{i}").foc_status_code != 0x40 for i in range(1, 7)):
+-            raise ValueError("六轴未全部使能或驱动有故障，请核对后重新打开关节窗口。")
++            raise ValueError("六轴未全部使能或驱动有故障。状态恢复后再调节。")
+         return [getattr(joints.joint_state, f"joint_{i}") for i in range(1, 7)]
+ 
+-    def set_motion_error(self, error):
++    def discard_pending(self):
+         self.timer.stop()
+         self.sent = self.target = None
+-        self.motion_status.setText(str(error))
+-        for control in (*self.sliders, self.center_button, self.random_button):
+-            control.setEnabled(False)
+-
+-    def showEvent(self, event):
+-        super().showEvent(event)
++        self.motion_status.setText("已清除待发目标，下次调节时重新同步六轴角度。")
++
++    def set_controls_available(self, enabled):
++        if self.isEnabled() and not enabled:
++            self.discard_pending()
++        self.setEnabled(enabled)
++
++    def sync_feedback(self, edited_axis=None):
+         try:
+             measured = self.feedback()
+-            values = [round(math.radians(q / 1000) * 1000) for q in measured]
+         except (OSError, RuntimeError, ValueError) as exc:
+             self.set_motion_error(exc)
+-            return
++            return False
+         self.timer.stop()
+         self.sent = measured
+         self.target = measured.copy()
+-        for i, (slider, value) in enumerate(zip(self.sliders, values)):
++        for i, (slider, measured_angle) in enumerate(zip(self.sliders, measured)):
++            if i == edited_axis:
++                continue
+             # Clamp the widget without changing the measured starting target.
++            value = round(math.radians(measured_angle / 1000) * 1000)
+             blocked = QSignalBlocker(slider)
+             slider.setValue(value)
+             del blocked
+-            slider.setEnabled(True)
+-            self.value_labels[i].setText(f"Joint {i+1}: {value / 1000:.3f} rad")
+-        self.center_button.setEnabled(True)
+-        self.random_button.setEnabled(True)
++            self.value_labels[i].setText(f"Joint {i+1}: {slider.value() / 1000:.3f} rad")
+         self.motion_status.setText("已同步六轴角度，拖动后按原 1% 速度下发。")
++        return True
++
++    def set_motion_error(self, error):
++        self.discard_pending()
++        self.motion_status.setText(str(error))
++
++    def showEvent(self, event):
++        super().showEvent(event)
++        if self.isEnabled():
++            self.sync_feedback()
+ 
+     def hideEvent(self, event):
+-        self.timer.stop()
+-        self.sent = self.target = None
++        self.discard_pending()
+         super().hideEvent(event)
+ 
+     def update_joint_value(self, axis, value):
+         self.value_labels[axis].setText(f"Joint {axis+1}: {value / 1000:.3f} rad")
+-        if self.target is None:
++        if not self.isEnabled():
++            return
++        if self.target is None and not self.sync_feedback(edited_axis=axis):
+             return
+         self.target[axis] = round(math.degrees(value / 1000) * 1000)
+         if not self.timer.isActive():
+@@ -176,7 +188,7 @@
+         return min(previous, max(goal, previous - MAX_STEP_MDEG, measured - MAX_LEAD_MDEG))
+ 
+     def control_arm(self):
+-        if self.sent is None or not self.isVisible() or self.target == self.sent:
++        if self.sent is None or not self.isVisible() or not self.isEnabled() or self.target == self.sent:
+             self.timer.stop()
+             return
+         try:
+@@ -195,6 +207,8 @@
+             self.timer.stop()
+ 
+     def center_arm(self):
++        if self.target is None and not self.sync_feedback():
++            return
+         for i, slider in enumerate(self.sliders):
+             if slider.value() == 0:
+                 self.update_joint_value(i, 0)
+@@ -202,6 +216,8 @@
+                 slider.setValue(0)
+ 
+     def randomize_arm(self):
++        if self.target is None and not self.sync_feedback():
++            return
+         for i, slider in enumerate(self.sliders):
+             min_angle, max_angle = self.joint_ranges_random[i]
+             random_value = random.randint(int(min_angle * 1000), int(max_angle * 1000))
