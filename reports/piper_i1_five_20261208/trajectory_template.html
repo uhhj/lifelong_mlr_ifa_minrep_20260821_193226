@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I1 · 双路起姿与六轴回放</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f5f4;color:#14383d;margin:0;font:16px/1.6 system-ui,"Microsoft YaHei"}main{max-width:1180px;margin:auto;padding:24px}header{border-top:4px solid #107567}h1{font-size:29px;margin:12px 0 0}h2{font-size:21px;margin:24px 0 4px}p{margin:.45em 0 .9em}small{color:#47666d}article{background:white;padding:18px;border-radius:10px}img{width:100%;display:block;border-radius:5px}select{font:inherit;background:white;color:inherit;border:1px solid #91aea9;border-radius:4px;padding:5px}label{display:inline-block;margin:4px 10px 6px 0}svg{display:block;width:100%;font:14px system-ui}#legend b{padding:0 15px 0 0}#frames{display:grid;grid-template-columns:1fr 1fr;gap:16px}a{color:#006b63}summary{cursor:pointer} @media(max-width:800px){main{padding:10px}#frames{display:block}}</style>
+<main><header><h1>I1 · 同起姿对照与轨迹回放</h1><p>2026 年 12 月 8 日　仅用归档数据，无机械臂接口。<a href="visual_p0/I1-起姿画面对照.html">打开叠图工具并导入新图</a></p></header>
+<h2>01　相同的关节读数，画面变了</h2>
+<p>左半为固定俯视，右半为腕图。对比夹爪外壳、抽屉把手和粉盘边界。坐标来自 640 × 480 图像，位移是像素差，不能直接用于修改零位。</p>
+<div id="frames"></div>
+<h2>02　两组模型 × 两次失败记录</h2><article>
+<label>实测 <select id="session"><option value="0">13:49:59</option><option value="1">13:51:29</option></select></label>
+<label>关节 <select id="joint"></select></label>
+<label>轨迹 <select id="mode"><option value="bounded">按原执行器模拟下发</option><option value="own">原始预测自行递推</option></select></label>
+<label>对照 <select id="compare"><option value="C">C · 开度与改法</option><option value="B">B · 开度与改法</option><option value="BC">B / C · 原版与改法</option></select></label>
+<div id="legend"></div><svg viewBox="0 0 1030 385" id="chart"></svg><div id="detail"></div>
+<p><small>实测反馈来自 C 原版。其余曲线复用相同观测和时序，无法模拟目标改变后真实机械臂和木块如何响应。原执行器模拟遇到历史跟踪检查中止时，曲线在该点前结束。原始递推可看全程。70 与 78.5 仅替换数值反馈，未变更画面或执行参数。</small></p></article>
+<h2>03　怎样读验收结果</h2><article>8 条历史测试示范上，第 2–5 块末端目标误差中位数从 B 93.83、C 65.58 mm 降至 B 25.05、C 25.70 mm。改法以已记录的反馈和速度估计下一块的起点，夹爪预测仍读实际开度。历史示范的改善没有消除现场视角差异。两条失败记录仍未触发闭爪。不要按画面偏差直接补偿关节或相机角度。</article></main>
+<script>
+const runs=__DATA__,imgs=__IMAGES__,E=id=>document.getElementById(id),names=['12/06 示范 · 22:26:17','12/07 实测 · 18:41','12/08 实测 · 13:49:59','12/08 实测 · 13:51:29'],m=['参考位置','左 9、下 18 px','左 19、下 35 px','左 19、下 36 px'];
+E('frames').innerHTML=imgs.map((im,i)=>'<article>'+names[i]+'<img src="data:image/jpeg;base64,'+im+'"><small>腕部外壳相对示范　'+m[i]+'</small></article>').join('');
+for(let j=0;j<7;j++) E('joint').add(new Option(j<6?'J'+(j+1):'夹爪',j));E('joint').value=5;
+const colors=['#435968','#bd5026','#10796c','#7351b1','#c18313'];
+function paint(){
+ const n=+E('session').value,j=+E('joint').value,g=E('compare').value,k=E('mode').value,r=runs[n],t=r.time;
+ let sets=[['实测反馈',r.q]];
+ if(g==='BC')for(const a of ['B','C'])sets.push([a+' 原版',r[a][k].field],[a+' 解耦＋递推',r[a][k].both]);
+ else sets.push([g+' 原版',r[g][k].field],['70 mm',r[g][k].open70],['78.5 mm',r[g][k].demo_open],['解耦＋递推',r[g][k].both]);
+ const ys=sets.map(s=>s[1].map(a=>a[j]*(j<6?180/Math.PI:1))),lo=Math.floor(Math.min(...ys.flat()))-1,hi=Math.ceil(Math.max(...ys.flat()))+1,max=t.at(-1),X=x=>70+x/max*920,Y=y=>328-(y-lo)/(hi-lo)*286;
+ let html='<text x="12" y="22">'+(j<6?'度':'mm')+'</text><text x="914" y="380">首帧后秒数</text>';
+ for(let i=0;i<6;i++){let y=lo+(hi-lo)*i/5,x=max*i/5;html+='<path stroke="#dce4e6" d="M70 '+Y(y)+'h920"/><text x="8" y="'+(Y(y)+4)+'">'+y.toFixed(1)+'</text><text x="'+(X(x)-12)+'" y="352">'+x.toFixed(2)+'</text>'}
+ ys.forEach((arr,i)=>{html+='<polyline fill="none" stroke-width="2.6" stroke="'+colors[i]+'" points="'+arr.map((y,z)=>X(t[z])+','+Y(y)).join(' ')+'"/>'});
+ E('chart').innerHTML=html;E('legend').innerHTML=sets.map((s,i)=>'<b style="color:'+colors[i]+'">'+s[0]+' · '+s[1].length+'步</b>').join('');
+ E('detail').textContent= k==='bounded'&&n===1&&g!=='C'?'B 原版在第 42 次拟下发时出现 J4 跟踪偏差，故只显示前 41 步。':'时间按归档相机时间戳排列。';
+}
+for(const id of ['session','joint','mode','compare'])E(id).onchange=paint;paint();
+</script></html>

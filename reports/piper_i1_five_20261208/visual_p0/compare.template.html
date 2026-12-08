@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I1 起姿画面对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:28px 20px 50px;max-width:1310px;color:#17333b;background:#f4f5f3;font:15px/1.55 "Microsoft YaHei",sans-serif}h1{font-size:28px;letter-spacing:.02em;margin:0}h2{font-size:17px;margin:0 0 8px}header{display:flex;gap:14px;align-items:center;flex-wrap:wrap}header span{padding:4px 12px;border-radius:5px;background:#d9ebe4;color:#175846}small{color:#496069}p{margin:.6em 0 1em}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{border:1px solid #d7dfdd;border-radius:10px;padding:15px;background:white;margin-bottom:15px}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0}button,input,select{font:inherit;accent-color:#126854}select,button,.file{padding:6px 10px;background:white;border-radius:6px;cursor:pointer;border:1px solid #adbfbe}button:focus,.file:focus-within{outline:3px solid #94cfcb}.file input{width:12em}canvas{display:block;width:100%;height:auto;background:#eef3f2}.value{margin-top:10px;font-variant-numeric:tabular-nums}.hint{font-size:13px;color:#4a6067}.teal{color:#006854;font-weight:600}.yellow{color:#8c4600;font-weight:600}ul{padding-left:20px;margin:8px 0}li{margin-top:5px}#status{color:#784308}#blend{width:190px}.band{border-left:3px solid #427163;padding-left:12px;font-size:14px}strong{color:#163939}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.panel{margin-bottom:6px}body{padding:14px 10px}.toolbar{margin:10px 0}}
+</style>
+<header><h1>I1 起姿画面对照</h1><span>本地离线 · 仅供观察</span></header>
+<p>先对粉盘，再对木块与夹口。载入新图时只读本地文件，不接入相机、控制程序或网络。不会改变使能、执行条件或开度。</p>
+<div class="toolbar">
+<label>示范 <select id="ref"></select></label>
+<label>实测 <select id="trial"><option value="field1">第一次 · 13:49:59</option><option value="field2">第二次 · 13:51:29</option></select></label>
+<label class="file">导入一张新图 <input type="file" id="pick" accept="image/png,image/jpeg"></label>
+<label><input type="checkbox" checked id="guide"> 显示参照线</label>
+</div>
+<div class="hint" id="status">图片支持双路横拼（左俯视、右腕部，384×144 或 1280×480）和单路腕图（4:3）。</div>
+<div class="grid" style="margin-top:14px">
+<article class="panel"><h2>示范 · 腕部</h2><canvas id="a" width="768" height="576"></canvas><div id="va" class="value"></div></article>
+<article class="panel"><h2>实测 · 腕部</h2><canvas id="b" width="768" height="576"></canvas><div id="vb" class="value"></div></article>
+</div>
+<div class="grid">
+<article class="panel"><h2>腕部叠图</h2><canvas id="mix" width="768" height="576"></canvas><div class="toolbar">示范 <input type="range" id="blend" min="0" max="100" value="50"> 实测 <span id="rate"></span></div><div class="hint">青线为示范，黄线为实测。粉盘下边缘用 x=40–80 的边界拟合，竖短线标注 y=6 时的右界。十字为可见木块中心，小横线标出第 115 行的两侧内缘。坐标统一换算到 192×144。</div></article>
+<article class="panel"><h2>俯视对照 · 左示范，右实测</h2><canvas id="top" width="768" height="288"></canvas><div class="value" id="tv"></div>
+<h2 style="margin-top:16px">现场如何复核</h2><ul><li>比较粉盘和浅色盘交界、托盘方向，再看两指。固定物参照明显不同，应先核查腕相机支架、末端姿态和双路图像裁剪。</li><li>固定参照接近后，再比较木块相对两指的位置和开度。不要用移动木块来掩盖整幅画面的偏差。</li><li>照片中的角度是画面边缘斜率，不能直接用来调关节或相机。导入图只估计粉盘边，不会自动输出运动指令。</li></ul></article>
+</div>
+<p class="band">14 条近姿示范中，腕图粉盘右界位于 x=117–157，下缘倾角约 +4.7° 至 +16.6°。这两次实测右界均为 93，下缘约 −2°。这些数字只描述样本，不是通过标准。配色与遮挡可能影响提取，需结合原图查看。</p>
+<script>
+const data=%%DATA%%;
+const $=k=>document.getElementById(k), ref=$('ref'), trial=$('trial');
+for(const k of Object.keys(data).filter(k=>!k.startsWith('field'))){
+ const op=new Option(k==='51'?'22:26:17 · 最近起姿':'近姿示范 · 索引 '+k,k);ref.add(op)
+}
+ref.value='51';let left,right,seq=0;
+const img=s=>new Promise((ok,fail)=>{const v=new Image();v.onload=()=>ok(v);v.onerror=fail;v.src=s});
+const embedded=async k=>({...data[k],photo:await img('data:image/jpeg;base64,'+data[k].img)});
+function ctx(k,scale=4){const c=$(k).getContext('2d');c.setTransform(scale,0,0,scale,0,0);c.globalAlpha=1;c.clearRect(0,0,384,144);return c}
+function paint(c,d,alpha=1,wrist=true,x=0){
+ const p=d.photo;const w=p.width/(d.single?1:2);
+ if(!wrist&&d.single){c.fillStyle='#446';c.font='9px sans-serif';c.fillText('未导入俯视图',x+57,72);return}
+ c.globalAlpha=alpha;c.drawImage(p,wrist&&!d.single?w:0,0,w,p.height,x,0,192,144);c.globalAlpha=1
+}
+function lines(c,d,col){
+ if(!$('guide').checked)return;
+ const line=(x,y,u,v)=>{c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()};
+ c.lineWidth=.85;c.strokeStyle=col;const b=d.wrist;
+ if(b?.fit){const [a,h]=b.fit;line(32,32*a+h,86,86*a+h)}
+ if(b?.right_at_y6!=null){const x=b.right_at_y6;line(x,0,x,14)}
+ if(d.wood_center){const [x,y]=d.wood_center;line(x-6,y,x+6,y);line(x,y-6,x,y+6)}
+ if(d.jaw_edges){for(const x of d.jaw_edges)line(x-3,115,x+3,115);line(d.jaw_center,110,d.jaw_center,120)}
+}
+function caption(d){
+ const w=d.wrist;
+ let a='粉盘右界 '+(w?.right_at_y6??'—')+' px　下缘 '+(w?.angle!=null?w.angle.toFixed(1)+'°':'未检出');
+ if(d.wood_center)a+='<br>夹口中心 '+d.jaw_center+' px　木块相对中心 '+(d.wood_relative>0?'右 ':'左 ')+Math.abs(d.wood_relative).toFixed(1)+' px';
+ else a+='<br>新图仅估计色块边缘，需人工确认。';
+ return a
+}
+function render(){
+ if(!left||!right)return;
+ const teal='#44ffdf',yellow='#ffd15a';
+ for(const [k,d,col] of [['a',left,teal],['b',right,yellow]]){const c=ctx(k);paint(c,d);lines(c,d,col);$('v'+k).innerHTML=caption(d)}
+ const mix=ctx('mix');paint(mix,left);paint(mix,right,+$('blend').value/100);lines(mix,left,teal);lines(mix,right,yellow);$('rate').textContent='实测 '+$('blend').value+'%';
+ const t=ctx('top',2);paint(t,left,1,false);paint(t,right,1,false,192);
+ const fmt=d=>d.overhead?.centroid?.map(x=>x.toFixed(1)).join(', ')??'未估算';
+ $('tv').textContent='俯视粉盘质心　示范 ('+fmt(left)+')　实测 ('+fmt(right)+')'
+}
+let custom=null;
+async function refresh(){const n=++seq;const a=await embedded(ref.value);const b=trial.value==='local'?custom:await embedded(trial.value);if(n!==seq)return;left=a;right=b;render()}
+function locate(d){
+ const v=document.createElement('canvas');v.width=192;v.height=144;const c=v.getContext('2d');paint(c,d);
+ const px=c.getImageData(0,0,192,144).data;const pink=(x,y)=>{const pos=(y*192+x)*4,r=px[pos],g=px[pos+1],b=px[pos+2];return r-g>29&&r-b>24&&g>66&&b>75};
+ let edge=null;for(let x=0;x<192;x++)if(pink(x,6))edge=x;
+ let n=0,sx=0,sy=0,sxx=0,sxy=0;
+ for(let x=40;x<=80;x++){let y=0;while(y<62&&!pink(x,y))y++;if(y>=62)continue;while(y<62&&pink(x,y))y++;y--;n++;sx+=x;sy+=y;sxx+=x*x;sxy+=x*y}
+ if(n<26)return {};
+ const a=(n*sxy-sx*sy)/(n*sxx-sx*sx);return {fit:[a,(sy-a*sx)/n],angle:Math.atan(a)*180/Math.PI,right_at_y6:edge}
+}
+$('pick').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;const url=URL.createObjectURL(file);
+ try{const photo=await img(url);const ratio=photo.width/photo.height;const single=Math.abs(ratio-4/3)<.01;
+ if(!single&&Math.abs(ratio-8/3)>.01)throw new Error('请使用 4:3 腕图或 8:3 双路横拼图。');
+ custom={photo,single};custom.wrist=locate(custom);
+ if(!Array.from(trial.options).some(o=>o.value==='local'))trial.add(new Option('导入图片','local'));trial.value='local';
+ $('status').textContent='已在本地载入 '+file.name+'。可切换实测下拉框回看两次记录。';await refresh()
+ }catch(err){$('status').textContent=err.message||'无法读取这张图，请选 JPEG 或 PNG。'}
+ finally{URL.revokeObjectURL(url)}
+};
+ref.onchange=trial.onchange=refresh;$('blend').oninput=$('guide').onchange=render;refresh();
+</script></html>
