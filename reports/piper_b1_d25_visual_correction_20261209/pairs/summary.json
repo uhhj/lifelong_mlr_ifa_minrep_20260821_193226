@@ -1,0 +1,1850 @@
+{
+  "profile": "B1-Train50-D25-20261209",
+  "checkpoint_sha256": "1c23856e43d81f397027d5ffbd98da26eb33c95f31db0413a96ea8f0d494513c",
+  "actual_station_entry": "runner.load_policy",
+  "times_from_trimmed_start": [
+    0,
+    8,
+    16,
+    24,
+    32
+  ],
+  "stamps_eligible_reverse_ranks": {
+    "0": [
+      103,
+      66,
+      59,
+      42,
+      29,
+      21,
+      16
+    ],
+    "8": [
+      103,
+      66,
+      59,
+      34,
+      29,
+      21,
+      16
+    ],
+    "16": [
+      103,
+      66,
+      59,
+      29,
+      21,
+      16
+    ],
+    "24": [
+      103,
+      66,
+      59,
+      42,
+      29,
+      21,
+      16
+    ],
+    "32": [
+      103,
+      66,
+      59,
+      42,
+      34,
+      29,
+      21,
+      16
+    ]
+  },
+  "observations": "8 consecutive frames, train-order overhead then wrist, receiver measured pose and 8-step anchor",
+  "direction_truth": "Last-frame wood center minus jaw center in wrist pixels. Score a donor-receiver difference of at least 5 px when both can be detected. Use the receiver wrist-left XY axis and endpoint change versus unchanged receiver.",
+  "modes": {
+    "unchanged": {
+      "pairs": 212,
+      "scored": 82,
+      "receivers": [
+        16,
+        21,
+        29,
+        34,
+        42,
+        59,
+        66,
+        103
+      ],
+      "donors": [
+        16,
+        21,
+        29,
+        34,
+        42,
+        59,
+        66,
+        103
+      ],
+      "toward": 0,
+      "away": 0,
+      "within1": 82,
+      "median_toward_mm": 0.0,
+      "all_pair_median_3d_mm": 0.0
+    },
+    "wrist": {
+      "pairs": 212,
+      "scored": 82,
+      "receivers": [
+        16,
+        21,
+        29,
+        34,
+        42,
+        59,
+        66,
+        103
+      ],
+      "donors": [
+        16,
+        21,
+        29,
+        34,
+        42,
+        59,
+        66,
+        103
+      ],
+      "toward": 49,
+      "away": 25,
+      "within1": 8,
+      "median_toward_mm": 3.768285,
+      "all_pair_median_3d_mm": 20.849001
+    },
+    "overhead": {
+      "pairs": 212,
+      "scored": 82,
+      "receivers": [
+        16,
+        21,
+        29,
+        34,
+        42,
+        59,
+        66,
+        103
+      ],
+      "donors": [
+        16,
+        21,
+        29,
+        34,
+        42,
+        59,
+        66,
+        103
+      ],
+      "toward": 32,
+      "away": 15,
+      "within1": 35,
+      "median_toward_mm": 0.275087,
+      "all_pair_median_3d_mm": 3.463925
+    },
+    "both": {
+      "pairs": 212,
+      "scored": 82,
+      "receivers": [
+        16,
+        21,
+        29,
+        34,
+        42,
+        59,
+        66,
+        103
+      ],
+      "donors": [
+        16,
+        21,
+        29,
+        34,
+        42,
+        59,
+        66,
+        103
+      ],
+      "toward": 60,
+      "away": 20,
+      "within1": 2,
+      "median_toward_mm": 5.398177,
+      "all_pair_median_3d_mm": 21.783017
+    }
+  },
+  "by_expected": {
+    "left": {
+      "unchanged": {
+        "pairs": 41,
+        "scored": 41,
+        "receivers": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 41,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 41,
+        "scored": 41,
+        "receivers": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 25,
+        "away": 13,
+        "within1": 3,
+        "median_toward_mm": 4.234159,
+        "all_pair_median_3d_mm": 25.703571
+      },
+      "overhead": {
+        "pairs": 41,
+        "scored": 41,
+        "receivers": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 14,
+        "away": 9,
+        "within1": 18,
+        "median_toward_mm": 0.245736,
+        "all_pair_median_3d_mm": 3.433672
+      },
+      "both": {
+        "pairs": 41,
+        "scored": 41,
+        "receivers": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 30,
+        "away": 10,
+        "within1": 1,
+        "median_toward_mm": 5.330532,
+        "all_pair_median_3d_mm": 25.136725
+      }
+    },
+    "right": {
+      "unchanged": {
+        "pairs": 41,
+        "scored": 41,
+        "receivers": [
+          16,
+          21,
+          29,
+          42,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 41,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 41,
+        "scored": 41,
+        "receivers": [
+          16,
+          21,
+          29,
+          42,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 24,
+        "away": 12,
+        "within1": 5,
+        "median_toward_mm": 2.924449,
+        "all_pair_median_3d_mm": 21.383128
+      },
+      "overhead": {
+        "pairs": 41,
+        "scored": 41,
+        "receivers": [
+          16,
+          21,
+          29,
+          42,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 18,
+        "away": 6,
+        "within1": 17,
+        "median_toward_mm": 0.276086,
+        "all_pair_median_3d_mm": 3.755354
+      },
+      "both": {
+        "pairs": 41,
+        "scored": 41,
+        "receivers": [
+          16,
+          21,
+          29,
+          42,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 30,
+        "away": 10,
+        "within1": 1,
+        "median_toward_mm": 5.756169,
+        "all_pair_median_3d_mm": 25.136725
+      }
+    }
+  },
+  "by_recipient": {
+    "16": {
+      "unchanged": {
+        "pairs": 30,
+        "scored": 7,
+        "receivers": [
+          16
+        ],
+        "donors": [
+          21,
+          29,
+          34,
+          42,
+          59,
+          66
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 7,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 30,
+        "scored": 7,
+        "receivers": [
+          16
+        ],
+        "donors": [
+          21,
+          29,
+          34,
+          42,
+          59,
+          66
+        ],
+        "toward": 3,
+        "away": 3,
+        "within1": 1,
+        "median_toward_mm": -0.849581,
+        "all_pair_median_3d_mm": 19.678897
+      },
+      "overhead": {
+        "pairs": 30,
+        "scored": 7,
+        "receivers": [
+          16
+        ],
+        "donors": [
+          21,
+          29,
+          34,
+          42,
+          59,
+          66
+        ],
+        "toward": 6,
+        "away": 0,
+        "within1": 1,
+        "median_toward_mm": 2.092953,
+        "all_pair_median_3d_mm": 4.227229
+      },
+      "both": {
+        "pairs": 30,
+        "scored": 7,
+        "receivers": [
+          16
+        ],
+        "donors": [
+          21,
+          29,
+          34,
+          42,
+          59,
+          66
+        ],
+        "toward": 5,
+        "away": 2,
+        "within1": 0,
+        "median_toward_mm": 2.497909,
+        "all_pair_median_3d_mm": 18.589527
+      }
+    },
+    "21": {
+      "unchanged": {
+        "pairs": 30,
+        "scored": 9,
+        "receivers": [
+          21
+        ],
+        "donors": [
+          16,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 9,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 30,
+        "scored": 9,
+        "receivers": [
+          21
+        ],
+        "donors": [
+          16,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 3,
+        "away": 6,
+        "within1": 0,
+        "median_toward_mm": -9.277002,
+        "all_pair_median_3d_mm": 25.655577
+      },
+      "overhead": {
+        "pairs": 30,
+        "scored": 9,
+        "receivers": [
+          21
+        ],
+        "donors": [
+          16,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 3,
+        "away": 5,
+        "within1": 1,
+        "median_toward_mm": -3.515515,
+        "all_pair_median_3d_mm": 7.079983
+      },
+      "both": {
+        "pairs": 30,
+        "scored": 9,
+        "receivers": [
+          21
+        ],
+        "donors": [
+          16,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 3,
+        "away": 6,
+        "within1": 0,
+        "median_toward_mm": -3.275656,
+        "all_pair_median_3d_mm": 26.111734
+      }
+    },
+    "29": {
+      "unchanged": {
+        "pairs": 30,
+        "scored": 20,
+        "receivers": [
+          29
+        ],
+        "donors": [
+          16,
+          21,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 20,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 30,
+        "scored": 20,
+        "receivers": [
+          29
+        ],
+        "donors": [
+          16,
+          21,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 18,
+        "away": 1,
+        "within1": 1,
+        "median_toward_mm": 14.368361,
+        "all_pair_median_3d_mm": 27.246843
+      },
+      "overhead": {
+        "pairs": 30,
+        "scored": 20,
+        "receivers": [
+          29
+        ],
+        "donors": [
+          16,
+          21,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 3,
+        "away": 5,
+        "within1": 12,
+        "median_toward_mm": -0.096797,
+        "all_pair_median_3d_mm": 3.086224
+      },
+      "both": {
+        "pairs": 30,
+        "scored": 20,
+        "receivers": [
+          29
+        ],
+        "donors": [
+          16,
+          21,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 19,
+        "away": 1,
+        "within1": 0,
+        "median_toward_mm": 14.343664,
+        "all_pair_median_3d_mm": 26.913603
+      }
+    },
+    "34": {
+      "unchanged": {
+        "pairs": 13,
+        "scored": 8,
+        "receivers": [
+          34
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          59,
+          66,
+          103
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 8,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 13,
+        "scored": 8,
+        "receivers": [
+          34
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          59,
+          66,
+          103
+        ],
+        "toward": 2,
+        "away": 5,
+        "within1": 1,
+        "median_toward_mm": -3.311158,
+        "all_pair_median_3d_mm": 28.440987
+      },
+      "overhead": {
+        "pairs": 13,
+        "scored": 8,
+        "receivers": [
+          34
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          59,
+          66,
+          103
+        ],
+        "toward": 7,
+        "away": 0,
+        "within1": 1,
+        "median_toward_mm": 3.129251,
+        "all_pair_median_3d_mm": 8.185541
+      },
+      "both": {
+        "pairs": 13,
+        "scored": 8,
+        "receivers": [
+          34
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          59,
+          66,
+          103
+        ],
+        "toward": 5,
+        "away": 3,
+        "within1": 0,
+        "median_toward_mm": 1.512636,
+        "all_pair_median_3d_mm": 29.088286
+      }
+    },
+    "42": {
+      "unchanged": {
+        "pairs": 19,
+        "scored": 6,
+        "receivers": [
+          42
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          59,
+          66
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 6,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 19,
+        "scored": 6,
+        "receivers": [
+          42
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          59,
+          66
+        ],
+        "toward": 3,
+        "away": 2,
+        "within1": 1,
+        "median_toward_mm": 1.974978,
+        "all_pair_median_3d_mm": 12.438593
+      },
+      "overhead": {
+        "pairs": 19,
+        "scored": 6,
+        "receivers": [
+          42
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          59,
+          66
+        ],
+        "toward": 2,
+        "away": 0,
+        "within1": 4,
+        "median_toward_mm": 0.507667,
+        "all_pair_median_3d_mm": 1.658642
+      },
+      "both": {
+        "pairs": 19,
+        "scored": 6,
+        "receivers": [
+          42
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          59,
+          66
+        ],
+        "toward": 4,
+        "away": 1,
+        "within1": 1,
+        "median_toward_mm": 2.941945,
+        "all_pair_median_3d_mm": 12.450412
+      }
+    },
+    "59": {
+      "unchanged": {
+        "pairs": 30,
+        "scored": 14,
+        "receivers": [
+          59
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          66
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 14,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 30,
+        "scored": 14,
+        "receivers": [
+          59
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          66
+        ],
+        "toward": 11,
+        "away": 3,
+        "within1": 0,
+        "median_toward_mm": 3.579304,
+        "all_pair_median_3d_mm": 16.578449
+      },
+      "overhead": {
+        "pairs": 30,
+        "scored": 14,
+        "receivers": [
+          59
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          66
+        ],
+        "toward": 4,
+        "away": 0,
+        "within1": 10,
+        "median_toward_mm": 0.524184,
+        "all_pair_median_3d_mm": 1.551037
+      },
+      "both": {
+        "pairs": 30,
+        "scored": 14,
+        "receivers": [
+          59
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          66
+        ],
+        "toward": 12,
+        "away": 2,
+        "within1": 0,
+        "median_toward_mm": 4.803851,
+        "all_pair_median_3d_mm": 15.597735
+      }
+    },
+    "66": {
+      "unchanged": {
+        "pairs": 30,
+        "scored": 12,
+        "receivers": [
+          66
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          103
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 12,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 30,
+        "scored": 12,
+        "receivers": [
+          66
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          103
+        ],
+        "toward": 6,
+        "away": 3,
+        "within1": 3,
+        "median_toward_mm": 1.129782,
+        "all_pair_median_3d_mm": 15.53663
+      },
+      "overhead": {
+        "pairs": 30,
+        "scored": 12,
+        "receivers": [
+          66
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          103
+        ],
+        "toward": 5,
+        "away": 1,
+        "within1": 6,
+        "median_toward_mm": 0.193173,
+        "all_pair_median_3d_mm": 1.827874
+      },
+      "both": {
+        "pairs": 30,
+        "scored": 12,
+        "receivers": [
+          66
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          103
+        ],
+        "toward": 8,
+        "away": 3,
+        "within1": 1,
+        "median_toward_mm": 2.389845,
+        "all_pair_median_3d_mm": 16.23215
+      }
+    },
+    "103": {
+      "unchanged": {
+        "pairs": 30,
+        "scored": 6,
+        "receivers": [
+          103
+        ],
+        "donors": [
+          21,
+          29,
+          34,
+          66
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 6,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 30,
+        "scored": 6,
+        "receivers": [
+          103
+        ],
+        "donors": [
+          21,
+          29,
+          34,
+          66
+        ],
+        "toward": 3,
+        "away": 2,
+        "within1": 1,
+        "median_toward_mm": 5.75287,
+        "all_pair_median_3d_mm": 20.837924
+      },
+      "overhead": {
+        "pairs": 30,
+        "scored": 6,
+        "receivers": [
+          103
+        ],
+        "donors": [
+          21,
+          29,
+          34,
+          66
+        ],
+        "toward": 2,
+        "away": 4,
+        "within1": 0,
+        "median_toward_mm": -1.831106,
+        "all_pair_median_3d_mm": 3.437601
+      },
+      "both": {
+        "pairs": 30,
+        "scored": 6,
+        "receivers": [
+          103
+        ],
+        "donors": [
+          21,
+          29,
+          34,
+          66
+        ],
+        "toward": 4,
+        "away": 2,
+        "within1": 0,
+        "median_toward_mm": 6.640034,
+        "all_pair_median_3d_mm": 20.083362
+      }
+    }
+  },
+  "by_frame": {
+    "0": {
+      "unchanged": {
+        "pairs": 42,
+        "scored": 12,
+        "receivers": [
+          29,
+          42,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          29,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 12,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 42,
+        "scored": 12,
+        "receivers": [
+          29,
+          42,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          29,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 12,
+        "away": 0,
+        "within1": 0,
+        "median_toward_mm": 32.235764,
+        "all_pair_median_3d_mm": 36.86285
+      },
+      "overhead": {
+        "pairs": 42,
+        "scored": 12,
+        "receivers": [
+          29,
+          42,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          29,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 1,
+        "away": 2,
+        "within1": 9,
+        "median_toward_mm": -0.146738,
+        "all_pair_median_3d_mm": 3.275101
+      },
+      "both": {
+        "pairs": 42,
+        "scored": 12,
+        "receivers": [
+          29,
+          42,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          29,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 12,
+        "away": 0,
+        "within1": 0,
+        "median_toward_mm": 32.261528,
+        "all_pair_median_3d_mm": 35.846348
+      }
+    },
+    "8": {
+      "unchanged": {
+        "pairs": 42,
+        "scored": 16,
+        "receivers": [
+          29,
+          34,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          29,
+          34,
+          59,
+          66,
+          103
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 16,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 42,
+        "scored": 16,
+        "receivers": [
+          29,
+          34,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          29,
+          34,
+          59,
+          66,
+          103
+        ],
+        "toward": 10,
+        "away": 4,
+        "within1": 2,
+        "median_toward_mm": 19.283758,
+        "all_pair_median_3d_mm": 23.630066
+      },
+      "overhead": {
+        "pairs": 42,
+        "scored": 16,
+        "receivers": [
+          29,
+          34,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          29,
+          34,
+          59,
+          66,
+          103
+        ],
+        "toward": 8,
+        "away": 1,
+        "within1": 7,
+        "median_toward_mm": 0.982343,
+        "all_pair_median_3d_mm": 3.507583
+      },
+      "both": {
+        "pairs": 42,
+        "scored": 16,
+        "receivers": [
+          29,
+          34,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          29,
+          34,
+          59,
+          66,
+          103
+        ],
+        "toward": 14,
+        "away": 2,
+        "within1": 0,
+        "median_toward_mm": 20.232998,
+        "all_pair_median_3d_mm": 25.957282
+      }
+    },
+    "16": {
+      "unchanged": {
+        "pairs": 30,
+        "scored": 24,
+        "receivers": [
+          16,
+          21,
+          29,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          59,
+          66,
+          103
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 24,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 30,
+        "scored": 24,
+        "receivers": [
+          16,
+          21,
+          29,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          59,
+          66,
+          103
+        ],
+        "toward": 12,
+        "away": 9,
+        "within1": 3,
+        "median_toward_mm": 1.12732,
+        "all_pair_median_3d_mm": 25.73355
+      },
+      "overhead": {
+        "pairs": 30,
+        "scored": 24,
+        "receivers": [
+          16,
+          21,
+          29,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          59,
+          66,
+          103
+        ],
+        "toward": 8,
+        "away": 12,
+        "within1": 4,
+        "median_toward_mm": -0.852552,
+        "all_pair_median_3d_mm": 7.286097
+      },
+      "both": {
+        "pairs": 30,
+        "scored": 24,
+        "receivers": [
+          16,
+          21,
+          29,
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          59,
+          66,
+          103
+        ],
+        "toward": 14,
+        "away": 10,
+        "within1": 0,
+        "median_toward_mm": 2.310962,
+        "all_pair_median_3d_mm": 25.315038
+      }
+    },
+    "24": {
+      "unchanged": {
+        "pairs": 42,
+        "scored": 16,
+        "receivers": [
+          16,
+          21,
+          29,
+          42,
+          59,
+          66
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          42,
+          59,
+          66
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 16,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 42,
+        "scored": 16,
+        "receivers": [
+          16,
+          21,
+          29,
+          42,
+          59,
+          66
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          42,
+          59,
+          66
+        ],
+        "toward": 9,
+        "away": 4,
+        "within1": 3,
+        "median_toward_mm": 6.106291,
+        "all_pair_median_3d_mm": 16.497445
+      },
+      "overhead": {
+        "pairs": 42,
+        "scored": 16,
+        "receivers": [
+          16,
+          21,
+          29,
+          42,
+          59,
+          66
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          42,
+          59,
+          66
+        ],
+        "toward": 7,
+        "away": 0,
+        "within1": 9,
+        "median_toward_mm": 0.275087,
+        "all_pair_median_3d_mm": 4.060394
+      },
+      "both": {
+        "pairs": 42,
+        "scored": 16,
+        "receivers": [
+          16,
+          21,
+          29,
+          42,
+          59,
+          66
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          42,
+          59,
+          66
+        ],
+        "toward": 12,
+        "away": 2,
+        "within1": 2,
+        "median_toward_mm": 6.705912,
+        "all_pair_median_3d_mm": 13.521686
+      }
+    },
+    "32": {
+      "unchanged": {
+        "pairs": 56,
+        "scored": 14,
+        "receivers": [
+          16,
+          21,
+          29,
+          34,
+          59
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          59
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 14,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 56,
+        "scored": 14,
+        "receivers": [
+          16,
+          21,
+          29,
+          34,
+          59
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          59
+        ],
+        "toward": 6,
+        "away": 8,
+        "within1": 0,
+        "median_toward_mm": -5.130833,
+        "all_pair_median_3d_mm": 9.248198
+      },
+      "overhead": {
+        "pairs": 56,
+        "scored": 14,
+        "receivers": [
+          16,
+          21,
+          29,
+          34,
+          59
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          59
+        ],
+        "toward": 8,
+        "away": 0,
+        "within1": 6,
+        "median_toward_mm": 5.064893,
+        "all_pair_median_3d_mm": 1.590571
+      },
+      "both": {
+        "pairs": 56,
+        "scored": 14,
+        "receivers": [
+          16,
+          21,
+          29,
+          34,
+          59
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          59
+        ],
+        "toward": 8,
+        "away": 6,
+        "within1": 0,
+        "median_toward_mm": 1.494629,
+        "all_pair_median_3d_mm": 9.382381
+      }
+    }
+  },
+  "by_receiver_group": {
+    "密集摆位": {
+      "unchanged": {
+        "pairs": 90,
+        "scored": 32,
+        "receivers": [
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 32,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 90,
+        "scored": 32,
+        "receivers": [
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 20,
+        "away": 8,
+        "within1": 4,
+        "median_toward_mm": 2.550938,
+        "all_pair_median_3d_mm": 16.903181
+      },
+      "overhead": {
+        "pairs": 90,
+        "scored": 32,
+        "receivers": [
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 11,
+        "away": 5,
+        "within1": 16,
+        "median_toward_mm": 0.341645,
+        "all_pair_median_3d_mm": 2.63827
+      },
+      "both": {
+        "pairs": 90,
+        "scored": 32,
+        "receivers": [
+          59,
+          66,
+          103
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 24,
+        "away": 7,
+        "within1": 1,
+        "median_toward_mm": 3.514719,
+        "all_pair_median_3d_mm": 17.012452
+      }
+    },
+    "多摆位": {
+      "unchanged": {
+        "pairs": 90,
+        "scored": 36,
+        "receivers": [
+          16,
+          21,
+          29
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 36,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 90,
+        "scored": 36,
+        "receivers": [
+          16,
+          21,
+          29
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 24,
+        "away": 10,
+        "within1": 2,
+        "median_toward_mm": 9.518005,
+        "all_pair_median_3d_mm": 22.508641
+      },
+      "overhead": {
+        "pairs": 90,
+        "scored": 36,
+        "receivers": [
+          16,
+          21,
+          29
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 12,
+        "away": 10,
+        "within1": 14,
+        "median_toward_mm": 0.14626,
+        "all_pair_median_3d_mm": 4.319368
+      },
+      "both": {
+        "pairs": 90,
+        "scored": 36,
+        "receivers": [
+          16,
+          21,
+          29
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          34,
+          42,
+          59,
+          66,
+          103
+        ],
+        "toward": 27,
+        "away": 9,
+        "within1": 0,
+        "median_toward_mm": 8.577696,
+        "all_pair_median_3d_mm": 24.358574
+      }
+    },
+    "纠偏": {
+      "unchanged": {
+        "pairs": 32,
+        "scored": 14,
+        "receivers": [
+          34,
+          42
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          59,
+          66,
+          103
+        ],
+        "toward": 0,
+        "away": 0,
+        "within1": 14,
+        "median_toward_mm": 0.0,
+        "all_pair_median_3d_mm": 0.0
+      },
+      "wrist": {
+        "pairs": 32,
+        "scored": 14,
+        "receivers": [
+          34,
+          42
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          59,
+          66,
+          103
+        ],
+        "toward": 5,
+        "away": 7,
+        "within1": 2,
+        "median_toward_mm": -0.977329,
+        "all_pair_median_3d_mm": 24.181706
+      },
+      "overhead": {
+        "pairs": 32,
+        "scored": 14,
+        "receivers": [
+          34,
+          42
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          59,
+          66,
+          103
+        ],
+        "toward": 9,
+        "away": 0,
+        "within1": 5,
+        "median_toward_mm": 1.59368,
+        "all_pair_median_3d_mm": 4.205795
+      },
+      "both": {
+        "pairs": 32,
+        "scored": 14,
+        "receivers": [
+          34,
+          42
+        ],
+        "donors": [
+          16,
+          21,
+          29,
+          59,
+          66,
+          103
+        ],
+        "toward": 9,
+        "away": 4,
+        "within1": 1,
+        "median_toward_mm": 1.613878,
+        "all_pair_median_3d_mm": 23.420509
+      }
+    }
+  },
+  "max_null_displacement_mm": 0.0,
+  "comparison_with_frozen_wrist_evaluator": {
+    "expected": [
+      49,
+      25,
+      8
+    ],
+    "matched": true
+  },
+  "scored_q_difference_deg_median": 13.316104,
+  "scope": "Offline open-loop sensitivity to real-image history exchanges. Concurrent arm, fingers, object, background, and lighting can differ. Repeated episodes and reciprocal comparisons are correlated."
+}

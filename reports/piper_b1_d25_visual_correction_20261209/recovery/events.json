@@ -1,0 +1,834 @@
+{
+  "checkpoint_sha256": "1c23856e43d81f397027d5ffbd98da26eb33c95f31db0413a96ea8f0d494513c",
+  "units": "mm; XY in robot base",
+  "thresholds": {
+    "reversal_mm": 5,
+    "return_tolerance_mm": 1,
+    "net_return_mm": 2,
+    "expert_projection_mm": 1,
+    "min_residual_mm": 5,
+    "meaningful_projection_mm": 1,
+    "under_ratio": 0.5,
+    "large_ratio": 1.5,
+    "overshoot_margin_mm": 1
+  },
+  "timing": "retained episode-local row i through i+7, all outcome windows disjoint within an episode",
+  "event_rule": "Qualify after both observed excursion and return cross 5 mm; stop once regained pre-excursion distance to within 1 mm or at deepest return before next excursion/segment end.",
+  "direction_scope": "Fixed expert TCP at first sustained expert close. Radial tracking does not identify physical block motion or closed-loop success.",
+  "totals": {
+    "episodes": 8,
+    "episodes_with_excursion": 3,
+    "events": 5,
+    "events_with_blocks": 5,
+    "episodes_with_scored_return": 3,
+    "events_with_scored_return": 5,
+    "windows": 12,
+    "comparable_windows": 6,
+    "relative_amplitude": {
+      "toward_under_half_expert": 3,
+      "away": 1,
+      "toward_half_to_1p5_expert": 1,
+      "within_1mm": 1
+    },
+    "overshot_goal_plane": 0,
+    "any_step_overshot_plane": 0
+  },
+  "episodes": [
+    {
+      "episode": "20261209_135434_2252260",
+      "reverse_rank": 103,
+      "group": "密集摆位",
+      "retained_original_row0": 17,
+      "close": 51,
+      "goal_xy_mm": [
+        241.7427,
+        -9.127
+      ],
+      "events": [
+        {
+          "onset": 28,
+          "peak": 33,
+          "confirmed": 37,
+          "end": 39,
+          "next_onset_or_segment_end": 51,
+          "regained_baseline": true,
+          "excursion_mm": 8.6988,
+          "observed_return_mm": 7.9582,
+          "windows": [
+            {
+              "phase": "turn",
+              "row": 33,
+              "raw_row": 50,
+              "residual_xy": [
+                -13.1497,
+                -7.4839
+              ],
+              "distance_mm": 15.1302,
+              "expert_step_xy": [
+                -13.0377,
+                -4.5202
+              ],
+              "model_step_xy": [
+                -3.4065,
+                3.324
+              ],
+              "feedback_step_xy": [
+                -12.8327,
+                -0.7564
+              ],
+              "expert_projection_mm": 13.5669,
+              "model_projection_mm": 1.3165,
+              "feedback_radial_improvement_mm": 8.3953,
+              "model_radial_improvement_mm": 0.5789,
+              "feedback_direction": "return",
+              "model_direction": "toward",
+              "recovery_comparable": true,
+              "relative_amplitude": "toward_under_half_expert",
+              "overshot_goal_plane": false,
+              "any_predicted_step_overshot_plane": false,
+              "wrist_block_minus_jaw_px": null
+            }
+          ]
+        }
+      ],
+      "sensitivity": {
+        "3": 1,
+        "5": 1,
+        "8": 1
+      }
+    },
+    {
+      "episode": "20261209_140340_2252260",
+      "reverse_rank": 66,
+      "group": "密集摆位",
+      "retained_original_row0": 17,
+      "close": 43,
+      "goal_xy_mm": [
+        251.0702,
+        27.6431
+      ],
+      "events": [],
+      "sensitivity": {
+        "3": 0,
+        "5": 0,
+        "8": 0
+      }
+    },
+    {
+      "episode": "20261209_140550_2252260",
+      "reverse_rank": 59,
+      "group": "密集摆位",
+      "retained_original_row0": 8,
+      "close": 51,
+      "goal_xy_mm": [
+        259.8619,
+        -27.3016
+      ],
+      "events": [],
+      "sensitivity": {
+        "3": 0,
+        "5": 0,
+        "8": 0
+      }
+    },
+    {
+      "episode": "20261209_141052_2252260",
+      "reverse_rank": 42,
+      "group": "纠偏",
+      "retained_original_row0": 13,
+      "close": 42,
+      "goal_xy_mm": [
+        253.0118,
+        4.7466
+      ],
+      "events": [],
+      "sensitivity": {
+        "3": 0,
+        "5": 0,
+        "8": 0
+      }
+    },
+    {
+      "episode": "20261209_141342_2252260",
+      "reverse_rank": 34,
+      "group": "纠偏",
+      "retained_original_row0": 1,
+      "close": 138,
+      "goal_xy_mm": [
+        233.4664,
+        1.9286
+      ],
+      "events": [
+        {
+          "onset": 39,
+          "peak": 64,
+          "confirmed": 77,
+          "end": 92,
+          "next_onset_or_segment_end": 98,
+          "regained_baseline": true,
+          "excursion_mm": 36.8801,
+          "observed_return_mm": 39.2495,
+          "windows": [
+            {
+              "phase": "outward_start",
+              "row": 39,
+              "raw_row": 40,
+              "residual_xy": [
+                30.8292,
+                9.5725
+              ],
+              "distance_mm": 32.2812,
+              "expert_step_xy": [
+                27.6374,
+                -42.9977
+              ],
+              "model_step_xy": [
+                39.3217,
+                10.1663
+              ],
+              "feedback_step_xy": [
+                12.6214,
+                -32.6646
+              ],
+              "expert_projection_mm": 13.6441,
+              "model_projection_mm": 40.5678,
+              "feedback_radial_improvement_mm": -13.7134,
+              "model_radial_improvement_mm": 23.7679,
+              "feedback_direction": "depart",
+              "model_direction": "toward",
+              "recovery_comparable": false,
+              "relative_amplitude": null,
+              "overshot_goal_plane": true,
+              "any_predicted_step_overshot_plane": true,
+              "wrist_block_minus_jaw_px": 0.8986
+            },
+            {
+              "phase": "turn",
+              "row": 64,
+              "raw_row": 65,
+              "residual_xy": [
+                -12.892,
+                67.9491
+              ],
+              "distance_mm": 69.1613,
+              "expert_step_xy": [
+                0.0876,
+                0.2831
+              ],
+              "model_step_xy": [
+                11.7069,
+                -7.6127
+              ],
+              "feedback_step_xy": [
+                -3.2587,
+                1.3507
+              ],
+              "expert_projection_mm": 0.2618,
+              "model_projection_mm": -9.6615,
+              "feedback_radial_improvement_mm": 1.8698,
+              "model_radial_improvement_mm": -10.3037,
+              "feedback_direction": "within_2mm",
+              "model_direction": "away",
+              "recovery_comparable": false,
+              "relative_amplitude": null,
+              "overshot_goal_plane": false,
+              "any_predicted_step_overshot_plane": false,
+              "wrist_block_minus_jaw_px": -30.7012,
+              "wrist_visible": {
+                "block_side": "left",
+                "expert_toward_block_mm": 0.2958,
+                "model_toward_block_mm": -4.6644,
+                "feedback_toward_block_mm": 0.5513
+              }
+            },
+            {
+              "phase": "return_early",
+              "row": 72,
+              "raw_row": 73,
+              "residual_xy": [
+                -9.1052,
+                65.9733
+              ],
+              "distance_mm": 66.5987,
+              "expert_step_xy": [
+                -9.4598,
+                24.1263
+              ],
+              "model_step_xy": [
+                7.6513,
+                -6.2917
+              ],
+              "feedback_step_xy": [
+                -5.1782,
+                12.5399
+              ],
+              "expert_projection_mm": 25.1931,
+              "model_projection_mm": -7.2787,
+              "feedback_radial_improvement_mm": 13.0212,
+              "model_radial_improvement_mm": -7.5836,
+              "feedback_direction": "return",
+              "model_direction": "away",
+              "recovery_comparable": true,
+              "relative_amplitude": "away",
+              "overshot_goal_plane": false,
+              "any_predicted_step_overshot_plane": false,
+              "wrist_block_minus_jaw_px": null
+            },
+            {
+              "phase": "return_end",
+              "row": 85,
+              "raw_row": 86,
+              "residual_xy": [
+                -6.6778,
+                40.4301
+              ],
+              "distance_mm": 40.9778,
+              "expert_step_xy": [
+                4.9413,
+                24.8633
+              ],
+              "model_step_xy": [
+                7.2663,
+                11.3882
+              ],
+              "feedback_step_xy": [
+                7.2147,
+                13.9402
+              ],
+              "expert_projection_mm": 23.7257,
+              "model_projection_mm": 10.0518,
+              "feedback_radial_improvement_mm": 11.0661,
+              "model_radial_improvement_mm": 8.7619,
+              "feedback_direction": "return",
+              "model_direction": "toward",
+              "recovery_comparable": true,
+              "relative_amplitude": "toward_under_half_expert",
+              "overshot_goal_plane": false,
+              "any_predicted_step_overshot_plane": false,
+              "wrist_block_minus_jaw_px": -21.1103,
+              "wrist_visible": {
+                "block_side": "left",
+                "expert_toward_block_mm": 25.349,
+                "model_toward_block_mm": 12.5543,
+                "feedback_toward_block_mm": 15.0508
+              }
+            }
+          ]
+        },
+        {
+          "onset": 98,
+          "peak": 113,
+          "confirmed": 125,
+          "end": 130,
+          "next_onset_or_segment_end": 138,
+          "regained_baseline": true,
+          "excursion_mm": 9.5002,
+          "observed_return_mm": 8.6501,
+          "windows": [
+            {
+              "phase": "outward_start",
+              "row": 98,
+              "raw_row": 99,
+              "residual_xy": [
+                -13.5919,
+                4.3968
+              ],
+              "distance_mm": 14.2854,
+              "expert_step_xy": [
+                4.788,
+                1.9389
+              ],
+              "model_step_xy": [
+                13.0551,
+                5.6233
+              ],
+              "feedback_step_xy": [
+                4.0428,
+                10.7417
+              ],
+              "expert_projection_mm": -3.9588,
+              "model_projection_mm": -10.6906,
+              "feedback_radial_improvement_mm": -4.456,
+              "model_radial_improvement_mm": -12.3899,
+              "feedback_direction": "depart",
+              "model_direction": "away",
+              "recovery_comparable": false,
+              "relative_amplitude": null,
+              "overshot_goal_plane": false,
+              "any_predicted_step_overshot_plane": false,
+              "wrist_block_minus_jaw_px": 4.9448
+            },
+            {
+              "phase": "turn",
+              "row": 113,
+              "raw_row": 114,
+              "residual_xy": [
+                -13.5523,
+                19.5471
+              ],
+              "distance_mm": 23.7856,
+              "expert_step_xy": [
+                7.3998,
+                7.1016
+              ],
+              "model_step_xy": [
+                9.2714,
+                0.8349
+              ],
+              "feedback_step_xy": [
+                0.0761,
+                2.1977
+              ],
+              "expert_projection_mm": 1.6199,
+              "model_projection_mm": -4.5965,
+              "feedback_radial_improvement_mm": 1.7235,
+              "model_radial_improvement_mm": -5.7283,
+              "feedback_direction": "within_2mm",
+              "model_direction": "away",
+              "recovery_comparable": false,
+              "relative_amplitude": null,
+              "overshot_goal_plane": false,
+              "any_predicted_step_overshot_plane": false,
+              "wrist_block_minus_jaw_px": -4.8895
+            },
+            {
+              "phase": "return_early",
+              "row": 121,
+              "raw_row": 122,
+              "residual_xy": [
+                -14.4104,
+                15.9642
+              ],
+              "distance_mm": 21.5062,
+              "expert_step_xy": [
+                -3.4955,
+                7.6031
+              ],
+              "model_step_xy": [
+                -1.4688,
+                2.5921
+              ],
+              "feedback_step_xy": [
+                -2.3255,
+                5.3101
+              ],
+              "expert_projection_mm": 7.986,
+              "model_projection_mm": 2.9084,
+              "feedback_radial_improvement_mm": 5.3955,
+              "model_radial_improvement_mm": 2.8971,
+              "feedback_direction": "return",
+              "model_direction": "toward",
+              "recovery_comparable": true,
+              "relative_amplitude": "toward_under_half_expert",
+              "overshot_goal_plane": false,
+              "any_predicted_step_overshot_plane": false,
+              "wrist_block_minus_jaw_px": null
+            }
+          ]
+        }
+      ],
+      "sensitivity": {
+        "3": 3,
+        "5": 2,
+        "8": 2
+      }
+    },
+    {
+      "episode": "20261209_141514_2252260",
+      "reverse_rank": 29,
+      "group": "多摆位",
+      "retained_original_row0": 13,
+      "close": 53,
+      "goal_xy_mm": [
+        265.8615,
+        100.3339
+      ],
+      "events": [],
+      "sensitivity": {
+        "3": 0,
+        "5": 0,
+        "8": 0
+      }
+    },
+    {
+      "episode": "20261209_141755_2252260",
+      "reverse_rank": 21,
+      "group": "多摆位",
+      "retained_original_row0": 22,
+      "close": 84,
+      "goal_xy_mm": [
+        198.7306,
+        -76.6821
+      ],
+      "events": [
+        {
+          "onset": 25,
+          "peak": 39,
+          "confirmed": 50,
+          "end": 55,
+          "next_onset_or_segment_end": 66,
+          "regained_baseline": true,
+          "excursion_mm": 9.7286,
+          "observed_return_mm": 8.9797,
+          "windows": [
+            {
+              "phase": "outward_start",
+              "row": 25,
+              "raw_row": 47,
+              "residual_xy": [
+                13.0894,
+                -1.5179
+              ],
+              "distance_mm": 13.1771,
+              "expert_step_xy": [
+                -2.1077,
+                -10.9842
+              ],
+              "model_step_xy": [
+                8.6551,
+                -0.8893
+              ],
+              "feedback_step_xy": [
+                -2.3418,
+                -6.58
+              ],
+              "expert_projection_mm": -0.8284,
+              "model_projection_mm": 8.6999,
+              "feedback_radial_improvement_mm": -3.0631,
+              "model_radial_improvement_mm": 8.6985,
+              "feedback_direction": "depart",
+              "model_direction": "toward",
+              "recovery_comparable": false,
+              "relative_amplitude": null,
+              "overshot_goal_plane": false,
+              "any_predicted_step_overshot_plane": false,
+              "wrist_block_minus_jaw_px": -1.6395
+            },
+            {
+              "phase": "turn",
+              "row": 39,
+              "raw_row": 61,
+              "residual_xy": [
+                11.8622,
+                19.5949
+              ],
+              "distance_mm": 22.9057,
+              "expert_step_xy": [
+                19.4553,
+                1.1838
+              ],
+              "model_step_xy": [
+                4.157,
+                1.9707
+              ],
+              "feedback_step_xy": [
+                12.7039,
+                -2.0193
+              ],
+              "expert_projection_mm": 11.088,
+              "model_projection_mm": 3.8386,
+              "feedback_radial_improvement_mm": 1.2751,
+              "model_radial_improvement_mm": 3.6708,
+              "feedback_direction": "within_2mm",
+              "model_direction": "toward",
+              "recovery_comparable": false,
+              "relative_amplitude": null,
+              "overshot_goal_plane": false,
+              "any_predicted_step_overshot_plane": false,
+              "wrist_block_minus_jaw_px": -13.0045
+            },
+            {
+              "phase": "return_early",
+              "row": 47,
+              "raw_row": 69,
+              "residual_xy": [
+                -2.9531,
+                19.9206
+              ],
+              "distance_mm": 20.1383,
+              "expert_step_xy": [
+                9.8304,
+                13.9625
+              ],
+              "model_step_xy": [
+                9.4359,
+                15.94
+              ],
+              "feedback_step_xy": [
+                8.6157,
+                11.7057
+              ],
+              "expert_projection_mm": 12.37,
+              "model_projection_mm": 14.384,
+              "feedback_radial_improvement_mm": 5.9495,
+              "model_radial_improvement_mm": 7.1255,
+              "feedback_direction": "return",
+              "model_direction": "toward",
+              "recovery_comparable": true,
+              "relative_amplitude": "toward_half_to_1p5_expert",
+              "overshot_goal_plane": false,
+              "any_predicted_step_overshot_plane": false,
+              "wrist_block_minus_jaw_px": null
+            }
+          ]
+        },
+        {
+          "onset": 66,
+          "peak": 72,
+          "confirmed": 78,
+          "end": 78,
+          "next_onset_or_segment_end": 84,
+          "regained_baseline": true,
+          "excursion_mm": 5.0116,
+          "observed_return_mm": 5.2677,
+          "windows": [
+            {
+              "phase": "turn",
+              "row": 72,
+              "raw_row": 94,
+              "residual_xy": [
+                5.2313,
+                -2.0652
+              ],
+              "distance_mm": 5.6242,
+              "expert_step_xy": [
+                5.7056,
+                -2.2942
+              ],
+              "model_step_xy": [
+                1.5342,
+                5.7549
+              ],
+              "feedback_step_xy": [
+                4.9973,
+                -1.7962
+              ],
+              "expert_projection_mm": 6.1495,
+              "model_projection_mm": -0.6862,
+              "feedback_radial_improvement_mm": 5.2677,
+              "model_radial_improvement_mm": -3.0258,
+              "feedback_direction": "return",
+              "model_direction": "within_1mm",
+              "recovery_comparable": true,
+              "relative_amplitude": "within_1mm",
+              "overshot_goal_plane": false,
+              "any_predicted_step_overshot_plane": false,
+              "wrist_block_minus_jaw_px": null
+            }
+          ]
+        }
+      ],
+      "sensitivity": {
+        "3": 2,
+        "5": 2,
+        "8": 1
+      }
+    },
+    {
+      "episode": "20261209_141938_2252260",
+      "reverse_rank": 16,
+      "group": "多摆位",
+      "retained_original_row0": 15,
+      "close": 66,
+      "goal_xy_mm": [
+        294.6567,
+        -9.0668
+      ],
+      "events": [],
+      "sensitivity": {
+        "3": 0,
+        "5": 0,
+        "8": 0
+      }
+    }
+  ],
+  "peak_anchor_shift_frames": {
+    "-3": {
+      "covered_events": 3,
+      "windows": 5,
+      "directions": {
+        "away": 2,
+        "toward": 2,
+        "within_1mm": 1
+      },
+      "amplitudes": {
+        "away": 2,
+        "toward_under_half_expert": 1,
+        "within_1mm": 1,
+        "toward_half_to_1p5_expert": 1
+      },
+      "overshot": 0,
+      "details": [
+        {
+          "rank": 34,
+          "event": 1,
+          "row": 69,
+          "phase": "return_early",
+          "direction": "away",
+          "amplitude": "away",
+          "overshot": false
+        },
+        {
+          "rank": 34,
+          "event": 1,
+          "row": 77,
+          "phase": "return_middle",
+          "direction": "away",
+          "amplitude": "away",
+          "overshot": false
+        },
+        {
+          "rank": 34,
+          "event": 1,
+          "row": 85,
+          "phase": "return_end",
+          "direction": "toward",
+          "amplitude": "toward_under_half_expert",
+          "overshot": false
+        },
+        {
+          "rank": 34,
+          "event": 2,
+          "row": 118,
+          "phase": "return_early",
+          "direction": "within_1mm",
+          "amplitude": "within_1mm",
+          "overshot": false
+        },
+        {
+          "rank": 21,
+          "event": 1,
+          "row": 44,
+          "phase": "return_early",
+          "direction": "toward",
+          "amplitude": "toward_half_to_1p5_expert",
+          "overshot": false
+        }
+      ]
+    },
+    "0": {
+      "covered_events": 5,
+      "windows": 6,
+      "directions": {
+        "toward": 4,
+        "away": 1,
+        "within_1mm": 1
+      },
+      "amplitudes": {
+        "toward_under_half_expert": 3,
+        "away": 1,
+        "toward_half_to_1p5_expert": 1,
+        "within_1mm": 1
+      },
+      "overshot": 0,
+      "details": [
+        {
+          "rank": 103,
+          "event": 1,
+          "row": 33,
+          "phase": "turn",
+          "direction": "toward",
+          "amplitude": "toward_under_half_expert",
+          "overshot": false
+        },
+        {
+          "rank": 34,
+          "event": 1,
+          "row": 72,
+          "phase": "return_early",
+          "direction": "away",
+          "amplitude": "away",
+          "overshot": false
+        },
+        {
+          "rank": 34,
+          "event": 1,
+          "row": 85,
+          "phase": "return_end",
+          "direction": "toward",
+          "amplitude": "toward_under_half_expert",
+          "overshot": false
+        },
+        {
+          "rank": 34,
+          "event": 2,
+          "row": 121,
+          "phase": "return_early",
+          "direction": "toward",
+          "amplitude": "toward_under_half_expert",
+          "overshot": false
+        },
+        {
+          "rank": 21,
+          "event": 1,
+          "row": 47,
+          "phase": "return_early",
+          "direction": "toward",
+          "amplitude": "toward_half_to_1p5_expert",
+          "overshot": false
+        },
+        {
+          "rank": 21,
+          "event": 2,
+          "row": 72,
+          "phase": "turn",
+          "direction": "within_1mm",
+          "amplitude": "within_1mm",
+          "overshot": false
+        }
+      ]
+    },
+    "3": {
+      "covered_events": 3,
+      "windows": 4,
+      "directions": {
+        "toward": 3,
+        "away": 1
+      },
+      "amplitudes": {
+        "toward_under_half_expert": 2,
+        "away": 1,
+        "toward_half_to_1p5_expert": 1
+      },
+      "overshot": 0,
+      "details": [
+        {
+          "rank": 103,
+          "event": 1,
+          "row": 36,
+          "phase": "turn",
+          "direction": "toward",
+          "amplitude": "toward_under_half_expert",
+          "overshot": false
+        },
+        {
+          "rank": 34,
+          "event": 1,
+          "row": 75,
+          "phase": "return_early",
+          "direction": "away",
+          "amplitude": "away",
+          "overshot": false
+        },
+        {
+          "rank": 34,
+          "event": 1,
+          "row": 85,
+          "phase": "return_end",
+          "direction": "toward",
+          "amplitude": "toward_under_half_expert",
+          "overshot": false
+        },
+        {
+          "rank": 21,
+          "event": 1,
+          "row": 42,
+          "phase": "turn",
+          "direction": "toward",
+          "amplitude": "toward_half_to_1p5_expert",
+          "overshot": false
+        }
+      ]
+    }
+  }
+}
