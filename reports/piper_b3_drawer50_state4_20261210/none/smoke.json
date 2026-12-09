@@ -1,0 +1,84 @@
+{
+  "protocol": {
+    "group": "D",
+    "task": "B3",
+    "observation_mode": "none",
+    "observation_contract": "Both arm and gripper heads receive zero numeric observation in training and evaluation",
+    "budget": {
+      "epochs": 50,
+      "updates": 16050,
+      "slots_per_epoch": 10243,
+      "optimizer": "AdamW",
+      "lr": 0.0001,
+      "decay": 0.0001,
+      "warmup": 500,
+      "schedule_epochs": 100,
+      "ema": 0.995,
+      "seed": 42,
+      "batch": 32,
+      "micro": 8,
+      "history": 8,
+      "horizon": 8
+    },
+    "trainer": "8218f9c04952a30a7d8ac4f3a522a2b55babbfcaf0205c004c0b084b7f57a006",
+    "frozen": {
+      "train.py": "dee4487a4c5d992e520bb154d5c9e79f8567fe3ba28682292b489f2002998fcc",
+      "eef4train.py": "93e0ba9fc1378d5d280fa501c57fe8b861b6731950c7fd3e81fc6f4a7924bd32",
+      "model.py": "d76fd54c09be387f6a100dc753d8771e53e92258c632be8d26cc2814acebfef9",
+      "eef4geo.py": "c1fc5aff225ad0237f81520aa825589e48c46160e5abd62d429528d560c6bab2",
+      "train_v3.py": "ff987f777616af86b1cf1d2121234b9351bbd700da228f4038a6cfe866e0b9a9",
+      "train_graph_resume.py": "2d9c6ac4ff27c00c74bec5af300fcbdbd45f61a7eefe879bb643bf1d585f080a",
+      "evaluate.py": "42185d309d6e627ef383373b8631ec1d4bfe04e40cc1562ad4ec791b70c9b52a",
+      "b3state.py": "9adb23dea1a7984d1aa3e302afbf07cad9b7578a8df26d17e019d294f0d5da9f"
+    },
+    "imagenet": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+    "cache_manifest_sha256": "32ed2fafb4caf626d1841679a38488ced77f892d51a5c242b5474a43d7ced805",
+    "indices": {
+      "metadata.json": "8f058acd60935bc97628aa6dc02e97db7c84d7f6a42fc383442e4c5651992878",
+      "train.npy": "224dc7042d94978b0fde9ddac5e40698682d0e794bdf933c8c8b87341f3f900f",
+      "val.npy": "125614e295b6f658587572edbeb82145d8ab8d0ed1019c27e5d482bf96ea4e60",
+      "test.npy": "b8644b921f50ccd2ddf88d17b0ddd983fb3ed36029afb452b3459d1699afe333",
+      "startup.json": "1d59652f538737a7a01b4d1d0ac0500b582f7cb1019b083c762f90ad00635ddc",
+      "relative_train_ids.npy": "6aa6fe9b4d1bfa38138e71f6a2ee42bde32b199fbbc41095e20d2dc175d0e6dd"
+    },
+    "grouping": [
+      "第一批",
+      "第二批"
+    ],
+    "selection": "minimum validation approach_mm, endpoint_mm, rotation_deg, then epoch at five-epoch intervals"
+  },
+  "passed": true,
+  "batch": {
+    "grad": 9.62997055053711,
+    "vision": [
+      0.009302185848355293,
+      0.00932121928781271
+    ],
+    "n": 32,
+    "valid": 256,
+    "rows": "4e242f8654cecbce28d5e7611e87e773f495a25d95bccf2a6f30c077d7e0058a",
+    "dropped": 0,
+    "losses": [
+      0.12429626782735188,
+      0.6388387680053711
+    ]
+  },
+  "counts": [
+    18,
+    14
+  ],
+  "groups": [
+    "第一批",
+    "第二批"
+  ],
+  "feedback_max_change": 0.0,
+  "prior_max_change": 0.0,
+  "observation_augmentation": {
+    "mode": "none"
+  },
+  "graph_max_difference": 0.0,
+  "peak_gpu_mib": 1605.69,
+  "validation_batch": 8,
+  "ema_reload": true,
+  "smoke_weights_separate": true
+}

@@ -1,0 +1,449 @@
+{
+  "verified": true,
+  "protocol": {
+    "group": "D",
+    "task": "B3",
+    "observation_mode": "none",
+    "observation_contract": "Both arm and gripper heads receive zero numeric observation in training and evaluation",
+    "budget": {
+      "epochs": 50,
+      "updates": 16050,
+      "slots_per_epoch": 10243,
+      "optimizer": "AdamW",
+      "lr": 0.0001,
+      "decay": 0.0001,
+      "warmup": 500,
+      "schedule_epochs": 100,
+      "ema": 0.995,
+      "seed": 42,
+      "batch": 32,
+      "micro": 8,
+      "history": 8,
+      "horizon": 8
+    },
+    "trainer": "8218f9c04952a30a7d8ac4f3a522a2b55babbfcaf0205c004c0b084b7f57a006",
+    "frozen": {
+      "train.py": "dee4487a4c5d992e520bb154d5c9e79f8567fe3ba28682292b489f2002998fcc",
+      "eef4train.py": "93e0ba9fc1378d5d280fa501c57fe8b861b6731950c7fd3e81fc6f4a7924bd32",
+      "model.py": "d76fd54c09be387f6a100dc753d8771e53e92258c632be8d26cc2814acebfef9",
+      "eef4geo.py": "c1fc5aff225ad0237f81520aa825589e48c46160e5abd62d429528d560c6bab2",
+      "train_v3.py": "ff987f777616af86b1cf1d2121234b9351bbd700da228f4038a6cfe866e0b9a9",
+      "train_graph_resume.py": "2d9c6ac4ff27c00c74bec5af300fcbdbd45f61a7eefe879bb643bf1d585f080a",
+      "evaluate.py": "42185d309d6e627ef383373b8631ec1d4bfe04e40cc1562ad4ec791b70c9b52a",
+      "b3state.py": "9adb23dea1a7984d1aa3e302afbf07cad9b7578a8df26d17e019d294f0d5da9f"
+    },
+    "imagenet": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+    "cache_manifest_sha256": "32ed2fafb4caf626d1841679a38488ced77f892d51a5c242b5474a43d7ced805",
+    "indices": {
+      "metadata.json": "8f058acd60935bc97628aa6dc02e97db7c84d7f6a42fc383442e4c5651992878",
+      "train.npy": "224dc7042d94978b0fde9ddac5e40698682d0e794bdf933c8c8b87341f3f900f",
+      "val.npy": "125614e295b6f658587572edbeb82145d8ab8d0ed1019c27e5d482bf96ea4e60",
+      "test.npy": "b8644b921f50ccd2ddf88d17b0ddd983fb3ed36029afb452b3459d1699afe333",
+      "startup.json": "1d59652f538737a7a01b4d1d0ac0500b582f7cb1019b083c762f90ad00635ddc",
+      "relative_train_ids.npy": "6aa6fe9b4d1bfa38138e71f6a2ee42bde32b199fbbc41095e20d2dc175d0e6dd"
+    },
+    "grouping": [
+      "第一批",
+      "第二批"
+    ],
+    "selection": "minimum validation approach_mm, endpoint_mm, rotation_deg, then epoch at five-epoch intervals"
+  },
+  "scale": [
+    45.199182337779,
+    51.85705977521895,
+    41.11302146060426,
+    0.1973523721078342,
+    0.1890023315595801,
+    0.1804971975043376
+  ],
+  "geometry": {
+    "roundtrip_mm": 6.824540119616012e-14,
+    "roundtrip_deg": 1.1355629199848573e-14,
+    "orthogonal": 9.992007221626409e-16,
+    "determinant": 8.881784197001252e-16,
+    "legacy_mm": 1.9895196601282805e-13,
+    "legacy_basis": 1.6497914145929826e-13
+  },
+  "splits": {
+    "train": {
+      "episodes": 50,
+      "ordinary": 9179,
+      "categories": [
+        24,
+        26
+      ]
+    },
+    "val": {
+      "episodes": 8,
+      "ordinary": 1406,
+      "categories": [
+        4,
+        4
+      ]
+    },
+    "test": {
+      "episodes": 8,
+      "ordinary": 1473,
+      "categories": [
+        4,
+        4
+      ]
+    }
+  },
+  "startup": 43,
+  "middle": 8225,
+  "train_label_rows": 9224,
+  "epoch_plan": [
+    {
+      "rows": "7bc08119fa0d001fc31b92faedf61de053bdd686fb4346a165c644991f0f25a4",
+      "count": [
+        5363,
+        4880
+      ]
+    },
+    {
+      "rows": "0397782c2dd3e8c0537fbc648756376b5679056531e235f316274f805a2a789e",
+      "count": [
+        5408,
+        4835
+      ]
+    },
+    {
+      "rows": "c44c3721244c5f8581d766e211f5629ca6b4123fa7cf89f23296609c867bb590",
+      "count": [
+        5335,
+        4908
+      ]
+    },
+    {
+      "rows": "ccc03f81aa6d5bf05eabc39f8af0fd11c3af99b0a156b8040f8b44509587c1c0",
+      "count": [
+        5277,
+        4966
+      ]
+    },
+    {
+      "rows": "d47a4ea70fd8bfe0dbc52a646c29938afcff73feedcc4d184b57afc8be6d11b4",
+      "count": [
+        5360,
+        4883
+      ]
+    },
+    {
+      "rows": "0e1a7db6b6f1b41689456887108bbfbd5f2cf5b7d2a88b6d82c4c55b3706e6f9",
+      "count": [
+        5330,
+        4913
+      ]
+    },
+    {
+      "rows": "e53e2925eda4a5eb4c20c837a21d1fb0b74489f041991cb9503399a74b1eef69",
+      "count": [
+        5387,
+        4856
+      ]
+    },
+    {
+      "rows": "5acc8b7e4bf7547beef644e7adfcbe18d1c177f140fd4210c58329dc11c6ce88",
+      "count": [
+        5413,
+        4830
+      ]
+    },
+    {
+      "rows": "99a9c5b0f08eadae5074f11da949230e3d003e39a754e1a12a5d2d7cc05dfd85",
+      "count": [
+        5408,
+        4835
+      ]
+    },
+    {
+      "rows": "3bcfa4805edd84127216e6615ebeceda29cb040b182d8d0564163dfc78f135b8",
+      "count": [
+        5310,
+        4933
+      ]
+    },
+    {
+      "rows": "6a24ec97a75e61789f97a99984929a7c601975e11b306d5e7abd42814e8a7915",
+      "count": [
+        5417,
+        4826
+      ]
+    },
+    {
+      "rows": "95ae35413ce184d90d902a90ce219f75d772562374f86caffde8072e3f23237d",
+      "count": [
+        5443,
+        4800
+      ]
+    },
+    {
+      "rows": "eef30418abf6130d105678a234b497b1b2b6b60e3556b3973d342653571932eb",
+      "count": [
+        5423,
+        4820
+      ]
+    },
+    {
+      "rows": "358de030d847a43f68975065ef05f0ae3de9684289185e11f58053ffce0badf1",
+      "count": [
+        5413,
+        4830
+      ]
+    },
+    {
+      "rows": "41cb66e51dab446f0b478158e12d1109b3d84b193bc4d9f6927852556d514454",
+      "count": [
+        5379,
+        4864
+      ]
+    },
+    {
+      "rows": "c01befa57517e791066a32cee0f4e45bee45e7da286c36ef7101a52a5aee66f4",
+      "count": [
+        5354,
+        4889
+      ]
+    },
+    {
+      "rows": "c04b7463cea8a4b575478ac16285779cf07cc36a5927b4aa1238efdc53e1e3dc",
+      "count": [
+        5446,
+        4797
+      ]
+    },
+    {
+      "rows": "053f78fd864211e47edcdf3d9686cd22bb3c622be9dce79463e7a24eafc31554",
+      "count": [
+        5402,
+        4841
+      ]
+    },
+    {
+      "rows": "12a40ebf24524a65d8c8974010a8e6afe7484ad6ddc7bcee5dafa1cc03ed92c6",
+      "count": [
+        5399,
+        4844
+      ]
+    },
+    {
+      "rows": "ce7ec101291d3d224354006977185c28f28deb6b3223ec88de619c476f03e539",
+      "count": [
+        5396,
+        4847
+      ]
+    },
+    {
+      "rows": "0961aef89176996316d25a5498fa0fcb549728c8416a0ddc9d916ddd14684723",
+      "count": [
+        5436,
+        4807
+      ]
+    },
+    {
+      "rows": "881bc8a3575e3a9045e3dfcfcb0c349a65c4385f16c1b67d592572818dc1fc33",
+      "count": [
+        5428,
+        4815
+      ]
+    },
+    {
+      "rows": "b934f63e88424a891f591d4a10cbbbfef6d195e735722301f2f343f9dfbe300b",
+      "count": [
+        5354,
+        4889
+      ]
+    },
+    {
+      "rows": "c133f262f9ccea93c0c005c63402309695b9d28ca0e3ef7de7c18f40839f6ca8",
+      "count": [
+        5422,
+        4821
+      ]
+    },
+    {
+      "rows": "38633fd0e1b847733c55a1f4a8d107a3c41e52a0966ae59eaf844408fe6d5d85",
+      "count": [
+        5381,
+        4862
+      ]
+    },
+    {
+      "rows": "2e3a93e880ed025d463cb185bf1c891fe05567ed9bfe54f1ceef3d00eb3f19dd",
+      "count": [
+        5471,
+        4772
+      ]
+    },
+    {
+      "rows": "b9d2d3b8457ed6d764d9e65d3334c14ce0b9c84cade7ab588d5639dea5f1c24c",
+      "count": [
+        5438,
+        4805
+      ]
+    },
+    {
+      "rows": "7f0e868f2cd10142e2cfcbf68848247b4727494eb57ecae455cbdd17ffe36ac2",
+      "count": [
+        5455,
+        4788
+      ]
+    },
+    {
+      "rows": "e1513cc16c25254cdf284da0db33ea095368015a1e77e71891b034d405745d7f",
+      "count": [
+        5437,
+        4806
+      ]
+    },
+    {
+      "rows": "e21cf20a71ecb8c349bd64cacf0bdfb0ecc20f9d63db24a3b9fc29f937d681ad",
+      "count": [
+        5380,
+        4863
+      ]
+    },
+    {
+      "rows": "a4d4afaa8b633bd9b15676a71f7b3900e5dcb6344ee697a359bd36dce8fdd895",
+      "count": [
+        5408,
+        4835
+      ]
+    },
+    {
+      "rows": "d3a51ce52fc878a30b79ad80d57a43ca1cf2904652db6a33eb26b1edc410da6e",
+      "count": [
+        5307,
+        4936
+      ]
+    },
+    {
+      "rows": "955d875f8ce8fbcdcc6fb6cebe88658b212368fdc9dfc91f40873c2497640fed",
+      "count": [
+        5411,
+        4832
+      ]
+    },
+    {
+      "rows": "dabeec6efa3845a28ed01ada256fb5d659ce16d62d8d0ead2110794ea58ce0c0",
+      "count": [
+        5319,
+        4924
+      ]
+    },
+    {
+      "rows": "7cf2c3867322575552451f1e8328874f5d39025dbce2ccfddeb41cc379720358",
+      "count": [
+        5341,
+        4902
+      ]
+    },
+    {
+      "rows": "08c117274d0077df57f2be1168f60f4e2bfa7d941f286f71b46ff3b23c524dbb",
+      "count": [
+        5393,
+        4850
+      ]
+    },
+    {
+      "rows": "5d0f594aefe94776e76a864a7173239718fff6abc25aea45701826fd2054f41a",
+      "count": [
+        5409,
+        4834
+      ]
+    },
+    {
+      "rows": "d10793287398b8f7ddfe9eeab06f2503d4de92f379a21d00a052f48ebb09b259",
+      "count": [
+        5388,
+        4855
+      ]
+    },
+    {
+      "rows": "98b3fb2e4def5e5e5de429cc3b38eed54842fbc0e39ee6fc6b34d02aa4b7648f",
+      "count": [
+        5400,
+        4843
+      ]
+    },
+    {
+      "rows": "e40a32fec7819fd01c6caf7f496be39997f5abda087a3e5009af7407d3b55ef3",
+      "count": [
+        5465,
+        4778
+      ]
+    },
+    {
+      "rows": "130c9c3067521a777f28529bf7cc3b578b960e023d66934c85e0fa4eb704670c",
+      "count": [
+        5502,
+        4741
+      ]
+    },
+    {
+      "rows": "583c2e1fce8a93efe704d63bb00c356f0fcb91308385c0e49d221abb7fa2ed82",
+      "count": [
+        5400,
+        4843
+      ]
+    },
+    {
+      "rows": "702d8010df807b0851b4a30e05b5d0558701926ff1ec10a0b58bc0a8b61a5faa",
+      "count": [
+        5343,
+        4900
+      ]
+    },
+    {
+      "rows": "75e194bc649806c4f5dbf4686b4ad1b84229759f612391501d6d3f776a4db1c4",
+      "count": [
+        5377,
+        4866
+      ]
+    },
+    {
+      "rows": "8cb89036f2af9f7ef40a0418c2f722aabb8976d3ec3c42b4da3a0d7e3561f2c3",
+      "count": [
+        5457,
+        4786
+      ]
+    },
+    {
+      "rows": "aedd68488d64ee9dc12f15ba0bd4e7a65276ff47ddb7f1c70d00c4ca7efc8a99",
+      "count": [
+        5427,
+        4816
+      ]
+    },
+    {
+      "rows": "e3b53798288ba2518fccfba02d88a60ae1d2db8233d51579093bd8cfb27cc6aa",
+      "count": [
+        5427,
+        4816
+      ]
+    },
+    {
+      "rows": "f2e6e64279fe9b12b52d89489a10711a11d39f5eaef6875684224903d15933bc",
+      "count": [
+        5416,
+        4827
+      ]
+    },
+    {
+      "rows": "af0598cafbce03e2fb9ac4d82beaaa368fa59f73ae68da3f877f0056fdb2b498",
+      "count": [
+        5375,
+        4868
+      ]
+    },
+    {
+      "rows": "6166d87a89acdffc9beb9dfe5ad137f34fae4605e0d622ec892c118b492d057e",
+      "count": [
+        5446,
+        4797
+      ]
+    }
+  ],
+  "relative_label_sha256": "cf8e7993a88a9a8f77dbb3e2f3fc05fd28dd628f971835b594c3371d2469c2ce"
+}
