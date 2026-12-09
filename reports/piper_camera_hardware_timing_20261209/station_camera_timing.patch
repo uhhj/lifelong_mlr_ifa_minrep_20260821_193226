@@ -1,0 +1,61 @@
+--- a/synchronized_capture/cameras.py
++++ b/synchronized_capture/cameras.py
+@@ -49,3 +49,4 @@
+ class CameraStream:
+-    def __init__(self,config):
++    def __init__(self,config,timing_log=None):
++        self.timing_log = timing_log
+         self.config=dict(config);self.frame=None;self.history=deque(maxlen=60);self.error='waiting';self.stop=threading.Event();self.lock=threading.Lock();self.sequence=0
+@@ -54,2 +55,11 @@
+         cap=None
++        timing = None
++        if self.timing_log is not None:
++            # Start the metadata sibling before OpenCV negotiates the RGB buffer queue.
++            try:
++                from camera_timing import TimingLog
++                timing = TimingLog(self.config["device"], self.timing_log)
++            except Exception as exc:
++                import sys
++                print("camera timing initialization:", exc, file=sys.stderr)
+         try:
+@@ -67,2 +77,13 @@
+                 with self.lock:self.frame=value;self.history.append(value);self.error=None
++                if timing is not None:
++                    # Take the application return stamp above, before any diagnostic lookup.
++                    try:
++                        buffer_ms = cap.get(cv2.CAP_PROP_POS_MSEC)
++                    except Exception:
++                        buffer_ms = None
++                    try:
++                        timing.record(self.sequence, started, now, buffer_ms)
++                    except Exception as exc:
++                        import sys
++                        print("camera timing sample:", exc, file=sys.stderr)
+         except Exception as e:self.error=str(e)
+@@ -70,2 +91,8 @@
+             if cap:cap.release()
++            if timing is not None:
++                try:
++                    timing.close(self.error)
++                except Exception as exc:
++                    import sys
++                    print("camera timing close:", exc, file=sys.stderr)
+     def latest(self):
+--- a/agilex_data_tools/piper_test_console_pika_b1_full_v1/runner.py
++++ b/agilex_data_tools/piper_test_console_pika_b1_full_v1/runner.py
+@@ -191,8 +191,8 @@
+         conf=configured_cameras()
++        archive=clean.enter_context(FrameArchive(capture_dir))
+         cameras=[]
+         for role in ("external","wrist"):
+-            cam=CameraStream(conf[role])
++            cam=CameraStream(conf[role], timing_log=capture_dir / f"camera_timing_{role}.jsonl")
+             clean.callback(cam.close)
+             cameras.append(cam)
+-        archive=clean.enter_context(FrameArchive(capture_dir))
+         start_preview(cameras, capture_dir, clean, center=(247,342) if task==NATIVE_SIX else None)
+@@ -842,3 +842,3 @@
+         header["hardware_driver"]=dict(package='piper_sdk',version=arm.version,interface='C_PiperInterface_V3')
+-        header["capture_format"]=dict(clock="CLOCK_MONOTONIC",view_order=["external","wrist"],joint_unit="rad",gripper_unit="mm")
++        header["capture_format"]=dict(clock="CLOCK_MONOTONIC",view_order=["external","wrist"],joint_unit="rad",gripper_unit="mm", camera_timing_file="camera_timing_{role}.jsonl", camera_timing_join=["sequence","host_monotonic_ns"])
+         log(header)
