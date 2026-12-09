@@ -1,0 +1,500 @@
+{
+ "verified": true,
+ "protocol": {
+  "group": "D",
+  "task": "B1",
+  "budget": {
+   "epochs": 50,
+   "updates": 16050,
+   "slots_per_epoch": 10243,
+   "optimizer": "AdamW",
+   "lr": 0.0001,
+   "decay": 0.0001,
+   "warmup": 500,
+   "schedule_epochs": 100,
+   "ema": 0.995,
+   "seed": 42,
+   "batch": 32,
+   "micro": 8,
+   "history": 8,
+   "horizon": 8
+  },
+  "trainer": "2b5be1351c23c28c862f1ed620fe2bdbfce6ad06511f9e544dee7c8ef106376a",
+  "frozen": {
+   "train.py": "dee4487a4c5d992e520bb154d5c9e79f8567fe3ba28682292b489f2002998fcc",
+   "eef4train.py": "93e0ba9fc1378d5d280fa501c57fe8b861b6731950c7fd3e81fc6f4a7924bd32",
+   "model.py": "d76fd54c09be387f6a100dc753d8771e53e92258c632be8d26cc2814acebfef9",
+   "eef4geo.py": "c1fc5aff225ad0237f81520aa825589e48c46160e5abd62d429528d560c6bab2",
+   "train_v3.py": "ff987f777616af86b1cf1d2121234b9351bbd700da228f4038a6cfe866e0b9a9",
+   "train_graph_resume.py": "2d9c6ac4ff27c00c74bec5af300fcbdbd45f61a7eefe879bb643bf1d585f080a",
+   "evaluate.py": "42185d309d6e627ef383373b8631ec1d4bfe04e40cc1562ad4ec791b70c9b52a"
+  },
+  "imagenet": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+  "cache_manifest_sha256": "7705721db5061c400965ca70097102a5819b1bfec2221704e41288d2f05fe346",
+  "indices": {
+   "metadata.json": "d705b2c94daa95ae47440ea18aadea4786e191660a1a9941d2682e327734c228",
+   "train.npy": "d2ce56cef0d108c127ca26ed4c4f14ede21b4c5c337782e96e298c5f6e9459de",
+   "val.npy": "371072f5d908bca8827743662ba318fc69487c40c1e3682885497ce9d62beef0",
+   "test.npy": "6fb5ecfee266be9d9486eaa5c9bcc2516d35cd0cea93c00bb95d08c96d260395",
+   "startup.json": "69ffb6797223d692a0425126134c552fa64ec0d9262a287a0551afceb3e0d6c6",
+   "relative_train_ids.npy": "9466051c1397e9fdb4df439fb08383ba8ad4f24af6475791579b78598998169c"
+  },
+  "grouping": [
+   "密集摆位",
+   "多摆位",
+   "纠偏"
+  ],
+  "selection": "minimum validation approach_mm, endpoint_mm, rotation_deg, then epoch at five-epoch intervals"
+ },
+ "scale": [
+  86.83161079163368,
+  78.92067708443304,
+  70.35139116513187,
+  0.10901535048615961,
+  0.16205907807317818,
+  0.11888429148740272
+ ],
+ "geometry": {
+  "roundtrip_mm": 7.553172887309252e-14,
+  "roundtrip_deg": 7.663147868069662e-15,
+  "orthogonal": 8.881784197001252e-16,
+  "determinant": 8.881784197001252e-16,
+  "legacy_mm": 2.2737367544323206e-13,
+  "legacy_basis": 2.298161660974074e-13
+ },
+ "splits": {
+  "train": {
+   "episodes": 50,
+   "ordinary": 9313,
+   "categories": [
+    35,
+    7,
+    8
+   ]
+  },
+  "val": {
+   "episodes": 8,
+   "ordinary": 1537,
+   "categories": [
+    3,
+    3,
+    2
+   ]
+  },
+  "test": {
+   "episodes": 8,
+   "ordinary": 1323,
+   "categories": [
+    3,
+    3,
+    2
+   ]
+  }
+ },
+ "startup": 13,
+ "middle": 8155,
+ "train_label_rows": 9326,
+ "epoch_plan": [
+  {
+   "rows": "dc4b9fc1f8945ef9e9f1cf56fe6bf30ae8e963b0415ff1605ab9e9cbec461104",
+   "count": [
+    7104,
+    1504,
+    1635
+   ]
+  },
+  {
+   "rows": "ff8fc5556b6370a9107db8513132386022c4413e041692ce60fe556b352a7db0",
+   "count": [
+    7096,
+    1471,
+    1676
+   ]
+  },
+  {
+   "rows": "fe81e1d09a5f134cde5760174bcd4342820561c665e750329330ee70d98c7412",
+   "count": [
+    7057,
+    1451,
+    1735
+   ]
+  },
+  {
+   "rows": "3329f25c5248c9e46476084c4bf6a400c050a8b22b37922d630810884f658216",
+   "count": [
+    7059,
+    1509,
+    1675
+   ]
+  },
+  {
+   "rows": "59a231baeab1d434916f86021207d60c8689339db8953ff7ca93ab1fd67eb131",
+   "count": [
+    7151,
+    1458,
+    1634
+   ]
+  },
+  {
+   "rows": "409f9ea91c661cdedfc93d82d443709032fa1cd67f829d0728cf0e172694662e",
+   "count": [
+    7142,
+    1533,
+    1568
+   ]
+  },
+  {
+   "rows": "9a91e6872c781c6c204ac27afba4a97e109f7e3b8326d0dc78c085da63b4f0bf",
+   "count": [
+    7143,
+    1550,
+    1550
+   ]
+  },
+  {
+   "rows": "f0ea2bf991e324004ef5b041cd05f493e7d05e9e35f8aa9c0e67e14848f493b1",
+   "count": [
+    7092,
+    1496,
+    1655
+   ]
+  },
+  {
+   "rows": "bfa916243d72722c28e5ac624bbe094b01ac359ed624e1a5806c8a10d217ede8",
+   "count": [
+    7159,
+    1484,
+    1600
+   ]
+  },
+  {
+   "rows": "3f6ee48193a94d41c3a06953582e8720cf81c8ca9b63b4abfeab0394ce3f74f6",
+   "count": [
+    7076,
+    1562,
+    1605
+   ]
+  },
+  {
+   "rows": "8bbd6ed8efee47461f0eb9318039a7522898e3927b21f08612ba3e558cc7f489",
+   "count": [
+    7181,
+    1536,
+    1526
+   ]
+  },
+  {
+   "rows": "71edbba5b82948a3385946aff035f99f0b031af91fca494c7ee3defe6c0aac73",
+   "count": [
+    7186,
+    1517,
+    1540
+   ]
+  },
+  {
+   "rows": "a99147600d856c97f3fd22724ba3163ec8396de827621947a00de53867979afa",
+   "count": [
+    7168,
+    1481,
+    1594
+   ]
+  },
+  {
+   "rows": "9fa4deee85ba7ad5c0409f514a055c400709c2e27a4ccb88ef8307bedfce0ac7",
+   "count": [
+    7114,
+    1469,
+    1660
+   ]
+  },
+  {
+   "rows": "831e32132c0c78846965fa4c5f78defabe5c7f68e504f2644ebeefbf64ca5aa2",
+   "count": [
+    7106,
+    1591,
+    1546
+   ]
+  },
+  {
+   "rows": "31d89a3b2e8ab908cee8511055c7f91238a16fdd9f0ea9aab201d21527156978",
+   "count": [
+    7033,
+    1539,
+    1671
+   ]
+  },
+  {
+   "rows": "307f56e764c4874f9e3ee0d0ce6b8e1aea6d50690581443920de924b62fc7bc2",
+   "count": [
+    7167,
+    1454,
+    1622
+   ]
+  },
+  {
+   "rows": "fae4257b819fef578d6085a25c9ed98b4cfe3e08c15651ef1ae412425149e5c8",
+   "count": [
+    7055,
+    1520,
+    1668
+   ]
+  },
+  {
+   "rows": "633886f50a831149760063ff2691ded28fbbf44289781d8cbe6818254ec10986",
+   "count": [
+    7089,
+    1526,
+    1628
+   ]
+  },
+  {
+   "rows": "3d8c39e0cc00e542802055f787495b481e738a386fe24139269ccaa67c7ce61a",
+   "count": [
+    7171,
+    1431,
+    1641
+   ]
+  },
+  {
+   "rows": "b3af8d3c461449c7987e9ec3496f5379067451275575886af46196378def09b6",
+   "count": [
+    7192,
+    1480,
+    1571
+   ]
+  },
+  {
+   "rows": "edc8e83cbae520d7f8e3cb61dc82764fb92347d1322bd146ba8b56ef1a12ba44",
+   "count": [
+    7176,
+    1522,
+    1545
+   ]
+  },
+  {
+   "rows": "909a5b0cb964301fdf46abe448efb7a5810e47c16f736b01c0ff178bba1fa4a6",
+   "count": [
+    7058,
+    1469,
+    1716
+   ]
+  },
+  {
+   "rows": "ce4a106aa3f46bab38a259a5d1454113dd014b7211666c62e694d0d8544503f1",
+   "count": [
+    7156,
+    1502,
+    1585
+   ]
+  },
+  {
+   "rows": "6a338688fb8fcd5530244aa9acc3ed08b0c2f732a8d8d74c948eecd778321921",
+   "count": [
+    7153,
+    1480,
+    1610
+   ]
+  },
+  {
+   "rows": "87350320ff6e9fcb801cba4697e6b68d46b00d5bffe52c5c8c7df95c5720a349",
+   "count": [
+    7149,
+    1503,
+    1591
+   ]
+  },
+  {
+   "rows": "d7cdea9dd0f62e122a9bd7a9720c64c790eb5405afaee1593b765432232b7133",
+   "count": [
+    7162,
+    1517,
+    1564
+   ]
+  },
+  {
+   "rows": "d6b766a5c0833d12fb567e1c3b10691967c249b2732d2c62783ec1a327a44027",
+   "count": [
+    7173,
+    1493,
+    1577
+   ]
+  },
+  {
+   "rows": "5eb96e75a17431a9587218b787bdae1caeb0e6a61f2882a7f8b33d4f9dfee3cf",
+   "count": [
+    7204,
+    1487,
+    1552
+   ]
+  },
+  {
+   "rows": "a74ab23a4412c9ffa4b3ff8b02236797cf17b3c3d0fab3203814941ec621c742",
+   "count": [
+    7053,
+    1602,
+    1588
+   ]
+  },
+  {
+   "rows": "742bf71ea935d04c4adf1bcf27e6cddb84b3b89a02dbff14eeb9ff20d7e0c496",
+   "count": [
+    7078,
+    1457,
+    1708
+   ]
+  },
+  {
+   "rows": "da955b1339fde41116e30d5de8c18dd6dc1be1e1d93bdcfd4057b8c2a4fb6566",
+   "count": [
+    6991,
+    1541,
+    1711
+   ]
+  },
+  {
+   "rows": "bcd402f15e6adad69f49498b15a9638855007ae04b2e1cba55b5043dc7c800aa",
+   "count": [
+    7220,
+    1498,
+    1525
+   ]
+  },
+  {
+   "rows": "16409ff7d526133e11cd9c4bf2a3902207b5c07b9aebc44d77850b01916e1e42",
+   "count": [
+    7031,
+    1471,
+    1741
+   ]
+  },
+  {
+   "rows": "edb2c9fc83e99bd195908d8db09c3e0cc4a1b2188a55c7f2dca1380c0e054f95",
+   "count": [
+    7137,
+    1533,
+    1573
+   ]
+  },
+  {
+   "rows": "30650707173597d76a25f60887c7768e87feb5b0fc86888924afc6875efb78fc",
+   "count": [
+    7114,
+    1489,
+    1640
+   ]
+  },
+  {
+   "rows": "12fa31f6965e7bb160c35fd311f1cc06b04968d132dff18b974697cd00b63a94",
+   "count": [
+    7181,
+    1448,
+    1614
+   ]
+  },
+  {
+   "rows": "945fce3664a61aebba9cf26fa419089a25ddf33f6741e9dd02beebd2ea974c60",
+   "count": [
+    7119,
+    1452,
+    1672
+   ]
+  },
+  {
+   "rows": "a046e4268659332b03e42c6ab15ae3dedd6355b2f79ad25c38a190c0ed7bdd88",
+   "count": [
+    7147,
+    1527,
+    1569
+   ]
+  },
+  {
+   "rows": "4d7cc8ff519c29d13889921a22fb992cb52382f8551ba0cc76fa5878aa51e26b",
+   "count": [
+    7174,
+    1506,
+    1563
+   ]
+  },
+  {
+   "rows": "2ae962ae60f5c1c04fb0457fa47e47e85113dd8351fd5aedc3fda2caedd58924",
+   "count": [
+    7234,
+    1524,
+    1485
+   ]
+  },
+  {
+   "rows": "6c8aa10b8388e86df909ad53001ca12ef6742a11f18f65d59ed02a713a2f6a13",
+   "count": [
+    7091,
+    1563,
+    1589
+   ]
+  },
+  {
+   "rows": "023190ebff6fe42f8d5d3297389e7a3f372319e08525a75797658355fd6afdd7",
+   "count": [
+    7086,
+    1499,
+    1658
+   ]
+  },
+  {
+   "rows": "ba3b0a86ce0fda59770414229727fba5b44f4e8cf81fe3c935283b984b1ab389",
+   "count": [
+    7152,
+    1484,
+    1607
+   ]
+  },
+  {
+   "rows": "4c5f1400a22b74214cc3c1ce448d8b316accc9f55f4be00e6358197e759751d7",
+   "count": [
+    7154,
+    1473,
+    1616
+   ]
+  },
+  {
+   "rows": "dc02697f79864bf2156438384aed6d05d0991bfaafa4b70056ec272b28a74b9a",
+   "count": [
+    7197,
+    1531,
+    1515
+   ]
+  },
+  {
+   "rows": "1519248ea258d03ed65644a84d9dd74cfa130a03f3e04e0b157759d6d7c9e42b",
+   "count": [
+    7176,
+    1515,
+    1552
+   ]
+  },
+  {
+   "rows": "8877c248cf5e5dc0c9319b79ae589b2ba28803e68c62a52eb266165c5a6c561e",
+   "count": [
+    7200,
+    1461,
+    1582
+   ]
+  },
+  {
+   "rows": "2b6fd1388e7e9c843b4241179b27aece9224a19e97f333028770495be0230154",
+   "count": [
+    7078,
+    1508,
+    1657
+   ]
+  },
+  {
+   "rows": "b8253454922b7147e3e4bba5644dd600ca93dafc9be7cc4a3d474e9f311b1847",
+   "count": [
+    7094,
+    1546,
+    1603
+   ]
+  }
+ ],
+ "relative_label_sha256": "eff5cc4b766402d1e5f0cbc88f5f12f0c704b7bdc8eb0c3154de77e801e17fb6"
+}

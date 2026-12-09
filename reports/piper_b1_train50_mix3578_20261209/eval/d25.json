@@ -1,0 +1,497 @@
+{
+  "selection": {
+    "epoch": 25,
+    "weight": "1c23856e43d81f397027d5ffbd98da26eb33c95f31db0413a96ea8f0d494513c",
+    "rule": [
+      "approach_mm",
+      "endpoint_mm",
+      "rotation_deg",
+      "epoch"
+    ],
+    "selection": [
+      14.565782,
+      15.435161,
+      2.926745,
+      25
+    ],
+    "validation_sha256": "72da947b44d94b1b78c1c8138965421b544333e069dcb4c5e1df36f72c631c36",
+    "camera_sha256": "8cbcd89b7936c2aa0341528d140a4436bc48df11176411c3781ce8d0cff570fe"
+  },
+  "summary": {
+    "episodes": 8,
+    "scored_grasp": 8,
+    "grasp_pose_time_hits": {
+      "5": 6,
+      "10": 8,
+      "15": 8
+    },
+    "grasp_distance_mm_median": 4.2796,
+    "jaw": {
+      "close": {
+        "status": {
+          "timed": 8
+        },
+        "hit_within8": 8
+      },
+      "release": {
+        "status": {
+          "timed": 6,
+          "reference_not_covered": 1,
+          "no_predicted_event": 1
+        },
+        "hit_within8": 6
+      }
+    },
+    "premature_open": 1,
+    "carry_scored": 8,
+    "combined_pose_carry_release": {
+      "True": 5,
+      "False": 2,
+      "None": 1
+    },
+    "correction_events": 5,
+    "correction_source_episodes": 3,
+    "first_recovery_radial_hits": {
+      "0": 3,
+      "1": 2,
+      "2": 2
+    },
+    "all_recovery_windows": 6,
+    "all_recovery_radial_hits": {
+      "0": 4,
+      "1": 3,
+      "2": 3
+    },
+    "direction_toward_gt1": 4,
+    "calibrated_amplitude": 1,
+    "overshot": 0
+  },
+  "episodes": [
+    {
+      "reverse_rank": 103,
+      "group": "密集摆位",
+      "test_input_sha256": "1a7c1ebdc3837441840a3f6ce4549ef33aad2dc0f04538146830f39fb6efa751",
+      "scored_rows": 176,
+      "timing": {
+        "phases": {
+          "close": {
+            "expert_row": 51,
+            "predicted_row": 48,
+            "status": "timed",
+            "offset_frames": -3,
+            "offset_ms": -100.0724,
+            "abs_within_eight": true
+          },
+          "release": {
+            "expert_row": 123,
+            "predicted_row": 120,
+            "status": "timed",
+            "offset_frames": -3,
+            "offset_ms": -100.4347,
+            "abs_within_eight": true
+          }
+        },
+        "early_carry_open": true
+      },
+      "pose_at_close": {
+        "distance_mm": 3.7435,
+        "horizontal_mm": 3.7171,
+        "vertical_signed_mm": -0.4442,
+        "angle_deg": 0.8795
+      },
+      "pose_time_hits": {
+        "5": true,
+        "10": true,
+        "15": true
+      },
+      "combined": false,
+      "recovery": [
+        {
+          "peak": 33,
+          "comparable": [
+            {
+              "row": 33,
+              "phase": "turn",
+              "radial_gain_mm": 0.5484,
+              "projection_mm": 1.2773,
+              "expert_projection_mm": 13.5669,
+              "half_to_1p5_expert": false,
+              "overshoot": false,
+              "gain_above_mm": {
+                "0": true,
+                "1": false,
+                "2": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "reverse_rank": 66,
+      "group": "密集摆位",
+      "test_input_sha256": "09dd02024affb779312db5a1ff34db0132e39541c94d0b014f27c1d834f20ff8",
+      "scored_rows": 136,
+      "timing": {
+        "phases": {
+          "close": {
+            "expert_row": 43,
+            "predicted_row": 45,
+            "status": "timed",
+            "offset_frames": 2,
+            "offset_ms": 65.9539,
+            "abs_within_eight": true
+          },
+          "release": {
+            "expert_row": 103,
+            "predicted_row": 112,
+            "status": "reference_not_covered"
+          }
+        },
+        "early_carry_open": false
+      },
+      "pose_at_close": {
+        "distance_mm": 1.1578,
+        "horizontal_mm": 1.1574,
+        "vertical_signed_mm": -0.0296,
+        "angle_deg": 0.3214
+      },
+      "pose_time_hits": {
+        "5": true,
+        "10": true,
+        "15": true
+      },
+      "combined": null,
+      "recovery": []
+    },
+    {
+      "reverse_rank": 59,
+      "group": "密集摆位",
+      "test_input_sha256": "ca5085c5e9e28deeada3ee263786c9a7cbafc3b7028415ddfa45325b134ce13f",
+      "scored_rows": 80,
+      "timing": {
+        "phases": {
+          "close": {
+            "expert_row": 51,
+            "predicted_row": 50,
+            "status": "timed",
+            "offset_frames": -1,
+            "offset_ms": -33.0193,
+            "abs_within_eight": true
+          },
+          "release": {
+            "expert_row": 106,
+            "predicted_row": 108,
+            "status": "timed",
+            "offset_frames": 2,
+            "offset_ms": 64.3638,
+            "abs_within_eight": true
+          }
+        },
+        "early_carry_open": false
+      },
+      "pose_at_close": {
+        "distance_mm": 4.855,
+        "horizontal_mm": 4.4726,
+        "vertical_signed_mm": -1.8886,
+        "angle_deg": 0.5373
+      },
+      "pose_time_hits": {
+        "5": true,
+        "10": true,
+        "15": true
+      },
+      "combined": true,
+      "recovery": []
+    },
+    {
+      "reverse_rank": 42,
+      "group": "纠偏",
+      "test_input_sha256": "303906473c8a9a046b70308c87bac2bf85bfb2c07edb8de75d285092df96d126",
+      "scored_rows": 152,
+      "timing": {
+        "phases": {
+          "close": {
+            "expert_row": 42,
+            "predicted_row": 45,
+            "status": "timed",
+            "offset_frames": 3,
+            "offset_ms": 99.7836,
+            "abs_within_eight": true
+          },
+          "release": {
+            "expert_row": 104,
+            "predicted_row": 104,
+            "status": "timed",
+            "offset_frames": 0,
+            "offset_ms": 0.0,
+            "abs_within_eight": true
+          }
+        },
+        "early_carry_open": false
+      },
+      "pose_at_close": {
+        "distance_mm": 2.9026,
+        "horizontal_mm": 2.5239,
+        "vertical_signed_mm": -1.4336,
+        "angle_deg": 0.5055
+      },
+      "pose_time_hits": {
+        "5": true,
+        "10": true,
+        "15": true
+      },
+      "combined": true,
+      "recovery": []
+    },
+    {
+      "reverse_rank": 34,
+      "group": "纠偏",
+      "test_input_sha256": "591df2b039f1f9329b9fda20d5d10e80060a0442063d56102e249c757d5405d6",
+      "scored_rows": 264,
+      "timing": {
+        "phases": {
+          "close": {
+            "expert_row": 138,
+            "predicted_row": 137,
+            "status": "timed",
+            "offset_frames": -1,
+            "offset_ms": -33.4252,
+            "abs_within_eight": true
+          },
+          "release": {
+            "expert_row": 212,
+            "predicted_row": 211,
+            "status": "timed",
+            "offset_frames": -1,
+            "offset_ms": -33.6299,
+            "abs_within_eight": true
+          }
+        },
+        "early_carry_open": false
+      },
+      "pose_at_close": {
+        "distance_mm": 4.8157,
+        "horizontal_mm": 4.797,
+        "vertical_signed_mm": -0.424,
+        "angle_deg": 0.8782
+      },
+      "pose_time_hits": {
+        "5": true,
+        "10": true,
+        "15": true
+      },
+      "combined": true,
+      "recovery": [
+        {
+          "peak": 64,
+          "comparable": [
+            {
+              "row": 72,
+              "phase": "return_early",
+              "radial_gain_mm": -7.557,
+              "projection_mm": -7.2509,
+              "expert_projection_mm": 25.1931,
+              "half_to_1p5_expert": false,
+              "overshoot": false,
+              "gain_above_mm": {
+                "0": false,
+                "1": false,
+                "2": false
+              }
+            },
+            {
+              "row": 85,
+              "phase": "return_end",
+              "radial_gain_mm": 8.7588,
+              "projection_mm": 10.0458,
+              "expert_projection_mm": 23.7257,
+              "half_to_1p5_expert": false,
+              "overshoot": false,
+              "gain_above_mm": {
+                "0": true,
+                "1": true,
+                "2": true
+              }
+            }
+          ]
+        },
+        {
+          "peak": 113,
+          "comparable": [
+            {
+              "row": 121,
+              "phase": "return_early",
+              "radial_gain_mm": 2.913,
+              "projection_mm": 2.9242,
+              "expert_projection_mm": 7.986,
+              "half_to_1p5_expert": false,
+              "overshoot": false,
+              "gain_above_mm": {
+                "0": true,
+                "1": true,
+                "2": true
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "reverse_rank": 29,
+      "group": "多摆位",
+      "test_input_sha256": "c8e62f9bc854dbfdee31240d5eaefbe3d25f229da8f29db89e3c7b9320c1b6fa",
+      "scored_rows": 168,
+      "timing": {
+        "phases": {
+          "close": {
+            "expert_row": 53,
+            "predicted_row": 56,
+            "status": "timed",
+            "offset_frames": 3,
+            "offset_ms": 100.4297,
+            "abs_within_eight": true
+          },
+          "release": {
+            "expert_row": 108,
+            "predicted_row": null,
+            "status": "no_predicted_event"
+          }
+        },
+        "early_carry_open": false
+      },
+      "pose_at_close": {
+        "distance_mm": 5.1914,
+        "horizontal_mm": 5.1399,
+        "vertical_signed_mm": -0.7293,
+        "angle_deg": 0.8418
+      },
+      "pose_time_hits": {
+        "5": false,
+        "10": true,
+        "15": true
+      },
+      "combined": false,
+      "recovery": []
+    },
+    {
+      "reverse_rank": 21,
+      "group": "多摆位",
+      "test_input_sha256": "d64fd8ad069d7b534f7ae3676c7868b5c35aa9f303e6a17e6bb66953a5ecc50d",
+      "scored_rows": 240,
+      "timing": {
+        "phases": {
+          "close": {
+            "expert_row": 84,
+            "predicted_row": 88,
+            "status": "timed",
+            "offset_frames": 4,
+            "offset_ms": 134.2926,
+            "abs_within_eight": true
+          },
+          "release": {
+            "expert_row": 159,
+            "predicted_row": 162,
+            "status": "timed",
+            "offset_frames": 3,
+            "offset_ms": 100.4855,
+            "abs_within_eight": true
+          }
+        },
+        "early_carry_open": false
+      },
+      "pose_at_close": {
+        "distance_mm": 1.6881,
+        "horizontal_mm": 0.3028,
+        "vertical_signed_mm": 1.6607,
+        "angle_deg": 0.3096
+      },
+      "pose_time_hits": {
+        "5": true,
+        "10": true,
+        "15": true
+      },
+      "combined": true,
+      "recovery": [
+        {
+          "peak": 39,
+          "comparable": [
+            {
+              "row": 47,
+              "phase": "return_early",
+              "radial_gain_mm": 7.1231,
+              "projection_mm": 14.3956,
+              "expert_projection_mm": 12.37,
+              "half_to_1p5_expert": true,
+              "overshoot": false,
+              "gain_above_mm": {
+                "0": true,
+                "1": true,
+                "2": true
+              }
+            }
+          ]
+        },
+        {
+          "peak": 72,
+          "comparable": [
+            {
+              "row": 72,
+              "phase": "turn",
+              "radial_gain_mm": -3.0198,
+              "projection_mm": -0.6798,
+              "expert_projection_mm": 6.1495,
+              "half_to_1p5_expert": false,
+              "overshoot": false,
+              "gain_above_mm": {
+                "0": false,
+                "1": false,
+                "2": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "reverse_rank": 16,
+      "group": "多摆位",
+      "test_input_sha256": "ac84d1efec7e94b4fff5b44e5a2c3fd7b1a15145f43a4dedc165b187ef1e7563",
+      "scored_rows": 224,
+      "timing": {
+        "phases": {
+          "close": {
+            "expert_row": 66,
+            "predicted_row": 58,
+            "status": "timed",
+            "offset_frames": -8,
+            "offset_ms": -266.8677,
+            "abs_within_eight": true
+          },
+          "release": {
+            "expert_row": 136,
+            "predicted_row": 138,
+            "status": "timed",
+            "offset_frames": 2,
+            "offset_ms": 66.6991,
+            "abs_within_eight": true
+          }
+        },
+        "early_carry_open": false
+      },
+      "pose_at_close": {
+        "distance_mm": 5.3757,
+        "horizontal_mm": 4.0207,
+        "vertical_signed_mm": 3.5683,
+        "angle_deg": 0.2232
+      },
+      "pose_time_hits": {
+        "5": false,
+        "10": true,
+        "15": true
+      },
+      "combined": true,
+      "recovery": []
+    }
+  ]
+}
