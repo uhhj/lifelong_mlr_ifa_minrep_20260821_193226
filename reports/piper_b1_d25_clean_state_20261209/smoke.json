@@ -1,0 +1,83 @@
+{
+  "protocol": {
+    "group": "C",
+    "task": "B1",
+    "observation": "clean normalized measured q7",
+    "budget": {
+      "epochs": 50,
+      "updates": 16050,
+      "slots_per_epoch": 10243,
+      "optimizer": "AdamW",
+      "lr": 0.0001,
+      "decay": 0.0001,
+      "warmup": 500,
+      "schedule_epochs": 100,
+      "ema": 0.995,
+      "seed": 42,
+      "batch": 32,
+      "micro": 8,
+      "history": 8,
+      "horizon": 8
+    },
+    "trainer": "1391a456fb8744eae9a74d8e5caa5cd849cf7dc43c4047a70340efc82edadcca",
+    "frozen": {
+      "train.py": "dee4487a4c5d992e520bb154d5c9e79f8567fe3ba28682292b489f2002998fcc",
+      "eef4train.py": "93e0ba9fc1378d5d280fa501c57fe8b861b6731950c7fd3e81fc6f4a7924bd32",
+      "model.py": "d76fd54c09be387f6a100dc753d8771e53e92258c632be8d26cc2814acebfef9",
+      "eef4geo.py": "c1fc5aff225ad0237f81520aa825589e48c46160e5abd62d429528d560c6bab2",
+      "train_v3.py": "ff987f777616af86b1cf1d2121234b9351bbd700da228f4038a6cfe866e0b9a9",
+      "train_graph_resume.py": "2d9c6ac4ff27c00c74bec5af300fcbdbd45f61a7eefe879bb643bf1d585f080a",
+      "evaluate.py": "42185d309d6e627ef383373b8631ec1d4bfe04e40cc1562ad4ec791b70c9b52a"
+    },
+    "imagenet": "f37072fd47e89c5e827621c5baffa7500819f7896bbacec160b1a16c560e07ec",
+    "cache_manifest_sha256": "ca1e737f86633e6907690514cad3321df488150c4edffe59a1f8b47c15390a78",
+    "indices": {
+      "metadata.json": "46eba2e54dbd4f9753c41bd113ec840ebfd8f853e1bfcd5a6f5acb7c248044fa",
+      "train.npy": "c385e0bc3b431277ea5f93b0000a4fb83eb1c98b99296f44eb9e7db557b3de2d",
+      "val.npy": "cc81b3104ac4727f0dea499364be1183967a6f42a56a1394b1a634828ac8b6bf",
+      "test.npy": "35edfec7e401577caff96913126ad95068a97ebef66d1362035fa680e9564d8b",
+      "startup.json": "7b5d59c846abe6600d37766273b09f4cf1b5778f87455b01f0b4377dd4143e11",
+      "relative_train_ids.npy": "e040768d5163d80b16e18981afe4765a464bea21ef87c36209272b3697bfb94e"
+    },
+    "grouping": [
+      "密集摆位",
+      "多摆位",
+      "纠偏"
+    ],
+    "selection": "minimum validation approach_mm, endpoint_mm, rotation_deg, then epoch at five-epoch intervals"
+  },
+  "passed": true,
+  "batch": {
+    "grad": 10.321795463562012,
+    "vision": [
+      0.01045726053416729,
+      0.008331334218382835
+    ],
+    "n": 32,
+    "valid": 256,
+    "rows": "6cbeb4a164d8afa91945b28eacee34463d0551a4fcd29be339517a2afd26a89c",
+    "dropped": 0,
+    "losses": [
+      0.029910345872243244,
+      0.560914158821106
+    ]
+  },
+  "counts": [
+    12,
+    10,
+    10
+  ],
+  "groups": [
+    "密集摆位",
+    "多摆位",
+    "纠偏"
+  ],
+  "joints_max_change": 0.16015625,
+  "gripper_max_change": 0.0205078125,
+  "prior_max_change": 0.0,
+  "graph_max_difference": 0.0,
+  "peak_gpu_mib": 1605.69,
+  "validation_batch": 8,
+  "ema_reload": true,
+  "smoke_weights_separate": true
+}
