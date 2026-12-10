@@ -1,0 +1,51 @@
+--- a/runner.py
++++ b/runner.py
+@@ -43,0 +44,7 @@
++
++
++def pika_binary_goal(profile, predicted_mm, measured_mm):
++    close = predicted_mm < I1_PIKA_MIDPOINT_MM
++    if profile.get('gripper_close_below_feedback'):
++        close = close and predicted_mm < measured_mm
++    return pika_close_mm(profile) if close else pika_open_mm(profile)
+@@ -521,0 +529,5 @@
++        if not self.state.active and self.i1_pika_usb17 and self.profile.get('gripper_close_below_feedback'):
++            measured, _ = self.state.observation_sample(now)
++            if measured is not None:
++                row['pika_decision_feedback_mm'] = measured[6]
++                row['pika_target_mm'] = pika_binary_goal(self.profile, msg['p'][6], measured[6])
+@@ -594 +606,3 @@
+-                    goal = pika_close_mm(self.profile) if request[6] < I1_PIKA_MIDPOINT_MM else pika_open_mm(self.profile)
++                    goal = pika_binary_goal(self.profile, request[6], measured[6])
++                    if self.profile.get('gripper_close_below_feedback'):
++                        row['pika_decision_feedback_mm'] = measured[6]
+@@ -860,0 +875,3 @@
++            if profile.get('gripper_close_below_feedback'):
++                header['gripper_control']['mode'] = 'binary_below_threshold_and_feedback'
++                header['gripper_control']['feedback_source'] = 'latest_pika_usb_before_dispatch'
+@@ -1027,0 +1045,2 @@
++                                if prediction_row and 'pika_decision_feedback_mm' in prediction_row:
++                                    display['channels'] += f" · 两档目标 {prediction_row['pika_target_mm']:g} mm"
+--- a/pika_usb17.py
++++ b/pika_usb17.py
+@@ -29,0 +30 @@
++    50: struct.pack('<Bf2s', 0x17, 0.9212222695350647, b'\r\n'),
+--- a/verified-B3-Drawer-C10-20261210.json
++++ b/verified-B3-Drawer-C10-20261210.json
+@@ -81 +81 @@
+-  "gripper_transport": "native CAN",
++  "gripper_transport": "PiKA USB 0x17",
+--- a/profiles.json
++++ b/profiles.json
+@@ -497,7 +497,4 @@
+-    "gripper_transport": "piper_native_can",
+-    "native_gripper_binary": {
+-      "mode": "binary_below_threshold_and_feedback",
+-      "threshold_mm": 50.0,
+-      "close_mm": 15.0,
+-      "open_mm": 50.0
+-    }
++    "gripper_transport": "pika_usb17",
++    "gripper_close_mm": 15.0,
++    "gripper_open_mm": 50.0,
++    "gripper_close_below_feedback": true
