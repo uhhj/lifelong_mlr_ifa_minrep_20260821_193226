@@ -1,0 +1,34 @@
+--- a/runner.py
++++ b/runner.py
+@@ -39,0 +40,4 @@
++
++
++def pika_open_mm(profile):
++    return profile.get('gripper_open_mm', I1_PIKA_OPEN_MM)
+@@ -576 +580 @@
+-                    goal = pika_close_mm(self.profile) if request[6] < I1_PIKA_MIDPOINT_MM else I1_PIKA_OPEN_MM
++                    goal = pika_close_mm(self.profile) if request[6] < I1_PIKA_MIDPOINT_MM else pika_open_mm(self.profile)
+@@ -838 +842 @@
+-                                           'open_mm': I1_PIKA_OPEN_MM, 'midpoint_mm': I1_PIKA_MIDPOINT_MM,
++                                           'open_mm': pika_open_mm(profile), 'midpoint_mm': I1_PIKA_MIDPOINT_MM,
+@@ -1003 +1007 @@
+-                                display['channels'] += f'　Pika 0x17 · {pika_close_mm(profile):g}/{I1_PIKA_OPEN_MM:g} mm'
++                                display['channels'] += f'　Pika 0x17 · {pika_close_mm(profile):g}/{pika_open_mm(profile):g} mm'
+--- a/desktop.py
++++ b/desktop.py
+@@ -16 +16 @@
+-from runner import FIXED_B1_PROFILES, I1_PIKA_OPEN_MM, SYNC, pika_close_mm, receive, send
++from runner import FIXED_B1_PROFILES, SYNC, pika_close_mm, pika_open_mm, receive, send
+@@ -122 +122 @@
+-            transport = (f'六轴 CAN · Pika USB 0x17 · {pika_close_mm(self.profile):g} mm 收爪 / {I1_PIKA_OPEN_MM:g} mm 张开'
++            transport = (f'六轴 CAN · Pika USB 0x17 · {pika_close_mm(self.profile):g} mm 收爪 / {pika_open_mm(self.profile):g} mm 张开'
+--- a/pika_usb17.py
++++ b/pika_usb17.py
+@@ -29,0 +30 @@
++    60: struct.pack('<Bf2s', 0x17, 1.0691289901733398, b'\r\n'),
+--- a/profiles.json
++++ b/profiles.json
+@@ -498 +498,2 @@
+-    "gripper_close_mm": 15.0
++    "gripper_close_mm": 15.0,
++    "gripper_open_mm": 60.0
