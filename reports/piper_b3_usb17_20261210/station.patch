@@ -1,0 +1,32 @@
+--- a/catalog.py
++++ b/catalog.py
+@@ -19 +19,5 @@
+-    return json.loads((HERE / 'profiles.json').read_text())
++    profiles = json.loads((HERE / 'profiles.json').read_text())
++    for profile in profiles.values():
++        if profile.get('execution_mode') == 'i1_native_can':
++            profile.setdefault('gripper_transport', 'pika_usb17')
++    return profiles
+--- a/desktop.py
++++ b/desktop.py
+@@ -110 +110 @@
+-        title = ('PiPER 策略测试台 · CAN 六轴 / 原生 CAN 夹爪' if drawer else
++        title = ('PiPER 策略测试台 · CAN 六轴 / 原生 CAN 夹爪' if self.profile.get('gripper_transport') == 'piper_native_can' else
+--- a/profiles.json
++++ b/profiles.json
+@@ -446 +446 @@
+-    "gripper_transport": "piper_native_can"
++    "gripper_transport": "pika_usb17"
+@@ -497 +497 @@
+-    "gripper_transport": "piper_native_can"
++    "gripper_transport": "pika_usb17"
+--- a/verified-B3-Drawer-D10-20261210.json
++++ b/verified-B3-Drawer-D10-20261210.json
+@@ -81 +81 @@
+-  "gripper_transport": "native CAN continuous"
++  "gripper_transport": "Pika USB 0x17 binary 30/70 mm; midpoint 50 mm"
+--- a/verified-B3-Drawer-C10-20261210.json
++++ b/verified-B3-Drawer-C10-20261210.json
+@@ -81 +81 @@
+-  "gripper_transport": "native CAN continuous"
++  "gripper_transport": "Pika USB 0x17 binary 30/70 mm; midpoint 50 mm"
