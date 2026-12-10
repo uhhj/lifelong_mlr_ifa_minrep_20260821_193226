@@ -1,0 +1,13 @@
+--- a/scripts/joint_control_window.py
++++ b/scripts/joint_control_window.py
+@@ -3,0 +4 @@
++from scripts.b3_start_pose import B3_DENSE_START_MDEG
+@@ -108,0 +110,4 @@
++        self.b3_start_button = QPushButton("B3 密集起姿复位 (1%)", self)
++        self.b3_start_button.clicked.connect(self.move_to_b3_start)
++        button_layout.addWidget(self.b3_start_button, 4, 0)
++
+@@ -227,0 +233,3 @@
++    def move_to_b3_start(self):
++        self.move_to_start(B3_DENSE_START_MDEG, "B3 密集起姿")
++
