@@ -1,0 +1,112 @@
+--- a/b3_drawer_policy.py
++++ b/b3_drawer_policy.py
+@@ -47 +47 @@
+-    expected='full' if use_state else 'none'
++    expected=profile.get('observation_mode', 'full' if use_state else 'none')
+--- a/profiles.json
++++ b/profiles.json
+@@ -497,0 +498,104 @@
++  },
++  "B3-Drawer-Noise05-20261210": {
++    "task": "B3",
++    "label": "拉开抽屉",
++    "family": "ODE",
++    "version": "C05 · 状态加噪",
++    "execution_mode": "i1_native_can",
++    "group": "C",
++    "epoch": 5,
++    "updates": 1605,
++    "representation": "relative_tool_full_state",
++    "end_mode": "stop",
++    "fps": 30,
++    "duration": 15.0,
++    "recorded_start_range": [
++      [
++        -49.15899906050823,
++        -8.402999882080035
++      ],
++      [
++        27.573999603907566,
++        88.69200078785322
++      ],
++      [
++        -49.366001603683806,
++        -24.51500034637439
++      ],
++      [
++        20.205000715934606,
++        53.59200015261619
++      ],
++      [
++        60.87899920450856,
++        70.16600058878574
++      ],
++      [
++        -78.81000113440872,
++        -26.125999499864864
++      ],
++      [
++        16.399999618530273,
++        69.5
++      ]
++    ],
++    "dataset": "../offline_diagnostics/b3_drawer_state4_20261209/cache",
++    "checkpoint": "../offline_diagnostics/b3_drawer_state4_20261209/variants/noise/C/ema_005.pt",
++    "sha256": "b5177cf95a7291a937444f0ef2310d4261ea265af71d0bdfcc7539db6ee18c6b",
++    "metadata_sha256": "8f058acd60935bc97628aa6dc02e97db7c84d7f6a42fc383442e4c5651992878",
++    "model_sha256": "d76fd54c09be387f6a100dc753d8771e53e92258c632be8d26cc2814acebfef9",
++    "manifest": "064cf99a6452a5037d375e0a97868e690e889c6d46e97b21a1fcfeaf5d850faa",
++    "gripper_transport": "pika_usb17",
++    "observation_mode": "noise"
++  },
++  "B3-Drawer-Zero10-20261210": {
++    "task": "B3",
++    "label": "拉开抽屉",
++    "family": "ODE",
++    "version": "C10 · 状态随机置零",
++    "execution_mode": "i1_native_can",
++    "group": "C",
++    "epoch": 10,
++    "updates": 3210,
++    "representation": "relative_tool_full_state",
++    "end_mode": "stop",
++    "fps": 30,
++    "duration": 15.0,
++    "recorded_start_range": [
++      [
++        -49.15899906050823,
++        -8.402999882080035
++      ],
++      [
++        27.573999603907566,
++        88.69200078785322
++      ],
++      [
++        -49.366001603683806,
++        -24.51500034637439
++      ],
++      [
++        20.205000715934606,
++        53.59200015261619
++      ],
++      [
++        60.87899920450856,
++        70.16600058878574
++      ],
++      [
++        -78.81000113440872,
++        -26.125999499864864
++      ],
++      [
++        16.399999618530273,
++        69.5
++      ]
++    ],
++    "dataset": "../offline_diagnostics/b3_drawer_state4_20261209/cache",
++    "checkpoint": "../offline_diagnostics/b3_drawer_state4_20261209/variants/zero/C/ema_010.pt",
++    "sha256": "4e729f7286e6a77c109927266e8bd864913ecfb058a807059bb0fa62ddb5f828",
++    "metadata_sha256": "8f058acd60935bc97628aa6dc02e97db7c84d7f6a42fc383442e4c5651992878",
++    "model_sha256": "d76fd54c09be387f6a100dc753d8771e53e92258c632be8d26cc2814acebfef9",
++    "manifest": "064cf99a6452a5037d375e0a97868e690e889c6d46e97b21a1fcfeaf5d850faa",
++    "gripper_transport": "pika_usb17",
++    "observation_mode": "zero"
