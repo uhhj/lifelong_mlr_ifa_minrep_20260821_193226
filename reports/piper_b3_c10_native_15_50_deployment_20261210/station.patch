@@ -1,0 +1,66 @@
+--- a/desktop.py
++++ b/desktop.py
+@@ -123,0 +124,3 @@
++            if self.profile.get('native_gripper_binary'):
++                mapping = self.profile['native_gripper_binary']
++                transport = f"六轴和原生夹爪 CAN · 收 {mapping['close_mm']:g} mm / 开 {mapping['open_mm']:g} mm"
+--- a/profiles.json
++++ b/profiles.json
+@@ -497 +497,7 @@
+-    "gripper_transport": "piper_native_can"
++    "gripper_transport": "piper_native_can",
++    "native_gripper_binary": {
++      "mode": "binary_below_threshold_and_feedback",
++      "threshold_mm": 50.0,
++      "close_mm": 15.0,
++      "open_mm": 50.0
++    }
+--- a/runner.py
++++ b/runner.py
+@@ -43,0 +44,6 @@
++
++
++def native_binary_goal(control, predicted_mm, measured_mm):
++    if predicted_mm < control['threshold_mm'] and predicted_mm < measured_mm:
++        return control['close_mm']
++    return control['open_mm']
+@@ -359,0 +366,2 @@
++        self.native_binary = (profile.get('native_gripper_binary')
++                              if self.native_i1 and not self.i1_pika_usb17 else None)
+@@ -513,0 +522,2 @@
++        if self.native_binary and not self.state.active:
++            row["native_can_requested_mm"] = native_binary_goal(self.native_binary, msg["p"][6], msg["q"][6])
+@@ -553,0 +564,4 @@
++            if self.native_binary:
++                jaw_request = native_binary_goal(self.native_binary, request[6], measured[6])
++                request = [*request[:6], jaw_request]
++                row["native_can_requested_mm"] = jaw_request
+@@ -594,0 +609,2 @@
++                if self.native_binary:
++                    self.target_fault["native_can_requested_mm"] = request[6]
+@@ -599 +615 @@
+-                row["ode_raw_target"] = list(request)
++                row["ode_raw_target"] = list(msg["p"] if self.native_binary else request)
+@@ -668,0 +685 @@
++        return row
+@@ -846 +863 @@
+-                          gripper_control={'mode': 'ode_stream_mm', 'startup': 'onsite_enabled_feedback'})
++                          gripper_control=dict(session.native_binary or {'mode': 'ode_stream_mm'}, startup='onsite_enabled_feedback'))
+@@ -962 +979 @@
+-                        session.prediction(msg, received_ns)
++                        prediction_row = session.prediction(msg, received_ns)
+@@ -1005,0 +1023,3 @@
++                            if prediction_row and "native_can_requested_mm" in prediction_row:
++                                goal_mm = prediction_row["native_can_requested_mm"]
++                                display["channels"] += f"　原生 CAN 两档目标 {goal_mm:g} mm"
+--- a/verified-B3-Drawer-C10-20261210.json
++++ b/verified-B3-Drawer-C10-20261210.json
+@@ -81 +81,7 @@
+-  "gripper_transport": "native CAN continuous"
++  "gripper_transport": "native CAN",
++  "gripper_control": {
++    "mode": "binary_below_threshold_and_feedback",
++    "threshold_mm": 50.0,
++    "close_mm": 15.0,
++    "open_mm": 50.0
++  }
