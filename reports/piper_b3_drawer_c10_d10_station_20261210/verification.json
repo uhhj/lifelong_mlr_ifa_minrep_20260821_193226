@@ -1,0 +1,334 @@
+{
+  "installation": {
+    "previous_profiles": 7,
+    "current_profiles": 9,
+    "added": [
+      "B3-Drawer-D10-20261210",
+      "B3-Drawer-C10-20261210"
+    ],
+    "original_profiles_preserved": true,
+    "installed_sha256": {
+      "b3_drawer_policy.py": "6f26efa31ffe8f76ae5452b0359aa4f3d9dbc4ffff8fe753979fa705ff68c210",
+      "i1_policy.py": "b37303e3c058086784cf7a8b6319a1b414e93ab704c3de99fb744886cb534eb5",
+      "runner.py": "e1e60dcb9399e7bc603a0b8d0f235a01b8fb033957c36642711ecd9c4729af70",
+      "catalog.py": "149edd1081fde724cdd891bf9a295e051a1c1bed31bbcd93d25cfd283c287c23",
+      "desktop.py": "e58ee783611fbaaf3c78e0742583f727d189f82f184138a5c980d6d53609b534",
+      "verified-B3-Drawer-D10-20261210.json": "734333c480b8b188d074ec09bb7db2223e8ad418de43c6eef303416a130c791b",
+      "verified-B3-Drawer-C10-20261210.json": "8619a921137c4d607df07907717fbeacf57b689d7a18185d4a659ff540ca8065",
+      "profiles.json": "902ff76845cf9a03ffefc40b13f9caac55e8136701e738563a898bd8cd5b587b"
+    },
+    "existing_controller_sha256": {
+      "bus.py": "1eb06605fd79364ed80d2e640e56681ad48fcbad7509c95ff22eb644ac78faf3",
+      "i1_native_can.py": "51c27873c264b1002bc37af87f15d1ee250d4a96ace363d329c81578c2199db4",
+      "i1_schedule.py": "a39fea1acbee9f6e69a8ebbeb02fc4853994f3c4273a9bb8f545e5c7d70d84c8"
+    }
+  },
+  "desktop": {
+    "task": "B3 拉开抽屉",
+    "choices": [
+      "D10 · 不加状态",
+      "C10 · 完整状态"
+    ],
+    "selected": "D10 · 不加状态",
+    "title": "PiPER 策略测试台 · CAN 六轴 / 原生 CAN 夹爪",
+    "details": [
+      "就绪，先打开只读预览。",
+      "六轴和原生夹爪 CAN · 连续开度 · 15.0 秒 · EMA 8bac74cf74bc"
+    ],
+    "execution_started": false
+  },
+  "guard": [
+    {
+      "profile": "B3-Drawer-D10-20261210",
+      "preview_image": true,
+      "status": [
+        "启动未就绪：从臂未就绪，状态 0x0000000000000000；请现场检查故障、控制模式和使能",
+        "启动未就绪：从臂未就绪，状态 0x0000000000000000；请现场检查故障、控制模式和使能",
+        "启动未就绪：从臂未就绪，状态 0x0000000000000000；请现场检查故障、控制模式和使能",
+        "启动未就绪：从臂未就绪，状态 0x0000000000000000；请现场检查故障、控制模式和使能"
+      ],
+      "had_live_feedback": true,
+      "preview_tx_packets": 0,
+      "native_can": true,
+      "closed_as_preview": true
+    },
+    {
+      "profile": "B3-Drawer-C10-20261210",
+      "preview_image": true,
+      "status": [
+        "启动未就绪：从臂未就绪，状态 0x0000000000000000；请现场检查故障、控制模式和使能",
+        "启动未就绪：从臂未就绪，状态 0x0000000000000000；请现场检查故障、控制模式和使能",
+        "启动未就绪：从臂未就绪，状态 0x0000000000000000；请现场检查故障、控制模式和使能",
+        "启动未就绪：从臂未就绪，状态 0x0000000000000000；请现场检查故障、控制模式和使能"
+      ],
+      "had_live_feedback": true,
+      "preview_tx_packets": 0,
+      "native_can": true,
+      "closed_as_preview": true
+    }
+  ],
+  "actual": {
+    "B3-Drawer-D10-20261210": {
+      "session": "20261210_134612",
+      "full_predictions": 33,
+      "prediction_inputs": 38,
+      "verified_joint_and_jaw_feedback": true,
+      "log_sha256": "97fb2233259d06464b1f08a3749ac34bc31f452789c3b24d4797cf380e1751f7"
+    },
+    "B3-Drawer-C10-20261210": {
+      "session": "20261210_134622",
+      "full_predictions": 53,
+      "prediction_inputs": 60,
+      "verified_joint_and_jaw_feedback": true,
+      "log_sha256": "e7cc59688fc4a8504019dc5a5612c2699d43e7daef9adb70450d9f80cbd0f4e3"
+    }
+  },
+  "fixture": [
+    {
+      "key": "B3-Drawer-D10-20261210",
+      "camera_sample_count": {
+        "external": {
+          "frames": 139,
+          "hardware_counter_matches": 139
+        },
+        "wrist": {
+          "frames": 135,
+          "hardware_counter_matches": 135
+        }
+      },
+      "queries": 12,
+      "full_windows": 12,
+      "preview_shape": [
+        240,
+        640,
+        3
+      ],
+      "feedback": "archived fixture",
+      "execution_process_started": false,
+      "inference_environment_drops_system_packages": true
+    },
+    {
+      "key": "B3-Drawer-C10-20261210",
+      "camera_sample_count": {
+        "external": {
+          "frames": 153,
+          "hardware_counter_matches": 153
+        },
+        "wrist": {
+          "frames": 148,
+          "hardware_counter_matches": 148
+        }
+      },
+      "queries": 19,
+      "full_windows": 12,
+      "preview_shape": [
+        240,
+        640,
+        3
+      ],
+      "feedback": "archived fixture",
+      "execution_process_started": false,
+      "inference_environment_drops_system_packages": true
+    }
+  ],
+  "mock": {
+    "D": {
+      "preview_can_writes": 0,
+      "preview_usb_writes": 0,
+      "simulated_can_widths_mm": [
+        49.845,
+        48.69,
+        48.0
+      ],
+      "simulated_sent_ids": [
+        "0x155",
+        "0x156",
+        "0x157",
+        "0x159"
+      ],
+      "new_pose_gate": false
+    },
+    "C": {
+      "preview_can_writes": 0,
+      "preview_usb_writes": 0,
+      "simulated_can_widths_mm": [
+        49.845,
+        48.69,
+        48.0
+      ],
+      "simulated_sent_ids": [
+        "0x155",
+        "0x156",
+        "0x157",
+        "0x159"
+      ],
+      "new_pose_gate": false
+    }
+  },
+  "offline": [
+    {
+      "profile": "B3-Drawer-D10-20261210",
+      "sha256": "8bac74cf74bcd1d9b96c8db9c24150b3a39a6d5f030f5a35bc8a654d95d8eddf",
+      "native_can_offline_verified": true,
+      "state_probe_delta": 0.0,
+      "windows": [
+        {
+          "rank": 105,
+          "windows": 195,
+          "history_frames": 8,
+          "action_blocks": 25,
+          "max_position_mm": 6.598490225680905e-13,
+          "max_rotation_deg": 1.1081014060526853e-13,
+          "max_width_mm": 0.0
+        },
+        {
+          "rank": 100,
+          "windows": 229,
+          "history_frames": 8,
+          "action_blocks": 30,
+          "max_position_mm": 6.401024907998504e-13,
+          "max_rotation_deg": 1.0455813040972626e-13,
+          "max_width_mm": 0.0
+        },
+        {
+          "rank": 85,
+          "windows": 181,
+          "history_frames": 8,
+          "action_blocks": 24,
+          "max_position_mm": 6.919519843905953e-13,
+          "max_rotation_deg": 9.778078271301556e-14,
+          "max_width_mm": 0.0
+        },
+        {
+          "rank": 64,
+          "windows": 217,
+          "history_frames": 8,
+          "action_blocks": 28,
+          "max_position_mm": 5.952041382617343e-13,
+          "max_rotation_deg": 1.0326684762281194e-13,
+          "max_width_mm": 0.0
+        },
+        {
+          "rank": 56,
+          "windows": 174,
+          "history_frames": 8,
+          "action_blocks": 23,
+          "max_position_mm": 6.331410250466394e-13,
+          "max_rotation_deg": 1.0099635912696742e-13,
+          "max_width_mm": 0.0
+        },
+        {
+          "rank": 32,
+          "windows": 167,
+          "history_frames": 8,
+          "action_blocks": 21,
+          "max_position_mm": 6.495153503480219e-13,
+          "max_rotation_deg": 1.0573339660960932e-13,
+          "max_width_mm": 0.0
+        },
+        {
+          "rank": 24,
+          "windows": 142,
+          "history_frames": 8,
+          "action_blocks": 18,
+          "max_position_mm": 6.045566340052496e-13,
+          "max_rotation_deg": 1.0006184128649844e-13,
+          "max_width_mm": 0.0
+        },
+        {
+          "rank": 3,
+          "windows": 173,
+          "history_frames": 8,
+          "action_blocks": 23,
+          "max_position_mm": 6.137049377255489e-13,
+          "max_rotation_deg": 1.1279838574412414e-13,
+          "max_width_mm": 0.0
+        }
+      ],
+      "arm_transport": "CAN",
+      "gripper_transport": "native CAN continuous"
+    },
+    {
+      "profile": "B3-Drawer-C10-20261210",
+      "sha256": "0513047b50378ea0c867502542350a1222c15f896d9ccf0afdc1658a75aed40a",
+      "native_can_offline_verified": true,
+      "state_probe_delta": 21.15244960784912,
+      "windows": [
+        {
+          "rank": 105,
+          "windows": 195,
+          "history_frames": 8,
+          "action_blocks": 25,
+          "max_position_mm": 5.838569047732033e-13,
+          "max_rotation_deg": 9.793137503806398e-14,
+          "max_width_mm": 0.0
+        },
+        {
+          "rank": 100,
+          "windows": 229,
+          "history_frames": 8,
+          "action_blocks": 30,
+          "max_position_mm": 6.265303998064231e-13,
+          "max_rotation_deg": 1.0943134178094332e-13,
+          "max_width_mm": 0.0
+        },
+        {
+          "rank": 85,
+          "windows": 181,
+          "history_frames": 8,
+          "action_blocks": 24,
+          "max_position_mm": 6.369570778308278e-13,
+          "max_rotation_deg": 1.103509275656392e-13,
+          "max_width_mm": 0.0
+        },
+        {
+          "rank": 64,
+          "windows": 217,
+          "history_frames": 8,
+          "action_blocks": 28,
+          "max_position_mm": 5.496497012078895e-13,
+          "max_rotation_deg": 1.0573222947651979e-13,
+          "max_width_mm": 0.0
+        },
+        {
+          "rank": 56,
+          "windows": 174,
+          "history_frames": 8,
+          "action_blocks": 23,
+          "max_position_mm": 7.270140495702689e-13,
+          "max_rotation_deg": 1.1306399814450378e-13,
+          "max_width_mm": 0.0
+        },
+        {
+          "rank": 32,
+          "windows": 167,
+          "history_frames": 8,
+          "action_blocks": 21,
+          "max_position_mm": 6.440904313253438e-13,
+          "max_rotation_deg": 9.561038650254998e-14,
+          "max_width_mm": 0.0
+        },
+        {
+          "rank": 24,
+          "windows": 142,
+          "history_frames": 8,
+          "action_blocks": 18,
+          "max_position_mm": 6.243483668189832e-13,
+          "max_rotation_deg": 1.0768590868441102e-13,
+          "max_width_mm": 0.0
+        },
+        {
+          "rank": 3,
+          "windows": 173,
+          "history_frames": 8,
+          "action_blocks": 23,
+          "max_position_mm": 6.187844137763602e-13,
+          "max_rotation_deg": 9.49422842441528e-14,
+          "max_width_mm": 0.0
+        }
+      ],
+      "arm_transport": "CAN",
+      "gripper_transport": "native CAN continuous"
+    }
+  ]
+}

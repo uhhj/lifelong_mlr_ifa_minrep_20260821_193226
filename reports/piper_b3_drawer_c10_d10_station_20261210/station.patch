@@ -1,0 +1,45 @@
+--- a/catalog.py
++++ b/catalog.py
+@@ -24,0 +25,2 @@
++    if profile.get('task') == 'B3' and 'start_range' not in profile:
++        return []  # New B3 recordings are shown for reference only.
+--- a/desktop.py
++++ b/desktop.py
+@@ -108,0 +109,5 @@
++        drawer = self.profile.get('task') == 'B3'
++        title = ('PiPER 策略测试台 · CAN 六轴 / 原生 CAN 夹爪' if drawer else
++                 'PiPER 策略测试台 · 完整执行 · CAN 六轴 / Pika USB 夹爪')
++        self.root.title(title)
++        self.table.heading('range', text='示教起始范围（参考）' if drawer else '示教起始范围')
+@@ -128 +133,3 @@
+-        for i,(lo,hi) in enumerate(self.profile['start_range']):
++        start_range = self.profile.get('start_range')
++        ranges = start_range if start_range is not None else self.profile['recorded_start_range']
++        for i,(lo,hi) in enumerate(ranges):
+@@ -134 +141 @@
+-                tags=('outside',) if v is not None and self.mode in ('idle','preview','confirm') and not lo<=v<=hi else ())
++                tags=('outside',) if start_range is not None and v is not None and self.mode in ('idle','preview','confirm') and not lo<=v<=hi else ())
+--- a/i1_policy.py
++++ b/i1_policy.py
+@@ -48,0 +49,3 @@
++    if task == "B3" and family == "ODE":
++        from b3_drawer_policy import load
++        return load(profile, device, WORK)
+@@ -109 +112 @@
+-        self.relative_tool = profile["group"] == "D"
++        self.relative_tool = (profile["group"] == "D" or profile.get("representation") == "relative_tool_full_state")
+@@ -113 +116,5 @@
+-            local_actions(self.model,warmup)
++            if profile["task"] == "B3":
++                from b3_drawer_policy import local_actions as b3_local_actions
++                b3_local_actions(self.model,warmup,seven(metadata["state_center"])[None],use_state=profile["group"]=="C")
++            else:
++                local_actions(self.model,warmup)
+--- a/runner.py
++++ b/runner.py
+@@ -699 +699 @@
+-    if task == "B1-Train50-D25-20261209" and env.get("PYTHONPATH"):
++    if (task == "B1-Train50-D25-20261209" or PROFILES.get(task, {}).get("task") == "B3") and env.get("PYTHONPATH"):
+@@ -721 +721 @@
+-    if native_i1 and ((profile['task'] != 'I1' and task != 'B1-Train50-D25-20261209') or profile['family'] != 'ODE'
++    if native_i1 and ((profile['task'] not in ('I1', 'B3') and task != 'B1-Train50-D25-20261209') or profile['family'] != 'ODE'
