@@ -1,0 +1,132 @@
+{
+  "replay": {
+    "can": {
+      "143210": {
+        "frames": 128,
+        "distinct_targets": 33,
+        "min_mm": 58.492,
+        "max_mm": 62.748,
+        "historical_can_targets_matched": 128
+      },
+      "143319": {
+        "frames": 111,
+        "distinct_targets": 57,
+        "min_mm": 32.534,
+        "max_mm": 60.551,
+        "historical_can_targets_matched": 111
+      },
+      "143524": {
+        "frames": 200,
+        "distinct_targets": 168,
+        "min_mm": 28.363,
+        "max_mm": 49.498,
+        "historical_can_targets_matched": 200
+      }
+    },
+    "usb": {
+      "recordings": {
+        "142853": {
+          "policy": "B3-Drawer-D10-20261210",
+          "frames": 79,
+          "transitions": [
+            {
+              "frame": 1,
+              "seconds": 0.073,
+              "target_mm": 70
+            }
+          ]
+        },
+        "143122": {
+          "policy": "B3-Drawer-D10-20261210",
+          "frames": 80,
+          "transitions": [
+            {
+              "frame": 1,
+              "seconds": 0.069,
+              "target_mm": 70
+            }
+          ]
+        }
+      },
+      "boundary_verified": true,
+      "preview_sends": 0,
+      "hardware_sends": 0
+    }
+  },
+  "menu": {
+    "selected": "C10 · 完整状态",
+    "labels": {
+      "D10 · 不加状态": "六轴 CAN · Pika USB 0x17 · 30 mm 收爪 / 70 mm 张开 · 15.0 秒 · EMA 8bac74cf74bc",
+      "C10 · 完整状态": "六轴和原生夹爪 CAN · 连续开度 · 15.0 秒 · EMA 0513047b5037",
+      "C05 · 状态加噪": "六轴 CAN · Pika USB 0x17 · 30 mm 收爪 / 70 mm 张开 · 15.0 秒 · EMA b5177cf95a72",
+      "C10 · 状态随机置零": "六轴 CAN · Pika USB 0x17 · 30 mm 收爪 / 70 mm 张开 · 15.0 秒 · EMA 4e729f7286e6"
+    },
+    "title": "PiPER 策略测试台 · CAN 六轴 / 原生 CAN 夹爪"
+  },
+  "preview": {
+    "B3-Drawer-D10-20261210": {
+      "profile": "B3-Drawer-D10-20261210",
+      "preview_image": true,
+      "status": [
+        "已收到双相机画面，等待同期的六轴和夹爪反馈　六轴 CAN 等待 / 夹爪 USB 在线"
+      ],
+      "had_live_feedback": false,
+      "preview_tx_packets": 0,
+      "transport": {
+        "device": "Pika Gripper",
+        "transport": "USB serial",
+        "opcode": "0x17",
+        "width_unit": "mm"
+      },
+      "full_predictions": 0,
+      "usb_position_writes": 0,
+      "jaw_feedback_mm": null,
+      "closed_as_preview": true,
+      "control": {
+        "mode": "binary_position",
+        "close_mm": 30.0,
+        "open_mm": 70.0,
+        "midpoint_mm": 50.0,
+        "enable": "onsite_confirmation"
+      }
+    },
+    "B3-Drawer-C10-20261210": {
+      "profile": "B3-Drawer-C10-20261210",
+      "preview_image": true,
+      "status": [
+        "已收到双相机画面，等待同期的六轴和夹爪反馈　六轴 CAN 等待 / 夹爪 原生 CAN 等待"
+      ],
+      "had_live_feedback": false,
+      "preview_tx_packets": 0,
+      "transport": {
+        "device": "PiPER native",
+        "transport": "CAN",
+        "width_unit": "mm"
+      },
+      "full_predictions": 0,
+      "usb_position_writes": 0,
+      "jaw_feedback_mm": null,
+      "closed_as_preview": true,
+      "control": {
+        "mode": "ode_stream_mm",
+        "startup": "onsite_enabled_feedback"
+      }
+    }
+  },
+  "passive_can": {
+    "seconds": 2,
+    "rx_delta": 0,
+    "tx_delta": 0,
+    "ids": {}
+  },
+  "unchanged_other_profiles": 9,
+  "weights": {
+    "B3-Drawer-C10-20261210": "0513047b50378ea0c867502542350a1222c15f896d9ccf0afdc1658a75aed40a",
+    "B3-Drawer-D10-20261210": "8bac74cf74bcd1d9b96c8db9c24150b3a39a6d5f030f5a35bc8a654d95d8eddf"
+  },
+  "installed": {
+    "verified-B3-Drawer-C10-20261210.json": "8619a921137c4d607df07907717fbeacf57b689d7a18185d4a659ff540ca8065",
+    "verified-B3-Drawer-D10-20261210.json": "71d6a8c299fab6b1bd8366ad379c706ce93aa648e1cb52c4948cd60f13a6fd5d",
+    "profiles.json": "32507c3f02438ac5282f5fda54868f53c86dbe71c7aa0252da4009deed2501b6"
+  }
+}
