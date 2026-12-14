@@ -1,0 +1,102 @@
+"""Read-only probe of the actual desktop's guard-preview process. Never request execution."""
+import json
+import os
+from pathlib import Path
+import socket
+import subprocess
+import sys
+import time
+
+
+def packets(name):
+    return int(Path(f"/sys/class/net/can0/statistics/{name}_packets").read_text())
+
+
+def probe(station,key):
+    sdk=(station/"sdk_python").read_text().strip()
+    a,b=socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
+    tx,rx=packets("tx"),packets("rx")
+    process=subprocess.Popen([sdk,"-B",str(station/"runner.py"),"guard-preview",str(b.fileno()),key],
+                             pass_fds=(b.fileno(),),stdout=subprocess.DEVNULL,stderr=subprocess.PIPE)
+    b.close()
+    rows=[]
+    directory=None
+    logged=None
+    try:
+        a.settimeout(.3)
+        end=time.monotonic()+36
+        beat=time.monotonic()
+        while time.monotonic()<end:
+            if time.monotonic()>=beat:
+                a.sendall(b'{"op":"beat"}')
+                beat=time.monotonic()+.25
+            try:
+                packet=a.recv(65536)
+            except socket.timeout:
+                continue
+            if not packet:
+                break
+            row=json.loads(packet)
+            rows.append(row)
+            assert not row.get("active")
+            if "capture_dir" in row:
+                directory=station.parent/"policy_runs"/row["capture_dir"]
+            if "log" in row:
+                logged=station.parent/"policy_runs"/row["log"]
+            if (row.get("done") or row.get("error") or sum(r.get("pred") is not None for r in rows)>=56
+                    or sum("等待同期" in r.get("text","") for r in rows)>=16):
+                break
+        if process.poll() is None:
+            try:
+                a.sendall(b'{"op":"close"}')
+            except BrokenPipeError:
+                pass
+            process.wait(12)
+    finally:
+        a.close()
+        if process.poll() is None:
+            process.terminate()
+            process.wait(8)
+    status=[r.get("error") or r.get("text") for r in rows if r.get("error") or r.get("text")][-4:]
+    assert logged and logged.exists(), (status,process.stderr.read()[-500:])
+    events=[json.loads(x) for x in logged.read_bytes().splitlines()]
+    assert events[0]["event"]=="preview" and events[-1]["outcome"]=="preview"
+    assert not any(e.get("sent_ids") or e["event"] in ("start","start_clicked","target_fault") for e in events)
+    assert events[0]["gripper_transport"]["opcode"]=="0x17"
+    assert events[0]["policy"]==json.loads((station/'profiles.json').read_bytes())[key]
+    assert events[0]["policy"]["obs55_reacquire"]
+    assert events[0]["gripper_control"]['open_mm']==55 and events[0]["gripper_control"]['close_mm']==12
+    assert directory and (directory/"preview.jpg").is_file()
+    assert not any(e.get("sent") or e.get("pika_write_sent") or e.get("active") for e in events)
+    path = directory/"inputs.jsonl"
+    inputs = [json.loads(line) for line in path.read_bytes().splitlines()] if path.exists() else []
+    assert all(r['mode_at_query']=='preview' for r in inputs)
+    full = [r for r in inputs if r['plan']['ready']]
+    delays = []
+    histories = []
+    for r in full:
+        plan=r['plan']
+        assert len(r['window'])==8 and len(plan['prior_close_features'])==4
+        assert r['p'][6]==(12 if plan['jaw_intent'] in ('CLOSE','HOLD') else 55)
+        assert plan['policy_stage'] in ('J35','post')
+        delays.append((r['predicted_ns']-r['stamp'])/1e6)
+        histories.append(plan['prior_steps'])
+    import statistics
+    delays.sort()
+    return dict(stages={s:sum(r["plan"]["policy_stage"]==s for r in full) for s in ("J35","post")},
+                by_width={k:sum(r["p"][6]==k for r in full) for k in (12,55)},profile=key,verified_windows=len(full),replans=sum(r['plan']['recomputed'] for r in full),
+                missing_state_windows=sum(bool(r['plan']['missing_state_indices']) for r in full),
+                max_past_steps=max(histories,default=0),exec_events=0,
+                median_ms=round(statistics.median(delays),2) if delays else None,
+                p95_ms=round(delays[int((len(delays)-1)*.95)],2) if delays else None,preview_image=True,status=status,
+                live_prediction=any(r.get("pred") is not None for r in rows),rx=packets("rx")-rx,tx=packets("tx")-tx,
+                transport=events[0]["gripper_transport"],full_predictions=sum(x.get("full",False) and x.get("event")=="prediction" for x in events),
+                usb_position_writes=sum(bool(x.get("pika_write_sent")) for x in events),
+                binary=events[0]["gripper_control"],closed_as_preview=True,log=logged.name)
+
+
+if __name__=="__main__":
+    station,work=map(Path,sys.argv[1:3])
+    result=probe(station,"B3-Drawer-J35-OBS55-P0-E03-12-20261214")
+    (work/"preview.json").write_text(json.dumps(result,ensure_ascii=False,indent=2)+"\n")
+    print(json.dumps(result,ensure_ascii=False),flush=True)
