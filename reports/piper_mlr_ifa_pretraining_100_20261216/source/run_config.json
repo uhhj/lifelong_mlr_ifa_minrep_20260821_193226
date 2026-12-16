@@ -1,0 +1,279 @@
+{
+  "defaults": [
+    "_self_",
+    {
+      "data": "default"
+    },
+    {
+      "policy": "complete_policy"
+    },
+    {
+      "train": "default"
+    },
+    {
+      "eval": "default"
+    },
+    {
+      "lifelong": "mlr"
+    },
+    {
+      "test": null
+    }
+  ],
+  "hydra": {
+    "run": {
+      "dir": "."
+    }
+  },
+  "seed": 42,
+  "use_wandb": false,
+  "wandb_project": "lifelong learning",
+  "folder": null,
+  "bddl_folder": null,
+  "init_states_folder": null,
+  "load_previous_model": false,
+  "device": "cuda",
+  "task_embedding_format": "clip",
+  "task_embedding_one_hot_offset": 1,
+  "pretrain": false,
+  "pretrain_model_path": "",
+  "benchmark_name": "PiPER",
+  "training": true,
+  "train": {
+    "n_epochs": 100,
+    "batch_size": 10,
+    "num_workers": 8,
+    "grad_clip": 100.0,
+    "loss_scale": 1.0,
+    "resume": false,
+    "resume_path": "",
+    "debug": false,
+    "use_augmentation": true,
+    "defaults": [
+      {
+        "optimizer@optimizer": "adam_w.yaml"
+      },
+      {
+        "scheduler@scheduler": "cosine_annealing.yaml"
+      }
+    ],
+    "optimizer": {
+      "name": "torch.optim.AdamW",
+      "kwargs": {
+        "lr": 0.0001,
+        "betas": [
+          0.9,
+          0.999
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.1
+      }
+    },
+    "scheduler": {
+      "name": "torch.optim.lr_scheduler.LambdaLR",
+      "kwargs": {
+        "warmup_steps": 500,
+        "last_epoch": -1
+      }
+    }
+  },
+  "policy": {
+    "policy_type": "CompletePolicy",
+    "extra_num_layers": 0,
+    "extra_hidden_size": 128,
+    "embed_size": 512,
+    "transformer_num_layers": 6,
+    "transformer_num_heads": 8,
+    "transformer_head_output_size": 64,
+    "transformer_mlp_hidden_size": 256,
+    "transformer_dropout": 0.15,
+    "transformer_max_seq_len": 8,
+    "film_hidden_size": 512,
+    "num_tasks": 3,
+    "max_seq_len": 8,
+    "num_gmm_modes": 5,
+    "use_vision": true,
+    "use_language": true,
+    "use_state": true,
+    "defaults": [
+      {
+        "data_augmentation@color_aug": "batch_wise_img_color_jitter_group_aug_tail.yaml"
+      },
+      {
+        "data_augmentation@translation_aug": "affine_aug.yaml"
+      },
+      {
+        "data_augmentation@erase_aug": "erase_aug.yaml"
+      },
+      {
+        "image_encoder": "clip_vision_encoder.yaml"
+      },
+      {
+        "language_encoder": "clip_text_encoder.yaml"
+      },
+      {
+        "position_encoding@temporal_position_encoding": "sinusoidal_position_encoding.yaml"
+      },
+      {
+        "policy_head": "time_gmm_head.yaml"
+      }
+    ],
+    "rank": 8,
+    "alpha": 8
+  },
+  "data": {
+    "data_modality": [
+      "image",
+      "proprio"
+    ],
+    "seq_len": 8,
+    "demo_limit": 50,
+    "frame_stack": 1,
+    "use_eye_in_hand": true,
+    "use_gripper": true,
+    "use_joint": true,
+    "use_ee": false,
+    "max_word_len": 25,
+    "state_dim": null,
+    "num_kp": 64,
+    "img_h": 128,
+    "img_w": 128,
+    "task_group_size": 1,
+    "task_order_index": 0,
+    "shuffle_task": false,
+    "obs": {
+      "modality": {
+        "rgb": [
+          "agentview_rgb",
+          "eye_in_hand_rgb"
+        ],
+        "depth": [],
+        "low_dim": [
+          "gripper_states",
+          "joint_states"
+        ]
+      }
+    },
+    "obs_key_mapping": {
+      "agentview_rgb": "agentview_image",
+      "eye_in_hand_rgb": "robot0_eye_in_hand_image",
+      "gripper_states": "robot0_gripper_qpos",
+      "joint_states": "robot0_joint_pos"
+    },
+    "affine_translate": 4,
+    "action_scale": 1.0,
+    "train_dataset_ratio": 0.8
+  },
+  "lifelong": {
+    "algo": "Multitask",
+    "eval_in_train": false
+  },
+  "augmentation": [
+    {
+      "_target_": "BatchWiseImgColorJitterAug",
+      "network": "BatchWiseImgColorJitterAug",
+      "prob": 0.9,
+      "network_kwargs": {
+        "brightness": 0.3,
+        "contrast": 0.3,
+        "saturation": 0.3,
+        "hue": 0.3
+      }
+    },
+    {
+      "_target_": "RandomAffineAug",
+      "network": "RandomAffineAug",
+      "prob": 0.6,
+      "network_kwargs": {
+        "degrees": 15,
+        "translate": 0.1
+      }
+    },
+    {
+      "_target_": "RandomErasingAug",
+      "network": "RandomErasingAug",
+      "prob": 0.1,
+      "network_kwargs": {
+        "scale": [
+          0.02,
+          0.33
+        ],
+        "ratio": [
+          0.3,
+          3.3
+        ]
+      }
+    }
+  ],
+  "aug": true,
+  "input": {
+    "names": [
+      "B1",
+      "I1",
+      "B3"
+    ],
+    "commands": [
+      "pick up the wooden block and place it in the blue dish on the left",
+      "pick up the wooden block and place it in the pink dish in the middle",
+      "pull the drawer open by its handle"
+    ],
+    "views": [
+      "overhead",
+      "wrist"
+    ],
+    "index": "1bb765a4a2b8a8446b462ceae905b7c69a0605f85cce2381506257321fc92caa",
+    "fields": [
+      "joints_rad",
+      "gripper_mm"
+    ],
+    "initialization": "CLIP ViT-B/16 base only + new rank-8 updates",
+    "source": {
+      "upstream/train/default.yaml": "18b2bde1b93ad205917e6d64cfbe2361efdca390",
+      "upstream/config_pretrain.yaml": "2a65cd3a1f74248e48c0530e3dee484267c70be0",
+      "upstream/train/optimizer/adam_w.yaml": "014e6721f616707bf31e75c0e151f55330eb3c81",
+      "upstream/train/scheduler/cosine_annealing.yaml": "d06347b15e067cdcf0980115c9cf5c6edba32545",
+      "upstream/policy/Tail_policy.yaml": "f260eabf58ab81f2b49b9b3aa7b06208de5beeb1",
+      "upstream/data/default.yaml": "3629747d862587ea1b10d8bbb495e266a2f41d42",
+      "upstream/lifelong/multitaskpretraining.yaml": "60c282981adcd350374fa7d4ec38c804b8478609",
+      "upstream/policy/complete_policy.yaml": "38005e86e96632e4a51dc1f1a5c8d55016ba7394",
+      "upstream/policy/data_augmentation/batch_wise_img_color_jitter_group_aug_tail.yaml": "87a9f20fbb77a1075b0a915ea6aa79c07c4e4925",
+      "upstream/policy/data_augmentation/affine_aug.yaml": "06a4ddb87719fbb22d83d67a1f3cd9a04a2ca141",
+      "upstream/policy/data_augmentation/erase_aug.yaml": "9701945d82e0ae7fddee909fc54cb114d50ccd60",
+      "upstream/policy/image_encoder/clip_vision_encoder.yaml": "c17e4ddbd544688551bb29fe1cb34e158d501e4e"
+    },
+    "steps": "linear schedule stepped per optimizer update",
+    "validation": "no in-training selection or early stop",
+    "observation": "raw joint angles in rad, gripper in metres",
+    "action": "current command - observation in rad,mm divided by training-set absolute per-axis maximum",
+    "readout": "last time, first modality (upstream)",
+    "batch": "global batch 10, no accumulation, one GPU",
+    "precision": "bfloat16 autocast, fp32 mixture and optimizer",
+    "action_units": [
+      0.09435249865055084,
+      0.15222764015197754,
+      0.12163197994232178,
+      0.18505728244781494,
+      0.16905266046524048,
+      0.1016654297709465,
+      78.39999389648438
+    ]
+  },
+  "implementation": {
+    "gpu_usage.py": "4baa329772dccf792c7f7def409d641f5748b0b2bd2fed6207bfac038a3be47c",
+    "build.py": "b1fa8e7a7794741e1ee81534b7ef3a86a6ff0ef7ba7a727140f70c811bf770b6",
+    "frozen.py": "4165df5b0705f7ed185c3b355be378e6e9a5296be988c4cd9f13f6101a05601a",
+    "pretrain.py": "3c6e8dad10396b2f03debb8082d77226e110f6059317ae9a16aae2a27de4217e",
+    "samples.py": "be75e3a57b3577d9c19b1bf143e0da235c9df83283ede8ccf20018ac8361d8dd",
+    "repo_parts.py": "cf7a8aa83599f82a87bc2614c2eafef517aed138700139103f54b8da492a8ca7",
+    "prepare.py": "f0ed50c5aa1c7d79ec9a4a60fb350fa67c8c230c3f472f85d3ba41b538f2d1aa",
+    "check_clip.py": "5aa08551acb25cf76faf50e72cf8a80bbfc68002a6e851381de560222b47e14f",
+    "learn.py": "e1adac088c471fce60e5c2b94e7af51b108551cb029c1504add6c1e9f3d58cbc",
+    "inputs.py": "fbdfa88c7a4e8fdf333a84cce150bdeb8a0347e35af6d2f9b0b9ec5e094f6bcc",
+    "pi_policy.py": "3bedde36fdd1500399db67f56cf6098e15935f5ad0726a328256db5ec067190c"
+  },
+  "clip_sha": "ca514d07897ece5d0fc7ea215b729f34bb82b1858c5ef329aa53eec1e413c577",
+  "index_sha": "950ce3f7d753dd771ebb996889de83baa871ab3917a91ca643ef02e2762459be",
+  "source_pins": "6b06377e909504c7818ca4e1973cf788f4f85002f6f72b01b5f92fa4e76f1ed1",
+  "steps_per_epoch": 2696,
+  "total_steps": 269600
+}
