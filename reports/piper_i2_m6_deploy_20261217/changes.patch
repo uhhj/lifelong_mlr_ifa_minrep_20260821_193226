@@ -1,0 +1,80 @@
+--- a/runner.py
++++ b/runner.py
+@@ -98,4 +98,7 @@
+ def load_policy(profile):
+     if profile.get('predictor') == 'i2_wrist':
++        if 'field_m6' in profile:
++            from i2_m6 import M6Predictor
++            return M6Predictor(profile)
+         if 'field_m5' in profile:
+             from i2_m5 import M5Predictor
+@@ -360,4 +363,6 @@
+                 if 'm5_weight' in model.trace:
+                     refs['i1_plan']['m5_weight']=model.trace['m5_weight']
++                if 'm6_stage' in model.trace:
++                    refs['i1_plan']['m6_stage']=model.trace['m6_stage']
+             if "gripper_feedback" in query:
+                 refs["gripper_at_image"] = query["gripper_feedback"]
+@@ -416,4 +421,10 @@
+                               if self.native_i1 and not self.i1_pika_usb17 else None)
+         self.i1_pika_goal_mm = None
++        self.m6 = None
++        if self.i1_pika_usb17 and 'field_m6' in profile:
++            import i2_m6_motion
++            self.m6=i2_m6_motion
++            self.m6_preview=None
++            self.cube_mm=profile['field_m6']['cube_mm']
+         self.m5_open = None
+         if self.i1_pika_usb17 and 'field_m5' in profile:
+@@ -583,4 +594,8 @@
+         if not self.state.active and self.i1_pika_usb17 and self.profile.get('predictor') == 'mlr_ifa10':
+             row['pika_target_mm'] = pika_binary_goal(self.profile, msg['p'][6], msg['q'][6])
++        if self.m6 and not self.state.active:
++            self.m6_preview=self.m6.split_goal(pika_binary_goal(self.profile,msg['p'][6],msg['q'][6]),
++                                              self.m6_preview,msg['i1_plan']['m6_stage'],self.cube_mm)
++            row['pika_target_mm']=self.m6_preview
+         if self.native_binary and not self.state.active:
+             row["native_can_requested_mm"] = native_binary_goal(self.native_binary, msg["p"][6], msg["q"][6])
+@@ -655,7 +670,11 @@
+                 if self.m5_open is not None:
+                     target = self.m5_blend(request, reference, target, msg['i1_plan']['m5_weight'])
++                if self.m6:
++                    target=self.m6.coordinated(reference,target,msg['q'],request,msg['i1_plan']['m5_weight'])
+                 if self.six: target.append(measured[6])
+                 if self.i1_pika_usb17:
+                     goal = pika_binary_goal(self.profile, request[6], measured[6])
++                    if self.m6:
++                        goal=self.m6.split_goal(goal,self.i1_pika_goal_mm,msg['i1_plan']['m6_stage'],self.cube_mm)
+                     if self.profile.get('gripper_close_below_feedback'):
+                         row['pika_decision_feedback_mm'] = measured[6]
+@@ -937,4 +956,6 @@
+                                            'open_mm': pika_open_mm(profile), 'midpoint_mm': I1_PIKA_MIDPOINT_MM,
+                                            'enable': 'onsite_confirmation'})
++            if 'field_m6' in profile:
++                header['gripper_control'].update(mode='phase_position',cube_mm=profile['field_m6']['cube_mm'])
+             if profile.get('gripper_close_below_feedback'):
+                 header['gripper_control']['mode'] = 'binary_below_threshold_and_feedback'
+@@ -1110,7 +1131,12 @@
+                                 display["channels"] += f"　原生 CAN 两档目标 {goal_mm:g} mm"
+                             if i1_pika_usb17:
+-                                display['channels'] += f'　Pika 0x17 · {pika_close_mm(profile):g}/{pika_open_mm(profile):g} mm'
++                                if session.m6:
++                                    display['channels'] += '　Pika 0x17 · 把手5 / 木块30 / 开55 mm'
++                                    if prediction_row and 'pika_target_mm' in prediction_row:
++                                        display['pred']=[*msg['p'][:6],prediction_row['pika_target_mm']]
++                                else:
++                                    display['channels'] += f'　Pika 0x17 · {pika_close_mm(profile):g}/{pika_open_mm(profile):g} mm'
+                                 if prediction_row and 'pika_target_mm' in prediction_row:
+-                                    display['channels'] += f" · 两档目标 {prediction_row['pika_target_mm']:g} mm"
++                                    display['channels'] += f" · {'目标' if session.m6 else '两档目标'} {prediction_row['pika_target_mm']:g} mm"
+                             if session.six:
+                                 display["channels"] += ("　实体 Pika 0x17 · 41/66 mm" if session.binary_active
+--- a/desktop.py
++++ b/desktop.py
+@@ -122,4 +122,6 @@
+             transport = (f'六轴 CAN · Pika USB 0x17 · {pika_close_mm(self.profile):g} mm 收爪 / {pika_open_mm(self.profile):g} mm 张开'
+                          if self.profile.get('gripper_transport') == 'pika_usb17' else '六轴和原生夹爪 CAN · 连续开度')
++            if 'field_m6' in self.profile:
++                transport='六轴 CAN · Pika USB 0x17 · 把手 5 mm / 木块 30 mm / 55 mm 张开'
+             if self.profile.get('native_gripper_binary'):
+                 mapping = self.profile['native_gripper_binary']
