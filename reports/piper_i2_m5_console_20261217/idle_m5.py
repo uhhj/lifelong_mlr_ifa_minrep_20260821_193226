@@ -1,0 +1,40 @@
+"""Exercise task selection only. No devices are opened."""
+import sys, json
+import tkinter as tk
+from pathlib import Path
+from stage_m5 import KEY, OLD
+def verify(folder,show):
+    sys.path.insert(0,str(folder))
+    from desktop import Console
+    import catalog
+    assert catalog.HERE==folder
+    root=tk.Tk()
+    root.withdraw()
+    ui=Console(root)
+    for key in (OLD,KEY):
+        p=ui.profiles[key]
+        ui.task.set(p['task']+' '+p['label'])
+        assert ui.task.get() in ui.task['values']
+        ui.choose_task()
+        ui.model.set('ODE')
+        ui.choose_model()
+        assert p['version'] in ui.version['values']
+        ui.version.set(p['version'])
+        ui.selected()
+        root.update_idletasks()
+        assert ui.verified and ui.key==key and ui.mode=='idle' and ui.link is None and ui.proc is None
+        assert all(v in ui.detail.get() for v in ['0x17','5 mm 收爪','55 mm 张开',p['sha256'][:12]])
+        assert not catalog.outside_start([0.]*7,p)
+        assert '参考' in ui.table.heading('range')['text']
+        assert str(ui.buttons['preview']['state'])=='normal'
+        assert str(ui.buttons['start']['state'])=='disabled'
+    assert ui.profiles[KEY]['duration']==23 and '23.0 秒' in ui.detail.get()
+    print(json.dumps(dict(task=ui.task.get(),key=ui.key,version=ui.version.get(),detail=ui.detail.get(),
+          count=len(ui.profiles),verified=ui.verified,mode=ui.mode),ensure_ascii=False),flush=True)
+    if show:
+        root.deiconify()
+        root.mainloop()
+    else:
+        root.destroy()
+if __name__=='__main__':
+    verify(Path(sys.argv[1]).resolve(),'--idle' in sys.argv)

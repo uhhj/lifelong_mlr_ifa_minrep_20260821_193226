@@ -1,0 +1,55 @@
+--- a/runner.py
++++ b/runner.py
+@@ -98,4 +98,7 @@
+ def load_policy(profile):
+     if profile.get('predictor') == 'i2_wrist':
++        if 'field_m5' in profile:
++            from i2_m5 import M5Predictor
++            return M5Predictor(profile)
+         if 'release_m4' in profile:
+             from i2_release_m4 import M4Predictor
+@@ -355,4 +358,6 @@
+                 refs['i1_plan'] = {k: model.trace.get(k) for k in
+                                    ('chunk_stamp', 'offset', 'advance', 'recomputed', 'solve_reason')}
++                if 'm5_weight' in model.trace:
++                    refs['i1_plan']['m5_weight']=model.trace['m5_weight']
+             if "gripper_feedback" in query:
+                 refs["gripper_at_image"] = query["gripper_feedback"]
+@@ -411,4 +416,9 @@
+                               if self.native_i1 and not self.i1_pika_usb17 else None)
+         self.i1_pika_goal_mm = None
++        self.m5_open = None
++        if self.i1_pika_usb17 and 'field_m5' in profile:
++            from i2_m5_motion import OpenObserver,blend_target
++            self.m5_open = OpenObserver()
++            self.m5_blend = blend_target
+         self.bound_target = bounded_target
+         if self.native_i1:
+@@ -505,4 +515,6 @@
+             if self.i1_pika_usb17:
+                 self.i1_pika_goal_mm = None
++                if self.m5_open is not None:
++                    self.m5_open = type(self.m5_open)()
+                 self.gripper.enable()
+             self.arm.start_joint_mode()
+@@ -641,4 +653,6 @@
+                                         b3_tracking=self.b3_tracking, reductions=reductions,
+                                         arm_only=(self.aligned_b1 or self.six or self.i1_pika_usb17))
++                if self.m5_open is not None:
++                    target = self.m5_blend(request, reference, target, msg['i1_plan']['m5_weight'])
+                 if self.six: target.append(measured[6])
+                 if self.i1_pika_usb17:
+@@ -684,5 +698,12 @@
+                 if self.i1_pika_usb17:
+                     written = None
+-                    if goal != self.i1_pika_goal_mm:
++                    send_goal = goal != self.i1_pika_goal_mm
++                    if self.m5_open is not None:
++                        sample = msg['gripper_at_image']
++                        event = self.m5_open.update(dispatch['send_started_ns']/NS, goal, sample['stamp_ns'],
++                                                    msg['q'][6], sample['current_ma'], sample['status'])
++                        row['m5_open_event'] = event[0] if event else None
++                        send_goal = send_goal or event is not None
++                    if send_goal:
+                         try:
+                             written = self.gripper.move(goal)
