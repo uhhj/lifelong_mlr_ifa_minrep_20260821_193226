@@ -1,0 +1,33 @@
+--- a/runner.py
++++ b/runner.py
+@@ -97,4 +97,7 @@
+ 
+ def load_policy(profile):
++    if 'incremental_i2' in profile:
++        from i2_incremental import I2Incremental
++        return I2Incremental(profile)
+     if profile.get('predictor') == 'i2_wrist':
+         if 'field_m7' in profile:
+@@ -431,5 +434,5 @@
+             self.cube_mm=profile['field_m6']['cube_mm']
+         self.m5_open = None
+-        if self.i1_pika_usb17 and 'field_m5' in profile:
++        if self.i1_pika_usb17 and ('field_m5' in profile or 'incremental_i2' in profile):
+             from i2_m5_motion import OpenObserver,blend_target
+             self.m5_open = OpenObserver()
+@@ -844,5 +847,5 @@
+                   (profile['task'] in ('I1', 'B3', 'I2') or task == 'B1-Train50-D25-20261209'))
+     pretrain = (profile.get('predictor') == 'mlr_ifa10' and profile['family'] == 'MLR+IFA'
+-                and profile['task'] in ('B1','I1','B3') and i1_pika_usb17)
++                and (profile['task'] in ('B1','I1','B3') or 'incremental_i2' in profile) and i1_pika_usb17)
+     if native_i1 and (not (legacy_ode or pretrain) or evidence.get('native_can_offline_verified') is not True):
+         raise ValueError('当前策略尚未完成离线回放核验')
+--- a/desktop.py
++++ b/desktop.py
+@@ -128,4 +128,6 @@
+                 transport = f"六轴和原生夹爪 CAN · 收 {mapping['close_mm']:g} mm / 开 {mapping['open_mm']:g} mm"
+             name = f"MLR+IFA E{self.profile['epoch']}" if self.profile.get('predictor') == 'mlr_ifa10' else 'EMA'
++            if 'incremental_i2' in self.profile:
++                name=f"E10 → I2 增量第 {self.profile['epoch']} 轮"
+             self.detail.set(f"{transport} · {self.profile['duration']:.1f} 秒 · {name} {self.profile['sha256'][:12]}")
+         elif self.profile.get("physical_binary17") is True:
