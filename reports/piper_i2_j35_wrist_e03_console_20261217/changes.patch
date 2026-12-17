@@ -1,0 +1,56 @@
+--- a/runner.py
++++ b/runner.py
+@@ -98,2 +98,5 @@
+ def load_policy(profile):
++    if profile.get('predictor') == 'i2_wrist':
++        from i2_wrist_policy import I2Predictor
++        return I2Predictor(profile)
+     if profile.get('predictor') == 'mlr_ifa10':
+@@ -764,3 +767,3 @@
+         env["OPENBLAS_NUM_THREADS"] = "1"
+-    if (task == "B1-Train50-D25-20261209" or PROFILES.get(task, {}).get("task") == "B3"
++    if (task == "B1-Train50-D25-20261209" or PROFILES.get(task, {}).get("task") in ("B3", "I2")
+             or PROFILES.get(task, {}).get("predictor") == "mlr_ifa10") and env.get("PYTHONPATH"):
+@@ -788,3 +791,3 @@
+     legacy_ode = (profile['family'] == 'ODE' and
+-                  (profile['task'] in ('I1', 'B3') or task == 'B1-Train50-D25-20261209'))
++                  (profile['task'] in ('I1', 'B3', 'I2') or task == 'B1-Train50-D25-20261209'))
+     pretrain = (profile.get('predictor') == 'mlr_ifa10' and profile['family'] == 'MLR+IFA'
+@@ -993,3 +996,3 @@
+                         query=dict(q=q,feedback_ns=feedback_ns,mode_at_query="execute" if state.active else "preview")
+-                        if q is not None and profile.get("predictor") in ("b3_state5", "mlr_ifa10"):
++                        if q is not None and profile.get("predictor") in ("b3_state5", "mlr_ifa10", "i2_wrist"):
+                             samples = [state.observation_sample(t) for t in msg["window_stamps"][:-1]]
+--- a/catalog.py
++++ b/catalog.py
+@@ -28,3 +28,3 @@
+         return ['缺少有效的七维反馈']
+-    if profile.get('task') == 'B3' and 'start_range' not in profile:
++    if profile.get('task') in ('B3', 'I2') and 'start_range' not in profile:
+         return []  # New B3 recordings are shown for reference only.
+--- a/desktop.py
++++ b/desktop.py
+@@ -108,3 +108,3 @@
+         self.profile=self.profiles[self.key]
+-        drawer = self.profile.get('task') == 'B3'
++        drawer = self.profile.get('task') in ('B3', 'I2')
+         title = ('PiPER 策略测试台 · CAN 六轴 / 原生 CAN 夹爪' if self.profile.get('gripper_transport') == 'piper_native_can' else
+--- a/joint_control_window.py
++++ b/joint_control_window.py
+@@ -4,2 +4,3 @@
+ from scripts.b3_start_pose import B3_DENSE_START_MDEG
++from scripts.i2_start_pose import I2_DENSE_START_MDEG
+ #!/usr/bin/env python3
+@@ -113,2 +114,6 @@
+ 
++        self.i2_start_button = QPushButton("I2 密集起姿复位 (1%)", self)
++        self.i2_start_button.clicked.connect(self.move_to_i2_start)
++        button_layout.addWidget(self.i2_start_button, 5, 0)
++
+         # 将按钮布局添加到主布局的底部
+@@ -235,2 +240,5 @@
+ 
++    def move_to_i2_start(self):
++        self.move_to_start(I2_DENSE_START_MDEG, "I2 密集起姿")
++
+     def move_to_start(self, joints_mdeg, name):
