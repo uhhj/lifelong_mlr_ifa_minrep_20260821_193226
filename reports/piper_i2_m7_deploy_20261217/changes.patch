@@ -1,0 +1,10 @@
+--- a/runner.py
++++ b/runner.py
+@@ -98,4 +98,7 @@
+ def load_policy(profile):
+     if profile.get('predictor') == 'i2_wrist':
++        if 'field_m7' in profile:
++            from i2_m7 import M7Predictor
++            return M7Predictor(profile)
+         if 'field_m6' in profile:
+             from i2_m6 import M6Predictor

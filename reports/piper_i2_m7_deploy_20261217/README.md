@@ -1,0 +1,15 @@
+# I2 M7 console deployment · 2026-12-17
+
+M7 is installed in the ODE menu together with M6. All 39 prior registry entries were compared and retained. The only shared runner change routes the new profile to M7Predictor. The original runner and registry have a local backup. The console alone was closed normally and reopened idle with M7 selected. Joint Control and the manual interface remained open.
+
+The [offline experiment](../piper_i2_m7_offline_20261217/) supplies epoch 13 and a local reference. M6 remains responsible for the original arm prefix, grasp intent, gripper dispatch, and release timing. The first cube close to open command transition starts the post-release history. The six-axis blend follows measured opening on subsequent replans. An empty pickup can also reach that transition. It does not establish successful placement. The nominal execution duration remains 30 seconds. Pika USB 0x17 uses 5 mm for the handle, 30 mm for the cube and 55 mm to open. No execution restrictions or motor settings changed.
+
+## Read-only verification
+
+- 9 archive replays covered 5,506 steps and matched the 3,827 prefix predictions. Mocked dispatch matched every recorded gripper target and 71 writes. Each single-step arm comparison uses the recorded previous command and feedback. No hardware commands were sent. The mock comparison uses single-example inference on both sides to avoid batch-related numeric differences.
+- The preview pass over 8 held demonstrations used 424 stride-eight windows. Six reached the arm tail. Ranks 62 and 9 did not predict a 30 mm command on this sparse schedule. The inherited cube locator issued a missing-feature warning and used its existing fallback. All returned actions were finite.
+- Inference completion supplies the elapsed time available at prediction. An archived prediction timestamp approximates this point in replay. Compared with using the later dispatch time, the largest nominal one-step endpoint discrepancy was 2.39 mm. Using image timestamps gave 6.17 mm. This check measures timing sensitivity on the archived states.
+- Live preview produced 359 complete M7 predictions. Two cameras, six joint readings and a Pika width near 5.03 mm were present. There were no missing state windows, no execution events, no CAN transmissions and no USB position writes. Predicted open targets were not sent.
+- The slave reported 0x0001010001000000. The existing mode check requires the first four bytes to be 01 00 01 00 and the last two to be zero. There were zero start-ready samples. No mode change, enable, reset or movement was requested. No M7 physical success is claimed.
+
+Run python -B review.py for the local arithmetic check. The other scripts require the private station layout, original model artifacts and archives on rlmi. stage7.py prepares a separate sibling, gpu7.py validates it, install7.py installs it, preview7.py drives only the read-only preview, and panel7.py tests model selection. No weights, demonstrations, private recordings are included.
