@@ -1,0 +1,133 @@
+{
+ "time": "2026年 12月 17日 星期四 12:57:31 CST\n",
+ "status": {
+  "0x2a1": [
+   [
+    "0000000000000000",
+    401
+   ]
+  ],
+  "0x2a5": [
+   [
+    "00000660fffff87b",
+    400
+   ]
+  ],
+  "0x2a6": [
+   [
+    "fffffce400000222",
+    400
+   ]
+  ],
+  "0x2a7": [
+   [
+    "000078ddfffff892",
+    400
+   ]
+  ],
+  "0x261": [
+   [
+    64,
+    40
+   ]
+  ],
+  "0x266": [
+   [
+    64,
+    40
+   ]
+  ],
+  "0x265": [
+   [
+    64,
+    40
+   ]
+  ],
+  "0x264": [
+   [
+    64,
+    40
+   ]
+  ],
+  "0x263": [
+   [
+    64,
+    40
+   ]
+  ],
+  "0x262": [
+   [
+    64,
+    40
+   ]
+  ]
+ },
+ "counts": [
+  4678,
+  0,
+  0,
+  0
+ ],
+ "q": [
+  0.028483773392547457,
+  -0.03359758810089084,
+  -0.013892820845874863,
+  0.00952949771588904,
+  0.5400223238595655,
+  -0.033196162372932145,
+  52.53268772087506
+ ],
+ "checks": [
+  "    def mode_ok(self):",
+  "        if not self.status: return False",
+  "        data = self.status[1]",
+  "        return data[:4] == bytes((1,0,1,0)) and data[6:8] == bytes(2)",
+  "",
+  "    def ready(self, now, *, check_gripper_status=True):",
+  "        if now-self.last_other < NS:",
+  "            raise ValueError(\"有其他控制源，或独立接线观察时间不足 1 秒\")",
+  "        if not self.status or not 0<=now-self.status[0]<=150_000_000:",
+  "            raise ValueError(\"缺少新鲜的从臂状态帧\")",
+  "        if not self.mode_ok():",
+  "            raise ValueError(\"从臂未就绪，状态 0x\"+self.status[1].hex()+\"；请现场检查故障、控制模式和使能\")",
+  "        if any(cid not in self.drives or self.drives[cid][1]!=0x40 or",
+  "               not 0<=now-self.drives[cid][0]<=500_000_000 for cid in DRIVES):",
+  "            raise ValueError(\"六轴驱动反馈未就绪，请现场核对使能和故障\")",
+  "        allowed = (0,) if self.passive_fingers else ((0x40,) if self.active else (0,0x40))",
+  "        if self.observation(now) is None or (check_gripper_status and self.widths[-1][2] not in allowed):"
+ ],
+ "paths": [
+  [
+   441,
+   "        self.state.ready(now)"
+  ],
+  [
+   468,
+   "        self.state.ready(now)"
+  ],
+  [
+   483,
+   "        self.state.ready(now)"
+  ],
+  [
+   499,
+   "            self.arm.start_joint_mode()"
+  ],
+  [
+   510,
+   "                self.arm.start_joint_mode()"
+  ],
+  [
+   538,
+   "        self.arm.start_joint_mode()"
+  ],
+  [
+   583,
+   "                    self.arm.start_joint_mode()"
+  ],
+  [
+   1067,
+   "                                    state.ready(now)"
+  ]
+ ]
+}
