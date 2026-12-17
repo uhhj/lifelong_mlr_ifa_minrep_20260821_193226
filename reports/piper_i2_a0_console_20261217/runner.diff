@@ -1,0 +1,10 @@
+--- a/runner.py
++++ b/runner.py
+@@ -98,4 +98,7 @@
+ def load_policy(profile):
+     if profile.get('predictor') == 'i2_wrist':
++        if 'aligned_a0' in profile:
++            from i2_aligned_a0 import AlignedPredictor
++            return AlignedPredictor(profile)
+         from i2_wrist_policy import I2Predictor
+         return I2Predictor(profile)
