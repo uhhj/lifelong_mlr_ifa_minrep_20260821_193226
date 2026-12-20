@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I2 · 八轮对照回放</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f5f0;color:#202e2c;margin:0;font:15px/1.63 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1240px;margin:auto;padding:26px 32px 48px}
+header,.line,.tag,.pair,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #bdc9c5;padding-bottom:16px}.sub{font-size:12px;color:#53645f;letter-spacing:.065em}h1,h2,h3,p{margin:0}h1{font-size:28px;letter-spacing:-.04em}h2{font-size:20px}h3{font-size:15px}.title{font-weight:700;color:#086d61}.flag{color:#155a4f;border:1px solid #a0bdb5;padding:4px 11px;border-radius:40px;font-size:12px}article,aside,.panel{background:#fff;border:1px solid #dbe1db;border-radius:12px;overflow:hidden}nav{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin:20px 0 12px}
+button{color:inherit;cursor:pointer;background:#fafbf8;border:1px solid #ccd5cd;border-radius:8px;padding:7px 12px;font:inherit;font-size:13px}button:hover{border-color:#008673}nav button{display:flex;flex-direction:column;align-items:flex-start;line-height:1.6}button:focus-visible{outline:3px solid #239c8c;outline-offset:2px}nav button.active{background:#113e39;color:white;border-color:#113e39}nav small{opacity:.8;font-size:12px}.top{display:grid;grid-template-columns:2.15fr 1fr;gap:14px}article{padding:14px}aside{padding:18px}.photobox{border-radius:7px;background:#182221;overflow:hidden;margin-top:12px}img{width:100%;display:block;height:auto}.photohead{display:grid;grid-template-columns:1fr 1fr;padding:6px 0;text-align:center;color:white;font-size:12px;letter-spacing:.08em}.line{margin-top:12px}.line button:disabled{cursor:default;opacity:.45}.tiny{font-size:12px;color:#61706b}input{flex:1;min-width:100px;accent-color:#00786b;cursor:pointer}.metric{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:13px 0 12px;font-size:12px;color:#556765}.metric strong{display:block;font-size:22px;color:#263933;line-height:1.5}.tbl{border-top:1px solid #e0e6e3;padding:8px 0;display:flex;justify-content:space-between;gap:12px;font-size:14px}.green,.tbl .green{color:#007669}.old{color:#a5581a}.blue{color:#365c93}#note{background:#edf5f2;padding:12px 13px;font-size:14px;border-radius:8px;margin-top:12px}.panel{padding:16px;margin-top:14px}svg{width:100%;display:block;cursor:crosshair;min-height:112px}.leg{display:flex;gap:15px;font-size:13px;flex-wrap:wrap}#cursor{font-size:13px;color:#345552}table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}td,th{border-bottom:1px solid #e8eae8;padding:8px 12px}td:first-child,th:first-child{text-align:left;padding-left:3px}th{font-size:12px;color:#53615d}.scroller{overflow:auto}.copy{margin-top:12px;color:#485954;font-size:13px}.foot{margin-top:16px;font-size:13px;color:#566a65}.dot{padding-left:3px;font-weight:700}.mono{font-family:Consolas,monospace}
+@media(max-width:950px){main{padding:16px}nav{grid-template-columns:repeat(4,1fr)}.top{grid-template-columns:1fr}nav button{align-items:center}aside{padding:16px}svg{min-width:650px}}@media(max-width:550px){main{padding:10px}h1{font-size:23px}nav button{padding:6px 0;font-size:12px}nav small{font-size:10px}.panel{padding:13px}.line{gap:6px}button{padding:8px}.metric strong{font-size:19px}.sub{font-size:11px}}
+</style>
+<main>
+<header><div><p class="title">I2 &nbsp; / &nbsp; MLR + IFA</p><h1>把手对位与闭爪时序</h1><p class="sub">STEADY 1440　→　SUSTAIN 1560　 ·　A23 + RETAIN 15</p></div><div><div class="flag">离线回放　8 条记录 · 2,161 窗</div></div></header>
+<nav id="nav" aria-label="选择实测记录"></nav>
+<div class="top">
+<article>
+<div class="pair"><h2 id="who"></h2><span class="tiny">历史实测原图　不代表新模型执行结果</span></div>
+<div class="photobox"><div class="photohead"><span>俯视相机</span><span>腕部相机</span></div><img id="frame" alt="原始录像中相同窗口的俯视和腕部图像"></div>
+<div class="line"><button id="prev">上一帧</button><input type="range" aria-label="关键画面" min="0" id="seek"><button id="next">下一帧</button></div>
+<div class="line"><span class="tiny" id="idx"></span><span id="cursor"></span></div>
+</article>
+<aside>
+<div class="pair"><h2>当前窗口</h2><span class="tiny">单位 mm</span></div>
+<div class="metric" id="pose"></div>
+<div class="tbl"><span>实际下发 / 实测开度</span><b id="real"></b></div>
+<div class="tbl"><span>原 A23 目标</span><b class="old" id="old"></b></div>
+<div class="tbl"><span>Retain 目标</span><b class="green" id="new"></b></div>
+<div class="tbl"><span>新版六轴模型</span><b id="which"></b></div>
+<div class="tbl"><span>处理后前伸目标差</span><b id="move"></b></div>
+<p class="tiny">左侧为全程 Sustain，右侧为新版。正值表示向抽屉接近。此处与同一时刻的下发前反馈比较。</p>
+<p id="note"></p>
+</aside></div>
+<section class="panel">
+<div class="pair"><h2>夹爪开合</h2><div class="leg"><b class="blue">实测开度</b><b class="old">原 A23 目标</b><b class="green">新版目标</b></div></div>
+<div class="scroller"><svg id="chart" viewBox="0 0 1050 155" role="img" aria-label="按时间比较开度，点击跳到最近关键画面"></svg></div>
+<p class="tiny">横轴为执行后的秒数。曲线用所有下发窗口绘制，点击曲线会定位到最近保存的关键画面。两版目标相同时绿线覆盖橙线。</p>
+<div class="scroller" style="margin-top:10px"><table id="events"></table></div>
+</section>
+<section class="panel"><h2>接近把手时的六步递推</h2><div class="scroller"><table id="movement"></table></div>
+<p class="copy" id="movedesc"></p>
+</section>
+<section class="panel"><h2>之前五轮外拉区间的 212 个六步窗口</h2><div class="scroller"><table id="pull"></table></div>
+<p class="copy">下压、横移和外拉均按六步末端相对起点超过 2 mm 统计。直拉指外拉超过 2 mm 且横向和高度偏移均小于 2 mm。只用作统计，没有下发阈值。滑脱段另计，45 窗中还有 24 窗继续闭爪外拉。</p></section>
+<p class="foot">这些轨迹沿用原相机和开度反馈，重新估算六轴变化。窗口存在重叠，不能换算为抓取成功率或夹持力。位置取正运动学标称值。首窗编号为 0。本页内嵌关键画面与比较数据，不联网。</p>
+</main>
+<script>
+const pack=__DATA__;
+const $=id=>document.getElementById(id), names=['最近 1','最近 2','Steady 1','Steady 2','Steady 3','Steady 4','Steady 5','M7 成功'],recent=[106,127,120,122,118,141,137,126];
+const notes=['原 A23 两次发出 5 mm。新版在原 201 个窗口内始终要求 55 mm。画面里的实际闭合来自旧策略。','现场在接触前停止。最后位置仍浅，不能外推后续能否夹住。','两版均在第 120 窗闭爪、122 窗重开、124 窗再闭。','首次闭爪一致，录像结束时仍合爪。','新版取消了 102 和 106 窗的短闭爪，118 窗首次闭。121 窗仍会重开，123 窗再闭。','原回放划定的滑脱区间仍有继续外拉风险。闭合指令不能证明夹住。','116 窗和 134 窗的短暂闭爪仍在。','历史成功来自 M7。新旧分类头的切换逐窗一致，均稍晚于现场 M7 的实际动作。'];
+const num=n=>Number(n).toFixed(2);let i=0,keys=[],j=0;
+function select(k){
+i=k;let r=pack.cases[k];keys=Object.keys(r.pics).map(Number).sort((a,b)=>a-b);j=keys.indexOf(recent[i]);if(j<0)j=0;
+$('nav').innerHTML=names.map((n,a)=>'<button data-id="'+a+'" class="'+(a===i?'active':'')+'" aria-pressed="'+(a===i)+'">'+n+'<small>'+pack.cases[a].time+'</small></button>').join('');
+$('nav').querySelectorAll('button').forEach(b=>b.onclick=()=>select(+b.dataset.id));
+$('seek').max=keys.length-1;$('who').textContent=names[i]+' · '+r.time;$('note').textContent=notes[i];
+const transitions=v=>v.slice(1).map(a=>a[0]+' → '+a[1]+' mm').join('　')||'全程 55 mm';
+$('events').innerHTML='<tr><th>切换窗口 → 目标</th><th>按下发顺序排列，初始 55 mm</th></tr>'+[['现场',r.actual],['原 A23',r.old],['新版',r.new]].map(x=>'<tr><td>'+x[0]+'</td><td>'+transitions(x[1])+'</td></tr>').join('');
+const m=r.near;$('movement').innerHTML='<tr><th>方案</th><th>窗口数</th><th>横移 X</th><th>前伸 Y</th><th>抬高 Z</th><th>出现闭爪</th></tr>'+[['Sustain + A23',m.sustain],['Steady 接近 + Retain',m.refined]].map(([name,u])=>'<tr><td>'+name+'</td><td>'+u.n+'</td>'+u.mean.map(v=>'<td>'+num(v)+' mm</td>').join('')+'<td>'+u.any+'</td></tr>').join('');
+$('movedesc').textContent='窗口 '+r.span[0]+' 至 '+(r.span[1]-1)+'。各列为六步末端相对起点的平均位移，包含指令响应延迟。这里使用真实画面，正向 Y 为接近。';
+show(j)}
+function show(q){
+j=Math.max(0,Math.min(keys.length-1,+q));let r=pack.cases[i],k=keys[j],v=r.data[k];
+$('seek').value=j;$('frame').src=r.pics[k];$('prev').disabled=j===0;$('next').disabled=j===keys.length-1;
+$('cursor').textContent='窗口 '+k+' / '+(r.data.length-1)+'　'+v[0].toFixed(3)+' s';$('idx').textContent='关键画面 '+(j+1)+' / '+keys.length;
+$('pose').innerHTML=['横向 X','前伸 Y','高度 Z'].map((a,b)=>'<div>'+a+'<strong>'+v[b+1].toFixed(1)+'</strong></div>').join('');
+$('real').textContent=v[5]+' / '+num(v[4]);$('old').textContent=v[6]+' mm';$('new').textContent=v[7]+' mm';$('which').textContent=r.data.slice(0,k+1).some(a=>a[7]===5)?'Sustain 1560':'Steady 1440';$('move').textContent=num(v[9])+' → '+num(v[10]);
+const T=r.data.at(-1)[0],x=t=>35+t/T*990,y=v=>125-v*1.75;
+let z='';[5,30,55].forEach(a=>{z+='<path stroke="#d8e2dc" d="M35 '+y(a)+' H1025"/><text x="5" y="'+(y(a)+4)+'" font-size="13" fill="#54665d">'+a+'</text>'});
+for(let t=0;t<=T;t+=Math.ceil(T/9))z+='<text x="'+x(t)+'" y="147" fill="#596866" text-anchor="middle" font-size="13">'+t+'s</text>';
+for(let [p,c,l]of [[6,'#b26629',4.4],[7,'#007467',2.6],[4,'#426799',2]]){
+let path=r.data.map((a,b)=>(b?(p===4?'L':'H'):'M')+x(a[0]).toFixed(2)+(b&&p!==4?'V':' ')+y(a[p]).toFixed(2)).join(' ');
+z+='<path stroke="'+c+'" stroke-width="'+l+'" fill="none" d="'+path+'"/>'}
+z+='<path stroke="#172f2b" stroke-width="1.2" stroke-dasharray="3 2" d="M'+x(v[0])+' 9 V132"/><circle cx="'+x(v[0])+'" cy="'+y(v[7])+'" r="5" fill="#007467" stroke="white" stroke-width="2"/>';
+$('chart').innerHTML=z}
+$('chart').onclick=e=>{let rect=$('chart').getBoundingClientRect(),d=pack.cases[i].data,t=((e.clientX-rect.left)*1050/rect.width-35)*d.at(-1)[0]/990;
+show(keys.reduce((a,b,j)=>Math.abs(d[b][0]-t)<Math.abs(d[keys[a]][0]-t)?j:a,0))};
+$('seek').oninput=e=>show(e.target.value);$('prev').onclick=()=>show(j-1);$('next').onclick=()=>show(j+1);
+document.addEventListener('keydown',e=>{if(e.target.tagName!=='INPUT'&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();show(j+(e.key==='ArrowLeft'?-1:1))}});
+$('pull').innerHTML='<tr><th>方案</th><th>闭爪外拉</th><th>直拉</th><th>下压</th><th>横移</th><th>上抬</th></tr>'+['steady','sustain','hybrid','refined'].map((k,i)=>'<tr><td>'+['全程 Steady','全程 Sustain','分段 + A23','分段 + Retain'][i]+'</td>'+['out_closed','straight','down','side','up'].map(a=>'<td>'+pack.all[k][a]+'</td>').join('')+'</tr>').join('');
+select(0);
+</script></html>
