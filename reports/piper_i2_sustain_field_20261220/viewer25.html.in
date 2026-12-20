@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I2 · 把手抓取复盘</title>
+<style>
+:root{font-family:"Microsoft YaHei",system-ui,sans-serif;color:#152837;background:#f3f6f8;line-height:1.55}*{box-sizing:border-box}body{margin:auto;max-width:1480px;padding:27px}h1{font-size:clamp(24px,3vw,38px);letter-spacing:-.6px;margin:4px 0 7px}p{margin:6px 0 13px;color:#435460}header small{font-weight:bold;letter-spacing:2px;color:#23665c}nav,.flex{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:8px 0}button{font:inherit;font-size:14px;border:1px solid #cdd9de;background:#fff;color:#34445c;border-radius:7px;cursor:pointer;padding:7px 14px}button:hover{border-color:#17635a}button.on{background:#184b48;color:white;border-color:#184b48}section,.cell{padding:16px;background:white;border:1px solid #dce6e8;border-radius:12px}section{margin:16px 0}h2{font-size:18px;margin:0}#figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.cell{padding:11px}.cell strong{font-size:16px}.cell small,.muted,footer{font-size:13px;color:#5d6a73}.photo{display:block;overflow:hidden;position:relative;aspect-ratio:4/3;background:#182328;border-radius:8px;margin:7px 0;cursor:zoom-in}.photo img{width:200%;max-width:none;display:block}.wrist img{margin-left:-100%}.both{aspect-ratio:8/3}.both img{width:100%}.data{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:6px 0}.data div{padding:4px 7px;border-left:2px solid #e2e9eb}.data span{display:block;font-size:12px;color:#536572}.data b{font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}#note{background:#e1efe9;color:#134d45;border-radius:8px;padding:11px 14px;margin:12px 0}#plot{display:block;width:100%;max-height:335px}.end{margin-left:auto}.legend{font-size:14px;font-weight:bold;padding:0 8px}dialog{padding:4px;border:none;background:#fff;color:#263238;border-radius:9px;width:min(97vw,1320px)}dialog img{width:100%;display:block}dialog::backdrop{background:#122230bb}.drawer{display:flex;justify-content:space-between;align-items:center;padding:4px 12px}svg text{font:14px system-ui,sans-serif}footer{padding:4px 2px 25px}#caption{font-size:14px} @media(max-width:840px){body{padding:12px}#figs{grid-template-columns:1fr}.end{margin:0}}
+</style>
+<header><small>I2　／　SUSTAIN 1560　　2026.12.20</small><h1>两次接近，为什么都没抓到把手</h1>
+<p>第一轮在把手仍偏左时闭爪。第二轮在接触前由现场停止。选择同一前伸位置，或对比各轮真正开始闭爪的画面。</p></header>
+<nav id="phases" aria-label="对齐方式"></nav>
+<div class="flex"><div id="views" class="flex"></div><div class="end flex"><span class="muted">对照</span><div class="flex" id="refs"></div></div></div>
+<div id="figs"></div><div id="note"></div>
+<section><div class="flex"><h2>从执行开始的反馈轨迹</h2><div class="end flex" id="modes"></div></div><div class="flex" id="labels"></div><svg id="plot" viewBox="0 0 1080 297" aria-label="各轮反馈轨迹"></svg><p id="caption"></p></section>
+<footer>仅用于本地复盘　·　点击画面可查看原始双路帧。前伸 Y 和高度 Z 由六轴反馈按现有工具偏置换算，单位为毫米。画面时间相对各轮执行起点。夹爪目标取该画面对应的随后下发指令。第二轮没有闭爪，超过其实际进度时固定展示停止前最后一帧。图中对照只展示把手阶段。</footer>
+<dialog id="detail"><div class="drawer"><span id="detailTitle"></span><button onclick="document.getElementById('detail').close()">关闭</button></div><img id="enlarge" alt="原始双相机画面"></dialog>
+<script>
+const data=/*PAIRS*/null;
+const names={0:'第一轮 · 抓空',1:'第二轮 · 接触前停止',7:'M7 · 成功对照',2:'Steady · 第一轮'};
+const colors={0:'#bd4c27',1:'#405bbb',7:'#17795c',2:'#17795c'};
+const steps=[
+['起姿',[0,0,0,0],'两轮六轴读数差异最大 0.072°。切换到俯视图，可见抽屉在画面中的位置很接近。第二轮腕图内的把手与盘子一起左移。'],
+['前伸 80 mm',[34,38,33,30],'第二轮在前段已走出不同轨迹。这里只按 Y 对齐，其他关节和高度可以不同。'],
+['前伸 100 mm',[50,58,42,45],'第一轮更早降低高度，比较两指与把手的相对位置。'],
+['前伸 120 mm',[65,72,56,54],'两轮都早于 M7 降低高度，第一轮比 M7 低约 17 mm。'],
+['前伸 140 mm',[79,108,72,68],'此处第一轮和 M7 的把手都还偏在左侧，两轮实测均比 M7 低约 14 mm。第二轮随后只再前伸约 3 mm。'],
+['前伸 160 mm',[103,127,86,80],'第一轮此时像 M7 在相同前伸位置看到的画面。M7 还会继续深入约 55 mm，第一轮即将闭合。第二轮未到达这一深度。'],
+['首次闭爪',[106,127,126,120],'注意杆身相对两指的位置。第一轮发出闭爪时杆身仍在左指一侧。第二轮尚未触碰就停止。对照轮闭爪时杆身已进入两指之间。'],
+['夹爪收拢',[126,127,140,140],'第一轮逐渐收到接近空爪开度，杆身在两指外。对照中杆身可见于两指之间。'],
+['后续结果',[200,127,147,140],'第一轮夹指合拢，抓空后没有重新张开。第二轮在接近阶段结束。M7 已夹持并开始向外拉。']];
+let step=6,view='wrist',ref=7,mode=1;
+const el=id=>document.getElementById(id);
+function buttons(id,labels,active,action){const box=el(id);box.innerHTML='';labels.forEach(([label,key])=>{let b=document.createElement('button');b.textContent=label;b.className=active===key?'on':'';b.setAttribute('aria-pressed',String(active===key));b.onclick=()=>{action(key);draw()};box.appendChild(b)})}
+function draw(){
+ buttons('phases',steps.map((v,i)=>[v[0],i]),step,k=>step=k);buttons('views',[['腕图','wrist'],['俯视','overhead'],['两路','both']],view,k=>view=k);
+ buttons('refs',[['M7',7],['Steady',2]],ref,k=>ref=k);buttons('modes',[['前伸 Y',1],['高度 Z',2],['实测开度',3]],mode,k=>mode=k);
+ const ids=[0,1,ref],idx=steps[step][1];el('figs').innerHTML='';el('labels').innerHTML='';
+ const ymax=[0,240,100,60][mode],x=t=>55+t/7*995,y=n=>248-215*n/ymax;
+ let svg='';for(let n=0;n<=ymax;n+=ymax/5)svg+='<path d="M55 '+y(n)+' H1050" stroke="#e2ebee"/><text x="44" y="'+(y(n)+5)+'" text-anchor="end" fill="#526873">'+Math.round(n)+'</text>';
+ for(let n=0;n<=7;n++)svg+='<text x="'+x(n)+'" y="275" text-anchor="middle" fill="#526873">'+n+'s</text>';
+ svg+='<text x="10" y="17" fill="#526873">mm</text>';
+ ids.forEach((id,i)=>{
+ const k=idx[id===2?3:i],a=data[id],r=a.rows[k],tag=names[id],color=colors[id];
+ const card=document.createElement('div');card.className='cell';card.innerHTML='<strong style="color:'+color+'">'+tag+'</strong><div class="photo '+view+'"><img alt="'+tag+'" src="'+r.image+'"></div><small>窗口 '+k+'　'+r.elapsed.toFixed(2)+' s　'+(i===1&&step>=5?'末帧，未闭爪':'目标 '+r.target+' mm')+'</small><div class="data">'+['前伸 Y','高度 Z','开度'].map((v,l)=>'<div><span>'+v+' · mm</span><b>'+[r.y,r.z,r.width][l].toFixed(1)+'</b></div>').join('')+'</div>';
+ card.querySelector('.photo').onclick=()=>{el('enlarge').src=r.image;el('detailTitle').textContent=tag+'　'+r.elapsed+' s';el('detail').showModal()};el('figs').appendChild(card);
+ el('labels').innerHTML+='<span class="legend" style="color:'+color+'">━　'+tag+'</span>';
+ svg+='<polyline points="'+a.curve.map(v=>x(v[0])+','+y(v[mode])).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="2.5"/><circle cx="'+x(r.elapsed)+'" cy="'+y(a.curve[k][mode])+'" r="5.5" fill="'+color+'" stroke="white" stroke-width="1.8"/>';
+ });
+ el('plot').innerHTML=svg;el('note').textContent=steps[step][2];el('caption').textContent='圆点对应上方所选画面。'+['','第一轮前伸最深约 173 mm，第二轮约 143 mm。M7 在约 215 mm 首次闭爪。','同一前伸位置下，两轮新记录都更早降低了末端。高度由标称运动学估算。','第一轮实测最低约 5 mm。M7 在外拉初期维持约 9.3 mm。'][mode];
+}
+draw();
+</script></html>
