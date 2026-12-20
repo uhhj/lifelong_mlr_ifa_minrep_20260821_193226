@@ -1,0 +1,52 @@
+"""Select and inspect existing and new I2 menus. Never calls a preview or a control action."""
+from stage import *
+import tkinter as tk
+
+def verify(s,action):
+    sys.path.insert(0,str(s))
+    import catalog
+    from desktop import Console
+    assert catalog.HERE==s
+    root=tk.Tk()
+    root.withdraw()
+    ui=Console(root)
+    selections=[]
+    for k in (M7,E1,E100,REF,STEADY,ID):
+        p=ui.profiles[k]
+        title=p['task']+' '+p['label']
+        assert title in ui.task['values']
+        assert len([t for t in ui.task['values'] if t.split()[0]=='I2'])==1
+        ui.task.set(title)
+        ui.choose_task()
+        ui.model.set(p['family'])
+        ui.choose_model()
+        assert ui.choices[p['version']]==k
+        ui.version.set(p['version'])
+        ui.selected()
+        root.update_idletasks()
+        assert ui.key==k and ui.profile==p and ui.verified and ui.mode=='idle'
+        assert ui.link is None and ui.proc is None and ui.manual is None
+        assert str(ui.buttons['preview']['state'])=='normal' and str(ui.buttons['start']['state'])=='disabled'
+        assert all(word in ui.detail.get() for word in ('0x17','把手 5 mm','木块 30 mm','55 mm 张开','30.0 秒',p['sha256'][:12]))
+        assert '参考' in ui.table.heading('range')['text']
+        assert not catalog.outside_start([0.]*7,p)
+        if k!=M7:assert '增量第 '+str(p['epoch'])+' 轮' in ui.detail.get()
+        selections.append(dict(id=k,version=p['version'],detail=ui.detail.get(),verified=ui.verified))
+    assert ui.version.get()==TITLE and ui.profile==check_base(s)
+    assert len(ui.choices)==5
+    result=dict(count=len(ui.profiles),selected=ui.key,mode=ui.mode,verified=ui.verified,choices=selections,
+                preview_available=True,linked=False,hardware_commands=0)
+    if action=='idle':
+        root.deiconify()
+        root.update_idletasks()
+        root.lift()
+        print(json.dumps(dict(**result,visible=bool(root.winfo_viewable()),window=root.winfo_id()),ensure_ascii=False),flush=True)
+        root.mainloop()
+    else:
+        assert action in ('stage','installed')
+        root.destroy()
+        name=ROOT/('menus_'+action+'.json')
+        if not name.exists():record(name,result)
+        assert read(name)==result
+        print('PASS',action,result['count'],result['selected'],result['mode'])
+if __name__=='__main__':verify(Path(sys.argv[1]).resolve(),sys.argv[2])
