@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I2 夹稳过渡 · 五条记录离线对比</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#162f3c;background:#edf2f4;font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1350px;margin:auto;padding:24px 28px 35px}
+header,nav,.row,.wrap,footer{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.row,header,footer{justify-content:space-between}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,2.5vw,32px);letter-spacing:-.6px}h2{font-size:17px}h3{font-size:14px}
+.sub,small,.muted{color:#506875}small{font-size:13px}.sub{font-size:14px}
+b{font-weight:650}
+sup{font-size:11px}.tag{color:#126052;font-weight:700;border:1px solid #a8cbc3;padding:5px 11px;background:#e4f5ee;border-radius:25px}
+nav{display:grid;grid-template-columns:repeat(5,1fr);margin:19px 0 12px}
+button,select{color:inherit;font:inherit;cursor:pointer;background:white;border:1px solid #cedae0;border-radius:8px;padding:5px 12px}button:hover{background:#e6eef1}button:focus-visible,select:focus-visible{outline:2px solid #0a897b}
+nav button{padding:10px 16px;text-align:left;display:grid;gap:2px}nav button[aria-pressed=true]{color:white;background:#153f50;border-color:#153f50}nav button[aria-pressed=true] small{color:#d7e9eb}
+.panel,aside{background:#fff;border-radius:12px;border:1px solid #d6e1e4}
+.panel{padding:16px 19px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 296px;gap:12px}
+aside{padding:16px 15px}.legend{display:flex;gap:15px;align-items:center;flex-wrap:wrap;font-size:13px}
+.leg:before{display:inline-block;content:'';width:16px;height:3px;background:currentColor;vertical-align:middle;margin-right:6px}
+.old{color:#ba5419}.new{color:#007767}.obs{color:#274c73}.mix{color:#755eaa}
+.chart{display:block;width:100%;height:auto;cursor:crosshair;overflow:visible}
+.labels,.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.numbers{margin:10px 0}.numbers p{padding:7px 10px;border-radius:7px;background:#f2f6f7}.numbers b{font:600 21px system-ui;display:block}
+.slide{display:flex;gap:9px;align-items:center;margin-top:8px}input[type=range]{flex:1;min-width:40px;accent-color:#007767}
+.notes{margin:13px 0 10px;padding:12px 16px;background:#f2f7f8;border-left:3px solid #247484;border-radius:4px}
+hr{border:0;border-bottom:1px solid #dde5e7;margin:14px 0}
+#jumps{display:flex;gap:7px;flex-wrap:wrap}#jumps button{font-size:13px;padding:4px 9px}
+label{font-size:13px}.barbox{margin-top:8px}.bar{background:#e8edef;height:6px;margin-bottom:8px;border-radius:4px;overflow:hidden}.bar i{display:block;height:6px;background:#33847a}.bars{font-size:13px}
+strong{font-size:18px}
+aside>p{margin-top:6px}.note{font-size:13px;line-height:1.7;color:#516a76}
+footer{margin-top:14px;align-items:start}a{color:#16677c;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:930px){.grid{grid-template-columns:1fr}main{padding:14px}.panel{padding:12px}nav{gap:6px;grid-template-columns:repeat(3,1fr)}nav button{padding:6px 9px}nav small{font-size:12px}.legend{gap:8px}aside{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(185px,1fr))}aside hr{display:none}}
+@media(max-width:560px){nav{grid-template-columns:repeat(2,1fr)}.numbers small{font-size:11px}.numbers b{font-size:16px}.numbers p{padding:5px 6px}.panel{padding:9px}.numbers{gap:4px}main{padding:10px}body{font-size:14px}}
+</style></head><body><main>
+<header><div><h1>夹稳以后，外拉发生了什么？</h1>
+<p class="sub">I2 · Steady 1440　/　夹稳过渡　/　Sustain 1560　　 A23-Retain 15</p></div>
+<span class="tag">离线回放　·　未下发</span></header>
+<nav id="tabs" aria-label="选择记录"></nav>
+<div class="grid"><section class="panel">
+<div class="row"><h2 id="title"></h2><div class="wrap"><select id="axis" aria-label="动作方向"><option value="1">Y　前伸与外拉</option><option value="0">X　横向纠偏</option><option value="2">Z　上抬与下压</option></select>
+<label class="mix"><input type="checkbox" id="blend">显示仅混合两头</label></div></div>
+<div class="row" style="margin:6px 0"><div class="legend"><span class="leg old">原组合</span><span class="leg new">三阶段</span><span id="leg3" class="leg mix" hidden>仅混合</span></div><small id="sense"></small></div>
+<svg id="motion" class="chart" viewBox="0 0 900 226" role="img" aria-label="六轴单步预测末端位移"></svg>
+<div class="row"><h2>夹爪开度与开合指令 <small>mm</small></h2>
+<div class="legend"><span class="leg obs">实测开度</span><span class="leg old">原组合目标</span><span class="leg new">三阶段目标</span></div></div>
+<svg id="jaw" class="chart" viewBox="0 0 900 174" role="img" aria-label="实测开度和两种模型的目标开度"></svg>
+<div class="slide"><button id="prev" aria-label="前一窗">‹</button><input type="range" id="frame" step="1" min="0" aria-label="选择决策窗口"><button id="next" aria-label="后一窗">›</button><b id="at"></b></div>
+<div class="note">横轴为相对原组合首次 5 mm 指令的时间。点击任一曲线区域可跳转，选中滑块后用方向键逐窗查看。</div>
+<div class="notes" id="note"></div><div id="jumps"></div></section>
+<aside><div><h2 id="stamp">当前窗口</h2><p class="muted" id="since"></p>
+<div class="numbers"><p><small>图像时刻</small><b id="gap"></b></p><p><small>下发前</small><b id="send"></b></p><p><small>新目标</small><b id="target"></b></p></div>
+<p id="oldwidth" class="note"></p></div><hr>
+<div><h3>单步目标位移 · mm</h3><div class="numbers"><p><small>原组合</small><b class="old" id="older"></b></p><p><small>三阶段</small><b class="new" id="newer"></b></p><p><small>仅混合</small><b class="mix" id="mixed"></b></p></div>
+<p id="tip" class="note"></p></div><hr>
+<div><h3>三阶段动作权重</h3><div class="barbox" id="bars"></div><p class="note">权重描述模型如何合成动作，不能用来判断物体是否真的夹稳。</p></div><hr>
+<div><h3>怎样读图</h3><p class="note">绿底为有连续负载迹象的区段。实测反馈来自原日志。两套预测共用相机、六轴和开度反馈。曲线是各窗独立的相对位移，不能累加成行程。</p>
+<p class="note" id="foot"></p></div></aside></div>
+<footer><p class="note">每条记录只展示把手附近片段。完整五条记录共 1,958 个窗口。时间和位置均按记录中的观测对齐。</p>
+<div class="wrap"><a href="report.md">完整分析</a><a href="../piper_i2_retain_field_20261220/replay.html">原始双视角复盘</a></div></footer></main>
+<script id="archive" type="application/json">__CURVES__</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id),runs=JSON.parse(el('archive').textContent);
+const info=[
+['第 1 轮','23:20:03','原组合第 147 窗出现了一次短暂张开。三阶段保持闭爪，到第 166 窗出现夹空迹象时才重新张开。'],
+['第 2 轮','23:21:21','首闭时腕图中的把手明显偏左，末端也更高。三阶段增加了前伸，但无法证明这一轮能把把手包在两指之间。'],
+['第 3 轮','23:22:27','现场确认拉开一点后滑脱。第 142 窗图像开度与下发前开度已分离。第 143 窗原组合仍预测强外拉。三阶段在第 144 窗发出张开意图。'],
+['第 4 轮','23:23:43','收爪期间两版均有 9/11 个横向窗口朝参考位置纠偏。三阶段的横移幅度更小，残余偏差更大。'],
+['M7 成功参考','20:51:14','反馈来自成功的 M7 实测。两种增量策略都在第 127 窗闭爪、第 212 窗松开把手。原 M7 在第 126 和 210 窗切换。']];
+let run=2,ix=0,pts=[],ax=1;
+const colors=['#ba5419','#007767','#755eaa','#274c73'];
+const f=(x,k=2)=>Number(x).toFixed(k);
+function choose(n,at){
+ run=n;pts=runs[run].points;
+ el('tabs').innerHTML=info.map((r,i)=>'<button id="run'+i+'" aria-pressed="'+(i===run)+'"><b>'+r[0]+'</b><small>'+r[1]+(i===4?'　12 月 17 日':'　12 月 20 日')+'</small></button>').join('');
+ info.forEach((r,i)=>el('run'+i).onclick=()=>choose(i));
+ el('frame').max=pts.length-1;el('note').textContent=info[n][2];
+ const g=runs[n].region, keys=[['首次闭爪',g.closing[0]],['开度低于 16 mm',g.low[0]]];
+ if(n===0)keys.push(['原短暂松爪',147]);
+ if(n===2)keys.push(['负载开始',136],['下发前变化',142],['滑脱',143]);
+ if(n<4)keys.push(['恢复张开',[166,152,144,138][n]]);
+ else keys.push(['负载开始',140],['持续外拉',166],['松把手',212]);
+ el('jumps').innerHTML=keys.map(([k,v],i)=>'<button id="jump'+i+'">'+k+' · '+v+'</button>').join('');
+ keys.forEach(([k,v],i)=>el('jump'+i).onclick=()=>locate(v));
+ el('foot').textContent=n===4?'M7 为另一策略。两条预测线均为本次离线回放。':'各轮在原录像末段没有真实的再次张开和重抓。';
+ locate(at??[147,149,143,138,166][n])
+}
+function locate(q){ix=Math.max(0,Math.min(pts.length-1,q-pts[0][0]));render()}
+function plot(id,cols,range,H,step){
+ const L=53,R=876,T=15,B=H-32,lo=pts[0][1],hi=pts.at(-1)[1],x=t=>L+(t-lo)/(hi-lo)*(R-L),y=u=>B-(u-range[0])/(range[1]-range[0])*(B-T);
+ const line=(a,b,c,d,stroke,th=1,ext='')=>'<line x1="'+a+'" y1="'+b+'" x2="'+c+'" y2="'+d+'" stroke="'+stroke+'" stroke-width="'+th+'" '+ext+'/>';
+ const label=(a,b,s,anchor)=>'<text x="'+a+'" y="'+b+'" fill="#506875" font-size="14" text-anchor="'+(anchor||'middle')+'">'+s+'</text>';
+ let out='',band=runs[run].region.load;
+ if(band){let a=x(pts[band[0]-pts[0][0]][1]),b=x(pts[band[1]-pts[0][0]][1]);out+='<rect x="'+a+'" y="'+T+'" width="'+(b-a)+'" height="'+(B-T)+'" fill="#e0f3e9"/>'}
+ for(let k=0;k<=4;k++){let u=range[0]+(range[1]-range[0])*k/4;out+=line(L,y(u),R,y(u),u===0?'#9aafb6':'#d9e1e5');out+=label(L-9,y(u)+5,f(u,Number.isInteger(u)?0:1),'end')}
+ let tick=hi>3000?1000:500;
+ for(let t=0;t<hi-50;t+=tick){out+=line(x(t),T,x(t),B,t?'#d7e3e6':'#7a949d',1,'stroke-dasharray="4 4"');out+=label(x(t),B+21,f(t/1000,1)+' s')}
+ for(let [col,ci] of cols){
+ let d=pts.map((r,k)=>((k?(step&&ci!==3?' H':' L'):'M')+f(x(r[1]))+(k&&step&&ci!==3?' V':' ')+f(y(r[col])))).join('');
+ out+='<path d="'+d+'" fill="none" stroke="'+colors[ci]+'" stroke-width="'+(ci===0?3.5:2.6)+'" stroke-linejoin="round" '+(ci===0?'stroke-dasharray="6 3"':'')+'/>'}
+ const p=pts[ix];out+=line(x(p[1]),T,x(p[1]),B,'#243c48',1.6);
+ for(let [col,c]of cols)out+='<circle cx="'+x(p[1])+'" cy="'+y(p[col])+'" r="4.3" fill="'+colors[c]+'" stroke="#fff" stroke-width="1.3"/>';
+ el(id).innerHTML=out;
+ el(id).onclick=e=>{const b=el(id).getBoundingClientRect(),time=lo+(((e.clientX-b.left)*900/b.width)-L)/(R-L)*(hi-lo);
+ let m=0;pts.forEach((r,k)=>{if(Math.abs(r[1]-time)<Math.abs(pts[m][1]-time))m=k});ix=m;render()}
+}
+function render(){
+ const p=pts[ix],s=p[1],blend=el('blend').checked;
+ ax=Number(el('axis').value);
+ el('frame').value=ix;el('title').textContent='单步末端目标　'+['X','Y','Z'][ax]+' / mm';
+ el('leg3').hidden=!blend;el('sense').textContent=['横移按机器人基座 X 轴计','正值靠近抽屉，负值向外拉','正值上抬，负值向下压'][ax];
+ let cols=[[8+ax,0],[14+ax,1]];if(blend)cols.unshift([11+ax,2]);
+ let lim=Math.max(2,Math.ceil(Math.max(...pts.flatMap(r=>cols.map(([c])=>Math.abs(r[c]))))/2)*2);
+ plot('motion',cols,[-lim,lim],226,false);
+ plot('jaw',[[5,0],[6,1],[2,3]],[0,60],174,true);
+ el('at').textContent='窗 '+p[0];el('stamp').textContent=info[run][0]+'　·　第 '+p[0]+' 窗';el('since').textContent='相对首闭爪 '+(s>0?'+':'')+f(s,0)+' ms';
+ el('gap').textContent=f(p[2]);el('send').textContent=f(p[3]);el('target').textContent=p[6];
+ el('oldwidth').textContent='原组合目标 '+p[5]+' mm　日志实发 '+p[4]+' mm';
+ el('older').textContent=f(p[8+ax]);el('mixed').textContent=f(p[11+ax]);el('newer').textContent=f(p[14+ax]);
+ el('tip').textContent='观测时刻末端 Y 为 '+f(p[7],1)+' mm。仅混合一栏用相同阶段权重在 Steady 与 Sustain 之间插值。';
+ const lb=['收爪对位','初始受力','Sustain','夹空或滑脱','重新接近'];
+ el('bars').innerHTML=ix<runs[run].region.start[1]-pts[0][0]?'<p>首次闭爪前，沿用 Steady 的原始输出。</p>':lb.map((t,i)=>'<div class="row bars"><span>'+t+'</span><b>'+f(100*p[17+i],1)+'%</b></div><div class="bar"><i style="width:'+Math.max(0,p[17+i]*100)+'%"></i></div>').join('');
+}
+el('axis').onchange=render;el('blend').onchange=render;el('frame').oninput=e=>{ix=Number(e.target.value);render()};el('prev').onclick=()=>locate(pts[ix][0]-1);el('next').onclick=()=>locate(pts[ix][0]+1);choose(2,143);
+</script></body></html>
