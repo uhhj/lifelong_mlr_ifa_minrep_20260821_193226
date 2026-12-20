@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I2 ｜ 抽屉把手实测复盘</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#162e39;font:15px/1.55 "Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1410px;margin:auto;padding:22px 3vw 42px}h1,h2,p{margin:0}h1{font-size:clamp(23px,2.4vw,34px);letter-spacing:-.7px;margin:4px 0}h2{font-size:17px}header,.row,nav{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.caption,small,footer{color:#526670;font-size:13px}header small{color:#087369;font-weight:bold;letter-spacing:.7px}nav{justify-content:flex-start;margin:17px 0 9px}button,select{background:white;border:1px solid #c9d6d9;color:#1e4148;cursor:pointer;border-radius:7px;padding:7px 12px;font:inherit;font-size:14px}button:hover,select:hover{border-color:#07645e}button[aria-pressed=true]{background:#105a56;color:#fff;border-color:#105a56}button:focus-visible{outline:3px solid #da962b}button:disabled{cursor:default;opacity:.45}#hint{padding:11px 15px;background:#e0efec;border-left:4px solid #087369;margin:0 0 14px;color:#114743;min-height:45px}.viewer{display:grid;grid-template-columns:1fr 1fr;gap:14px}article,section{background:white;border:1px solid #dce4e7;border-radius:11px;padding:13px 15px}article .row{margin-bottom:7px}.pic{position:relative;background:#1d2e3a;overflow:hidden;aspect-ratio:8/3;border-radius:7px;cursor:zoom-in}.pic img{display:block;width:100%;max-width:none}.pic:before,.pic:after{position:absolute;top:6px;left:7px;background:#10293aab;color:white;padding:1px 6px;border-radius:4px;font-size:12px;content:'俯视'}.pic:after{content:'腕图';left:calc(50% + 7px)}.wrist .pic,.top .pic{aspect-ratio:4/3}.wrist .pic img,.top .pic img{width:200%}.wrist .pic img{margin-left:-100%}.wrist .pic:before{content:'腕图'}.wrist .pic:after,.top .pic:after{display:none}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}.metrics span{display:block;font-size:12px;color:#526670}.metrics b{display:block;font-size:19px;font-weight:600}#events{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:13px 0 8px}.player{display:grid;grid-template-columns:auto minmax(90px,1fr) auto;gap:10px;align-items:center}input{accent-color:#087369;cursor:pointer;width:100%}section{margin-top:13px}#chart{width:100%;display:block;max-height:372px;cursor:crosshair}footer{margin:12px 0}.legend{display:flex;gap:12px;align-items:center;font-size:13px;flex-wrap:wrap}.lg{font-weight:600;color:#007b70}.ref{color:#925110}dialog{border:0;padding:6px;border-radius:9px;max-width:min(98%,1300px)}dialog img{width:100%;display:block}dialog::backdrop{background:#0b1a27cc}.muted{color:#607884}.annotation{color:#822715;font-size:13px;font-weight:600}.control{display:flex;gap:4px;flex-wrap:wrap}
+@media(max-width:780px){.viewer{grid-template-columns:1fr}main{padding:15px 10px}.metrics b{font-size:16px}nav button,button{padding:6px 8px}article{padding:9px}#chart{min-width:775px}.scroll{overflow:auto}}
+</style></head><body>
+<main><header><div><small>I2　/　2026.12.20　　实测与成功参考</small><h1>从对准把手到失去夹持</h1><div class="caption">Steady 1440　→　Sustain 1560　·　A23-Retain 第 15 轮　·　把手闭爪目标 5 mm</div></div>
+<div class="control"><button data-view="" aria-pressed="true">双路</button><button data-view="top">俯视图</button><button data-view="wrist">腕图</button></div></header>
+<nav id="tabs" aria-label="实测轮次"></nav><p id="hint"></p>
+<div id="pair" class="viewer"></div>
+<div id="events"></div><div class="player"><button id="prev">上张</button><input id="slider" type="range" min="0" step="1" aria-label="归档关键帧"><button id="next">下张</button></div>
+<section><div class="row"><h2>以首次闭爪指令对齐</h2><div class="legend"><b class="lg">━ 所选实测</b><b class="ref">┄ M7 成功参考</b><span>灰线为首次闭爪，红线为所选图像</span><button id="extent">显示完整时段</button></div></div>
+<div class="scroll"><svg id="chart" viewBox="0 0 1140 330" role="img" aria-label="指令前后开度、前伸位置和电流对比"></svg></div>
+<p class="caption">横轴以首次实际写入 5 mm 为零点，单位为秒。曲线采用图像时刻的反馈。Y 减小表示外拉，标称末端 Y 与抽屉行程需分开看。电流仅供辅助判断。点曲线可跳到附近的归档画面。</p></section>
+<footer>每张图下方显示对应记录的数值。卡片前四项是图像对应反馈，最下一行另列本次动作下发前的开度。右侧选取相对时间最近的 M7 归档关键帧，超出范围时显示边界帧。两幅图各自标出时间差。M7 只展示开抽屉阶段。点击图像可放大双路画面，方向键切换关键帧。此页仅在本地读取嵌入数据。</footer>
+<dialog id="large"><img id="full" alt="归档双视角"><div class="caption">点击画面或按 Esc 返回</div></dialog>
+</main>
+<script>
+const data=/*INPUT*/null;
+const $=s=>document.getElementById(s);
+const names=['第 1 轮','第 2 轮','第 3 轮','第 4 轮','旧 Sustain 第 1 轮','旧 Steady 第 1 轮','M7 成功参考'];
+const notes=['首次闭爪后短暂重开约 38 毫秒。抽屉缝略增，开度收至约 5 mm 后停在原处。','起姿腕图向左偏。闭爪时杆身靠近左指，开度收到底，外壳与把手相对位置基本未变。','窗口 136～142短暂受力，夹爪保持收紧指令。窗口 142 下发前开度已降至 6.90 mm，窗口 144 图像对应开度为 1.90 mm，现场确认拉开一点后滑脱。','杆身偏向左指，抽屉缝仅小幅变化。开度收至约 5 mm，末段没有重新对位。','上一版闭爪较早，杆身偏在左侧。对比新版本的接近深度。','此前出现持续夹持和外拉，也有明显下压。这里只截取至首次松把手。'];
+const captions=[['起姿','首次闭爪','接近闭合','收至 6 mm 以下','结束'],['起姿','首次闭爪','接近闭合','收至 6 mm 以下','结束'],['起姿','首次闭爪','出现负载','滑脱前','开度骤降','结束'],['起姿','首次闭爪','接近闭合','收至 6 mm 以下','结束'],['起姿','首次闭爪','接近闭合','收至 6 mm 以下','结束'],['起姿','首次闭爪','出现负载','外拉中段','首次松爪']];
+let run=2,idx=0,wide=false,domain;
+function ref0(d){return d.zero}
+const sec=(d,j)=>d.curve[j][0]-ref0(d);
+function near(d,t){return d.frames.reduce((a,v)=>Math.abs(sec(d,v)-t)<Math.abs(sec(d,a)-t)?v:a)}
+function card(k,j){
+ const d=data[k],a=d.curve[j],t=sec(d,j);
+ const labels=['前伸 Y / mm','高度 Z / mm','开度 / mm','电流 / mA'], vals=[a[3].toFixed(1),a[4].toFixed(1),a[5].toFixed(2),Math.round(a[7])];
+ const node=document.createElement('article');
+ node.innerHTML='<div class="row"><h2>'+names[k]+'　<small>'+d.wall+'</small></h2><small>窗口 '+j+'　'+(t>=0?'+':'')+t.toFixed(3)+' s</small></div><div class="pic" tabindex="0" role="button" aria-label="放大双路图"><img alt="归档图像"></div><div class="metrics">'+labels.map((v,n)=>'<div><span>'+v+'</span><b>'+vals[n]+'</b></div>').join('')+'</div><div class="row" style="margin-top:7px;margin-bottom:0"><small>目标 '+a[6]+' mm　·　下发前实测 '+a[10].toFixed(2)+' mm　·　执行 '+a[1].toFixed(3)+' s</small><span class="annotation">'+(k<4?(j<d.index?'Steady 1440':'Sustain 1560'):k===4?'Sustain 1560':k===5?'Steady 1440':'M7')+'</span></div>';
+ node.querySelector('img').src=d.images[j];
+ const pic=node.querySelector('.pic');
+ pic.onclick=()=>{$('full').src=d.images[j];$('large').showModal()};
+ pic.onkeydown=e=>{if(e.key==='Enter')pic.click()};
+ return node
+}
+function renderPlot(d,r,j) {
+ const canvas=$('chart'), left=98, right=1120;
+ const start=wide?Math.floor(Math.min(sec(d,0),sec(r,0))):-1, end=wide?Math.ceil(Math.max(sec(d,d.curve.length-1),sec(r,r.curve.length-1))):3.6;
+ domain={start,end,left,right};
+ const xf=t=>left+(t-start)/(end-start)*(right-left);
+ let svg='<defs><clipPath id="inside"><rect x="'+left+'" y="8" width="'+(right-left)+'" height="292"/></clipPath></defs>';
+ const line=(x,y,u,v,c,w=1,style='')=>'<line x1="'+x+'" x2="'+u+'" y1="'+y+'" y2="'+v+'" stroke="'+c+'" stroke-width="'+w+'" '+style+'/>';
+ const label=(x,y,t,a='end',c='#516873',w=400)=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" font-size="13" fill="'+c+'" font-weight="'+w+'">'+t+'</text>';
+ const step=wide?(end-start>11?2:1):0.5;
+ for(let v=Math.ceil(start/step)*step;v<=end;v+=step){
+  svg+=line(xf(v),10,xf(v),296,v===0?'#8599a0':'#e6edef',v===0?1.7:1);
+  svg+=label(xf(v),318,(v>0?'+':'')+v+' s','middle')
+ }
+ const rows=[[5,0,60,[0,30,60],'开度','mm'],[3,wide?-60:40,240,wide?[-60,90,240]:[40,140,240],'前伸 Y','mm'],[7,-1500,1500,[-1500,0,1500],'电流','mA']];
+ for(let [k,[c,lo,hi,ticks,name,unit]] of rows.entries()){
+  let y=12+k*102;const yf=v=>y+78-(v-lo)/(hi-lo)*78;
+  svg+=label(6,y+35,name,'start','#243d47',600)+label(6,y+54,unit,'start');
+  for(let u of ticks)svg+=line(left,yf(u),right,yf(u),'#d6e0e4')+label(left-8,yf(u)+5,u);
+  for(const [dat,col,style]of [[r,'#a5641c','stroke-dasharray="5 4"'],[d,'#037d71','']]){
+   let points=dat.curve.map((a,n)=>xf(sec(dat,n)).toFixed(2)+','+yf(Math.min(hi,Math.max(lo,a[c]))).toFixed(2)).join(' ');
+   svg+='<polyline points="'+points+'" clip-path="url(#inside)" fill="none" stroke="'+col+'" stroke-width="2.25" stroke-linejoin="round" '+style+'/>';
+  }
+  const v=sec(d,j),b=d.curve[j][c];
+  if(v>=start&&v<=end){
+   svg+=line(xf(v),y-3,xf(v),y+81,'#bb4632',1.5);
+   svg+='<circle cx="'+xf(v)+'" cy="'+yf(Math.min(hi,Math.max(lo,b)))+'" r="4.2" fill="#bb4632" stroke="white" stroke-width="1.5"/>'
+  }
+ }
+ canvas.innerHTML=svg;
+}
+function refresh(){
+ const d=data[run],r=data[6],j=d.frames[idx],t=sec(d,j);
+ if(!wide&&(t< -1||t>3.6))wide=true;
+ $('extent').textContent=wide?'聚焦闭爪附近':'显示完整时段';
+ $('pair').replaceChildren(card(run,j),card(6,near(r,t)));
+ $('hint').textContent=notes[run];
+ $('slider').max=d.frames.length-1;$('slider').value=idx;
+ $('prev').disabled=idx===0;$('next').disabled=idx===d.frames.length-1;
+ Array.from($('tabs').children).forEach((a,i)=>a.setAttribute('aria-pressed',run===i));
+ $('events').replaceChildren(...d.marks.map((v,n)=>{
+   const btn=document.createElement('button');
+   btn.textContent=captions[run][n];btn.setAttribute('aria-pressed',v===j);
+   btn.onclick=()=>seek(d.frames.indexOf(v));return btn
+ }));
+ renderPlot(d,r,j)
+}
+function seek(z){idx=Math.min(data[run].frames.length-1,Math.max(0,z));refresh()}
+names.slice(0,6).forEach((s,k)=>{
+ const btn=document.createElement('button');btn.textContent=s;
+ btn.onclick=()=>{run=k;wide=false;seek(data[k].frames.indexOf(data[k].index))};
+ $('tabs').append(btn)
+});
+for(const b of document.querySelectorAll('[data-view]'))b.onclick=()=>{
+ $('pair').className='viewer '+b.dataset.view;
+ for(const p of document.querySelectorAll('[data-view]'))p.setAttribute('aria-pressed',p===b)
+};
+$('extent').onclick=()=>{wide=!wide;let d=data[run],t=sec(d,d.frames[idx]);if(!wide&&(t< -1||t>3.6))idx=d.frames.indexOf(d.index);refresh()};
+$('prev').onclick=()=>seek(idx-1);$('next').onclick=()=>seek(idx+1);
+$('slider').oninput=e=>seek(+e.target.value);
+$('chart').onclick=e=>{
+ const box=$('chart').getBoundingClientRect(),x=1140*(e.clientX-box.left)/box.width;
+ const {left,right,start,end}=domain;
+ if(x>=left&&x<=right)seek(data[run].frames.indexOf(near(data[run],start+(x-left)*(end-start)/(right-left))))
+};
+$('large').onclick=()=>$('large').close();
+document.addEventListener('keydown',e=>{
+ if($('large').open||e.target===$('slider'))return;
+ if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();seek(idx+(e.key==='ArrowLeft'?-1:1))}
+});
+seek(data[2].frames.indexOf(142));
+</script></body></html>
