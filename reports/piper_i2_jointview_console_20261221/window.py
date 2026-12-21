@@ -1,0 +1,46 @@
+"""Identify the existing PiPER console by X11 client, exact title and process."""
+import sys, os, ctypes as C, subprocess, json
+from pathlib import Path
+L,P,I=C.c_ulong,C.c_void_p,C.c_int
+class Spec(C.Structure):
+    _fields_=[('client',L),('mask',C.c_uint)]
+class Value(C.Structure):
+    _fields_=[('spec',Spec),('length',C.c_long),('value',P)]
+def func(lib,name,T,*args):
+    f=getattr(lib,name)
+    f.argtypes=args
+    f.restype=T
+    return f
+def clientpid(w,d):
+    res=C.CDLL('libXRes.so.1')
+    val=C.POINTER(Value)()
+    n=C.c_long()
+    f=func(res,'XResQueryClientIds',I,P,C.c_long,C.POINTER(Spec),C.POINTER(C.c_long),C.POINTER(C.POINTER(Value)))
+    rc=f(d,1,C.byref(Spec(w,2)),C.byref(n),C.byref(val))
+    if not n.value:return None
+    ids=[func(res,'XResGetClientPid',I,C.POINTER(Value))(C.byref(val[j]))for j in range(n.value)]
+    assert len(ids)==1 and ids[0]>0
+    func(res,'XResClientIdsDestroy',None,C.c_long,C.POINTER(Value))(n,val)
+    return ids[0]
+def main(station,action,expect):
+    lines=subprocess.check_output(['xwininfo','-root','-tree'],text=True).splitlines()
+    title='PiPER 策略测试台 · 完整执行 · CAN 六轴 / Pika USB 夹爪'
+    matches=[a.strip() for a in lines if '"'+title+'": ("tk" "Tk")'in a]
+    if not matches:print('no-open-console');return
+    assert len(matches)==1
+    w=int(matches[0].split()[0],16)
+    x=C.CDLL('libX11.so.6')
+    d=func(x,'XOpenDisplay',P,C.c_char_p)(None)
+    assert d
+    try:
+        pid=clientpid(w,d)
+        print('desktop',hex(w),pid,flush=True)
+        assert pid==int(expect)
+        p=Path('/proc')/str(pid)
+        assert p.stat().st_uid==os.getuid()
+        args=p.joinpath('cmdline').read_bytes().decode().strip('\0').split('\0')
+        assert action=='new' and args[-3:]==[str(station.parent/'offline_training/i2_jointview_console_20261221/panel_jointview.py'),str(station),args[-1]]
+        assert args[-1] in ('idle','preview')
+        print('verified',args[-1])
+    finally:func(x,'XCloseDisplay',I,P)(d)
+if __name__=='__main__':main(Path(sys.argv[1]),sys.argv[2],sys.argv[3])
