@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>I2 · 松把手与抓块交接复盘</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f7;color:#132b36;font:14px/1.5 "Microsoft Yahei",system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1220px;margin:auto;padding:22px}h1{font-size:25px;letter-spacing:.02em;margin:0}h2{font-size:20px;margin:0 0 6px}p{margin:4px 0}.eyebrow{font-size:12px;color:#56717e;letter-spacing:.06em}header,.bar,nav,.legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,.bar{justify-content:space-between}nav{margin:14px 0 16px}button{border:1px solid #cdd9dd;border-radius:7px;background:white;padding:7px 12px;cursor:pointer;color:#244653;font:inherit}button:hover{border-color:#008678}button[aria-pressed=true]{background:#104b50;color:white;border-color:#104b50}button:focus-visible,input:focus-visible{outline:3px solid #47bfb3}button:disabled{opacity:.46;cursor:default}nav button{flex:1}.panel{background:white;border:1px solid #dce4e7;border-radius:13px;padding:15px;min-width:0}.grid{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(280px,1fr);gap:15px;align-items:stretch}article{padding-top:4px}.view{background:#102832;color:#fff;border-radius:9px;overflow:hidden}.view div{display:flex;text-align:center;padding:5px 0}.view span{width:50%}img{width:100%;display:block;aspect-ratio:8/3;background:#263744}.bar{margin:10px 0 0}.bar b{font-size:20px}#time{letter-spacing:.03em}.muted,footer{font-size:12px;color:#496673}input{display:block;width:100%;margin:10px 0 2px;accent-color:#137467;cursor:pointer}.metrics{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}.m{padding:8px 10px;border-radius:7px;background:#f1f6f6;color:#48606a;font-size:12px}.m b{display:block;color:#133541;font-size:18px;font-weight:600;overflow-wrap:anywhere}.legend{gap:15px;font-size:13px}.legend i{display:inline-block;width:15px;border-top:3px solid;margin-right:6px;vertical-align:middle}#events{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}#events button{font-size:12px;padding:6px 9px}#events b{padding-right:5px}#plot{display:block;width:100%;height:222px;cursor:crosshair;touch-action:pan-y}.chart{margin-top:14px}.accent{color:#a44527}.tag{background:#e6eeef;padding:4px 9px;border-radius:5px;font-size:12px}footer{margin:12px 2px 0}#choice{font-size:12px;color:#16675f}#phase{font-weight:bold}#phase,#extra{margin-top:7px}
+@media(max-width:840px){main{padding:12px}.grid{grid-template-columns:1fr;gap:10px}nav button{flex:auto;font-size:13px;padding:5px 8px}h1{font-size:21px}.panel{padding:10px}#plot{height:195px}.metrics{grid-template-columns:repeat(2,1fr)}.legend{gap:7px;font-size:12px}.bar b{font-size:16px}}
+</style></head><body><main>
+<header><div><div class="eyebrow">I2　/　2026.12.21　/　JointView 900</div><h1>拉开抽屉后，等在哪里？</h1></div><span class="tag">本地复盘 · 无设备连接</span></header>
+<nav id="tabs" aria-label="选择实测记录"></nav>
+<section class="grid">
+<div class="panel"><div class="view"><div><span>俯视 · 抽屉开口</span><span>腕部 · 夹指与把手</span></div><img alt="同一窗口的俯视及腕部相机画面" id="scene"></div>
+<div class="bar"><button id="prev">← 上一帧</button><div><b id="time"></b> <span id="choice"></span></div><button id="next">下一帧 →</button></div>
+<input aria-label="归档关键帧" type="range" id="seek" min="0" value="0"><div class="muted" id="stamp"></div></div>
+<aside class="panel"><h2 id="title"></h2><p id="desc"></p><div class="metrics">
+<div class="m">开度目标 · mm<b id="goal"></b></div><div class="m">下发前实测 · mm<b id="actual"></b></div>
+<div class="m">图像同期电流 · mA<b id="current"></b></div><div class="m">俯视开口 · px<b id="gap"></b></div></div>
+<p id="phase"></p><p id="extra" class="muted"></p><p id="detail" class="accent"></p></aside></section>
+<section class="panel chart"><div class="bar" style="margin:0"><strong>沿时间轴查看事件</strong><div class="legend"><span><i style="color:#aa512d"></i>开度目标</span><span><i style="color:#017e71"></i>实测开度</span><span><i style="color:#526db3"></i>相对开口</span></div></div>
+<canvas id="plot" aria-label="夹爪目标、反馈和抽屉开口随时间变化"></canvas>
+<div id="events"></div></section>
+<footer>横轴从执行开始计时。点曲线会定位到最近的保留画面，可用方向键切换。上图为全部下发窗口，目标相同的重复写入不会产生新台阶。图像对应下发前最近的配对观测。<br>下图量的是抽屉前沿相对外壳的像素距离，只展示外拉后半段。90% 取松爪前或未松爪时结束前的开口作为各轮参考，仅供比较，没有用来控制机械臂。空白处未测量。</footer>
+</main><script>
+const all=__PRIVATE_PAIRS__;
+const el=id=>document.getElementById(id),put=(id,t)=>el(id).textContent=t
+let trial=1,r,keys,index
+function button(parent,fn,txt){let n=document.createElement('button');n.textContent=txt;n.onclick=fn;el(parent).append(n);return n}
+function choose(i){
+ trial=i;r=all[i];keys=Object.keys(r.frames).map(Number).sort((a,b)=>a-b)
+ Array.from(el('tabs').children).forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)))
+ el('events').replaceChildren()
+ for(let [j,label]of Object.entries(r.labels)){
+   let b=button('events',()=>jump(+j),label);b.dataset.id=j;let m=document.createElement('b');m.textContent=r.marks[j][1].toFixed(2)+' s';b.prepend(m)
+ }
+ el('seek').max=keys.length-1;put('title',r.info[0]);put('desc',r.info[1]);put('detail',r.info[2]);jump(r.focus)
+}
+function jump(j){
+ index=keys.indexOf(j);let [t,c,w,v,a,g,h,p,u,sensor]=r.samples[j];el('seek').value=index
+ el('scene').src='data:image/jpeg;base64,'+r.frames[j];put('time',r.marks[j]?r.marks[j][0]+' '+r.marks[j][1].toFixed(2)+' s':t.toFixed(2)+' s')
+ put('choice',(index+1)+' / '+keys.length);put('goal',w);put('actual',v.toFixed(2));put('current',a);put('gap',g===null?'—':g.toFixed(1))
+ put('phase',p+'　'+(u?'USB 写入 '+w+' mm':'沿用上次目标'))
+ put('extra',h===null?'当前没有可比的三分类分数。':'松开得分减去其他最高分为 '+h.toFixed(3)+'，正值表示松开得分最高。')
+ put('stamp','图像 '+c.toFixed(3)+' s　·　反馈 '+sensor.toFixed(3)+' s　·　决策 '+t.toFixed(3)+' s　·　窗口 '+j+(u?'　·　USB '+u.toFixed(3)+' s':''))
+ el('prev').disabled=index===0;el('next').disabled=index===keys.length-1
+ for(let b of el('events').children)b.setAttribute('aria-pressed',String(+b.dataset.id===j))
+ draw()
+}
+function draw(){
+ let c=el('plot'),ctx=c.getContext('2d'),w=c.clientWidth,h=c.clientHeight,dpr=devicePixelRatio||1
+ c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);ctx.scale(dpr,dpr)
+ let tmax=r.samples.at(-1)[0],xx=t=>42+(w-66)*t/tmax,base=h-25,split=trial===0?base:Math.round(h*.53)
+ let line=(x,y,u,v,color,l=1)=>{ctx.strokeStyle=color;ctx.lineWidth=l;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(u,v);ctx.stroke()}
+ ctx.font='12px Segoe UI, sans-serif';ctx.fillStyle='#506873'
+ let ymax=trial===0?110:60,top=v=>split-(split-22)*v/ymax,bot=v=>base-(base-split-24)*v/80
+ for(let n of [0,ymax/2,ymax]){let y=top(n);line(42,y,w-24,y,'#dbe4e8');ctx.fillText(n+'',7,y+4)}
+ if(trial!==0)for(let n of [0,80]){let y=bot(n);line(42,y,w-24,y,'#dbe4e8');ctx.fillText(n+'',7,y+4)}
+ ctx.fillText('mm',6,11);if(trial!==0)ctx.fillText('px',6,split+15)
+ let steps=w<600?4:8;ctx.textAlign='center'
+ for(let n=0;n<=steps;n++){let t=tmax*n/steps;line(xx(t),15,xx(t),base,'#e7edf0');ctx.fillText(t.toFixed(1),xx(t),base+17)}
+ for(let [col,color,y]of [[2,'#aa512d',top],[3,'#017e71',top],[5,'#526db3',bot]]){
+   let prior;ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2
+   for(let row of r.samples){
+     if(row[col]===null){prior=undefined;continue}
+     let x=xx(col===5?row[1]:col===3?row[9]:(row[8]||row[0])),b=y(row[col])
+     if(prior===undefined)ctx.moveTo(x,b)
+     else {if(col===2)ctx.lineTo(x,prior);ctx.lineTo(x,b)}
+     prior=b
+   }
+   ctx.stroke()
+ }
+ let row=r.samples[keys[index]],current=r.marks[keys[index]]?.[1]??row[0],x=xx(current);line(x,14,x,base,'#152e39',1.4)
+ ctx.fillStyle='#152e39';ctx.fillText(current.toFixed(2)+' s',Math.min(w-29,Math.max(62,x)),11)
+ c.onclick=e=>{let t=(e.offsetX-42)/(w-66)*tmax;let z=keys.reduce((a,b)=>Math.abs(r.samples[a][0]-t)<Math.abs(r.samples[b][0]-t)?a:b);jump(z)}
+}
+all.forEach((z,i)=>button('tabs',()=>choose(i),(i===3?'M7 对照':('第 '+(i+1)+' 轮'))+' · '+z.start))
+function move(d){if(index+d>=0&&index+d<keys.length)jump(keys[index+d])}
+el('seek').oninput=e=>jump(keys[+e.target.value]);el('prev').onclick=()=>move(-1);el('next').onclick=()=>move(1)
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}})
+window.addEventListener('resize',draw);choose(1)
+</script></body></html>
