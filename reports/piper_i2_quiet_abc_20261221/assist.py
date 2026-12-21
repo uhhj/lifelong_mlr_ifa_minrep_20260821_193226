@@ -1,0 +1,61 @@
+"""C. Learned residuals inside the existing approach blend and JointView. No clock, record id or stop rule."""
+from fused import *
+from guide import handle_in,cube_in,pose
+from jointview_predictor import decode
+class Assist:
+ def __init__(self,m):
+    self.m=m
+    models=c.read(D/'training.json')
+    for key in ('handle','block'):
+        path=D/(key+'.pt')
+        assert c.sha(path)==models[key]['sha']
+        setattr(self,key,torch.jit.load(str(path),map_location='cpu').eval())
+    self.mix=m.model.mix
+    self.propose=self.mix.propose
+    self.mix.propose=self.alignment
+    self.pick=m.model.stream
+    self.pick_step=self.pick.step
+    self.pick.step=self.regrasp
+ def reset_history(self):self.m.reset_history()
+ @property
+ def trace(self):return self.m.trace
+ def alignment(self,h,b,axes,code,stage):
+    a,go,part,w=self.propose(h,b,axes,code,stage)
+    if w:
+        q=h[:,-1,:6]
+        z=self.handle(torch.from_numpy(handle_in(pose(q),b,self.mix.start)))[0]
+        v=z[:-1].numpy()
+        p=float(z[-1].sigmoid())
+        correction=decode(q,v[None])[0]
+        a=a+w*(correction-a)
+        self.info[:2]=[float(w),p]
+        # Categorical close/open proposal from the learned endpoint score.
+        score=np.array([w*p,1-w*p])
+        if np.argmax(score)==0:go=0;part=1
+    return a,go,part,w
+ def regrasp(self,x,tm,axes,prior,part,code,ct,h):
+    post=self.pick.c.post
+    a,go,stage,logits=self.pick_step(x,tm,axes,prior,part,code,ct,h)
+    state=x[-7:].cpu().numpy()[None].astype(float)
+    p=pose(state[:,:6]);width=state[:,6]*1000
+    bx=cube_in(np.asarray(h)[None,:6],width,p[:,2])
+    z=self.block(torch.from_numpy(bx))[0]
+    prob=float(z[1].sigmoid())
+    self.info[2:]=[prob,float(z[0]),float(go)]
+    # Blend the original step with the learned re-observation action.
+    lift=decode(state[:,:6],np.array([[0.,0.,float(z[0]),0.,0.,0.]]))[0]
+    a=a+prob*(lift-a)
+    vote=np.array([float(go==1)*(1.-prob),prob+float(go==2)*(1.-prob)])
+    if vote.argmax()==1 and go==1:
+        go=2;stage=part;self.pick.c.post=False
+    return a,go,stage,logits
+ @torch.inference_mode()
+ def predict_window(self,*args):
+    self.info=[0.]*5
+    ans=self.m.predict_window(*args)
+    self.m.trace['guide']=self.info
+    return ans
+if __name__=='__main__':
+ init()
+ m=Assist(make())
+ for i in [4,5,6,3,1,2,7]:run(m,'C',i)
