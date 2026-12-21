@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>I2 · 四阶段离线复盘</title>
+<style>
+:root {--ink:#162e43;--sub:#50667a;--teal:#00766a;--gold:#a75e1c;--paper:#f2f5f6;--line:#dae3e8;--violet:#7053a5}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);font:15px/1.55 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+main{max-width:1340px;margin:auto;padding:22px 28px 34px}h1,h2,h3,figure,p{margin:0}header,.flex{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-size:26px;letter-spacing:.3px}h1 em{font-size:15px;color:var(--teal);font-style:normal;letter-spacing:1px}
+.sub,small{color:var(--sub);font-size:13px}.chip{background:#dceeea;color:#006257;font-weight:700;border-radius:4px;padding:6px 12px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:16px 0;background:var(--line);border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.metrics>div{background:white;padding:12px 16px}.metrics b{display:block;font-size:22px;line-height:1.55}.metrics strong{color:var(--teal)}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button{font:inherit;line-height:1.3;background:white;color:var(--ink);border:1px solid #c8d6df;border-radius:6px;cursor:pointer;transition:background .15s;padding:8px 11px}
+button:hover{background:#e5f4ef}button:focus-visible,input:focus-visible{outline:3px solid #6bbcca;outline-offset:2px}button.on{background:var(--ink);border-color:var(--ink);color:white}nav button{flex:1 1 115px}
+.card{background:white;border:1px solid var(--line);border-radius:9px;padding:17px 19px;min-width:0}
+section{display:grid;grid-template-columns:1.19fr 1fr;gap:14px;margin-top:13px;align-items:stretch}
+h2{font-size:18px}h3{font-size:15px}.note{font-size:14px;color:var(--sub);line-height:1.7;margin-top:8px}
+#live{display:block;width:100%;aspect-ratio:8/3;object-fit:cover;background:#ecf0f2;border-radius:6px}
+.caps{display:grid;grid-template-columns:1fr 1fr;color:var(--sub);font-size:13px;gap:10px;margin:10px 0 4px}
+.meta{font-size:13px;color:var(--sub);margin:8px 0 10px}
+.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.actions button{font-size:13px;padding:6px 9px}
+#markers button.on{background:#0a726b;border-color:#0a726b}
+#mode button{padding:6px 10px;font-size:13px} #mode{display:flex;gap:5px;flex-wrap:wrap}
+.swatch{display:inline-block;height:3px;width:17px;vertical-align:middle;margin-right:5px}
+.old{color:var(--gold)}.new{color:var(--teal)}.seed{color:var(--violet)}.legend{font-size:13px;margin:9px 0 6px;display:flex;gap:14px;flex-wrap:wrap}
+.plothead{margin-top:10px;font-size:13px}.plothead b{font-size:14px}
+#charts svg{width:100%;display:block;cursor:crosshair;overflow:visible;touch-action:pan-y}
+#charts text{font:14px "Microsoft YaHei",sans-serif;fill:#647589}
+#slider{flex:1;min-width:100px;accent-color:var(--teal)}.ctl{display:flex;align-items:center;margin-top:6px;gap:6px}
+.ctl button{font-size:13px;padding:5px 10px}
+.trace{display:flex;gap:8px;justify-content:space-between;padding:10px 0 5px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.trace b{font-size:19px;display:block;margin-bottom:4px}.trace small{display:block}
+#ref{width:103px;border-radius:4px;height:auto}.callout{background:#eff6f5;border-radius:6px;margin-top:13px;padding:10px 12px;display:flex;gap:15px;align-items:center;font-size:13px}
+.foot{margin-top:12px}summary{cursor:pointer;font-weight:600}.foot p{margin:8px 0;font-size:14px}
+@media(max-width:950px){main{padding:14px}section{grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,1fr)}.metrics b{font-size:18px}.metrics>div{padding:8px 10px}h1{font-size:23px}}
+@media(max-width:480px){h1{font-size:21px}h1 em{display:block;font-size:12px}header .sub{font-size:12px;line-height:1.7}header .chip{font-size:12px}#charts text{font-size:17px}main{padding:9px}nav button{flex:1 0 28%;font-size:13px;padding:7px}.card{padding:12px}.metrics small{font-size:12px}.metrics b{font-size:16px}#ref{width:82px}.legend{gap:6px}.plothead{font-size:12px}}
+</style>
+<main>
+<header><div><h1><em>MLR+IFA　/　I2</em>　从松开把手到提起木块</h1>
+<div class="sub">五轮实测和一轮 M7 成功参照　·　4,074 个窗口　·　<span style="white-space:nowrap">JointView 900</span></div></div><div class="chip">仅离线回放　·　未部署</div></header>
+<div class="metrics">
+<div><small>自主接近 · 预测朝向木块</small><b>22 → <strong>115</strong> / 115</b></div>
+<div><small>沿用原上一条指令换算后</small><b>22 → <strong>101</strong> / 115</b></div>
+<div><small>已偏位且处于低位 · 仍下压</small><b>60 → <strong>0</strong> / 60</b></div>
+<div><small>第 3 轮保留误闭 · 要求重开</small><b>未重开 → <strong>0.53 s</strong></b></div>
+</div>
+<nav id="sessions"></nav>
+<section>
+<div class="card">
+<div class="flex"><h2 id="title"></h2><small id="stamp"></small></div><p class="note" id="why"></p>
+<figure><div class="caps"><span>现场俯视</span><span>现场腕图</span></div><img id="live" alt="原录像的俯视与腕部图像"></figure>
+<div class="flex meta"><span id="frame"></span><span>只展示原始画面</span></div>
+<h3>定位到关键时刻</h3><div class="actions" id="markers"></div>
+<div class="callout"><img id="ref" alt="M7 成功记录中的腕图"><div><b>M7 原实测闭爪时的腕图</b><br>第 360 窗。新版回放在第 365 窗收至 30 mm，持续 113 窗后松开。录像中的机械臂由当时的策略控制。</div></div>
+</div>
+<div class="card">
+<div class="flex"><h2>同一观测下的指令</h2><div id="mode"><button data-m="0">模型原预测</button><button data-m="2" class="on">逐步换算</button></div></div>
+<div class="legend"><span class="old"><i class="swatch" style="background:currentColor"></i>原三阶段</span><span class="new"><i class="swatch" style="background:currentColor"></i>新四阶段</span><span id="opt" class="seed"></span></div>
+<div class="trace" id="stats"></div>
+<div id="charts"></div>
+<div class="ctl"><button id="prev" aria-label="前一窗">←</button><input id="slider" type="range" min="0" aria-label="选择窗口"><button id="next" aria-label="后一窗">→</button></div>
+<div class="note" id="hint"></div>
+</div></section>
+<details class="card foot" open><summary>读图方法与局限</summary>
+<p>曲线按记录的执行时间排列。平面接近量等于当前末端到参照点的距离减去指令目标到该点的距离。正数朝向木块，负数偏离。高度变化的正数表示上抬。蓝绿色阴影为第 1、3、5 轮和 M7 的比较区间。所有距离单位为 mm。</p>
+<p>第 1 至 5 轮的参照点来自起始俯视图，M7 采用实际成功闭爪时的末端位置。物块被移动后，初始估计不再代表物块当前位置。图中逐步换算保留原始上一条指令、实测反馈和时间间隔。旧反馈不会随新指令变化。</p>
+<p>原三阶段为 Steady 1440、Settle-Held 和 Sustain 1560。新四阶段额外训练抓块动作和开合判断。Pika USB 0x17 沿用 5、30、55 mm，执行时长仍为 30 秒。实测五轮均未抓起木块。统计为窗口数，无法换算为实机成功率。</p>
+</details>
+</main>
+<script>
+const data=__PRIVATE_ARRAY__;
+const info=[
+["过早下降，木块滑向盘边","原版在接近前段 12/40 窗朝向木块。新版原预测 40/40，逐步换算后 39/40。旧录像里木块未被两指包住，新版维持张开。",431,391,431,[[298,"松把手"],[391,"转场高点"],[431,"到低位"],[461,"闭爪分数最高"],[514,"越过木块"],[597,"停止"]]],
+["转场时木块被挪动","有人进入画面移动木块，单独分析。固定旧反馈并递推新版指令时，第 670 窗触发原有 J3 跟踪检查。逐步换算没有这次异常。",380,0,0,[[324,"松把手"],[380,"现场挪块"],[425,"抬高"],[648,"接近偏离"],[670,"递推偏差"],[842,"停止"]]],
+["第 3 轮夹空后能否重新张开","原版第 455 窗闭爪，随后 202 窗没有重开。新版在该处继续张开。紫线单独保留第 455 窗的误闭，之后让新版接管，第 471 窗要求重开。",455,357,399,[[272,"松把手"],[357,"转场高点"],[399,"到低位"],[455,"原误闭"],[471,"模拟重开"],[490,"重新对位趋势"],[657,"停止"]]],
+["开度反馈越界，未进入抓块","最后一次松把手后仅有 4 条下发记录，末次有效开度约 0.65 mm。触发异常的下一次原始读数缺失。该轮没有第四阶段动作。",391,0,0,[[137,"抓把手"],[173,"松开"],[199,"重抓"],[391,"松把手"],[394,"末次反馈"]]],
+["重抓把手后错过木块","前段纠偏从 4/33 提至 33/33，在原有逐步换算后也是 33/33。随后 20 个低位窗口不再下压。旧录像里木块被推离，新版未误闭。",610,577,610,[[149,"松开"],[174,"重抓"],[482,"松把手"],[577,"转场高点"],[610,"到低位"],[674,"经过木块"],[875,"停止"]]],
+["M7 成功记录上的能力保留","第 280 至 346 窗，原三阶段有 15 窗朝向实际抓取点，新版有 67 窗。现场 M7 由 ODE 控制，紫线为当时的真实夹爪目标。",360,280,347,[[210,"M7 松把手"],[280,"转场高点"],[347,"到低位"],[360,"M7 闭爪"],[365,"新版闭爪"],[375,"提起"],[474,"M7 松爪"],[478,"新版松爪"]]]
+];
+let I=2,J=455,M=2;
+const el=id=>document.getElementById(id), num=x=>(x/1e3).toFixed(2),mm=x=>(x>0?"+":"")+num(x);
+el('ref').src='data:image/jpeg;base64,'+data[5].ref;
+const lab=["第 1 轮","第 2 轮 · 干预","第 3 轮 · 夹空","第 4 轮 · 中止","第 5 轮","M7 · 成功参照"];
+el('sessions').innerHTML=lab.map((s,i)=>'<button data-tab="'+i+'">'+s+'</button>').join("");
+el("sessions").onclick=e=>{if(e.target.dataset.tab!==undefined)pick(+e.target.dataset.tab)};
+el("mode").onclick=e=>{if(e.target.dataset.m!==undefined){M=+e.target.dataset.m;plot();view(J)}};
+function plot(){
+ [...el('mode').children].forEach(b=>b.classList.toggle('on',+b.dataset.m===M));
+ const a=data[I].rows,end=a.at(-1)[0],X=t=>40+577*t/end,lo=info[I][3],hi=info[I][4];
+ const defs=[["平面接近量",5+M,6+M],["高度变化",9+M,10+M],["夹爪目标",1,2]];
+ let svg='';
+ for(const [t,name] of defs.entries()){
+ const [title,p,q]=name,keys=[p,q];
+ if(t===2){if(I===2)keys.push(4);else if(I===5)keys.push(13)}
+ const b=t===2?60:Math.max(5,...a.map(r=>Math.ceil(Math.max(Math.abs(r[p]),Math.abs(r[q]))/5000)*5));
+ const Y=v=>t===2?98-1.45*v:52-v*43/(b*1000);
+ svg+='<div class="flex plothead"><b>'+title+' · mm</b><span id="read'+t+'"></span></div><svg viewBox="0 0 628 121" aria-label="'+title+'随时间变化">';
+ if(hi)svg+='<rect x="'+X(a[lo][0])+'" y="6" width="'+(X(a[hi][0])-X(a[lo][0]))+'" height="93" fill="#e3f1ef"/>';
+ for(const v of (t===2?[0,30,55]:[-b,0,b])){
+   let y=Y(t===2?v:v*1000);
+   svg+='<path stroke="'+(v?'#e7edf0':'#bac9d2')+'" d="M40 '+y+' H617"/><text x="34" text-anchor="end" y="'+(y+4)+'">'+v+'</text>'
+ }
+ for(let a=0;a<=end;a+=5000)svg+='<text x="'+X(a)+'" y="117" text-anchor="middle">'+a/1000+'s</text>';
+ keys.forEach((k,n)=>{
+    const points=a.map((r,j)=>{const x=X(r[0]).toFixed(2);return (j&&t===2?'H'+x+' V':(j?' L':'M')+x+' ')+Y(r[k]).toFixed(2)}).join('');
+    svg+='<path fill="none" stroke="'+['#ad641e','#00766a','#7053a5'][n]+'" stroke-width="'+(n===0?2.8:2)+'" '+(n===2?'stroke-dasharray="4 3"':'')+' d="'+points+'"/>'
+ });
+ svg+='<path class="cursor" fill="none" stroke="#192d42" stroke-width="1.6" d="M0 4v95"/></svg>'
+ }
+ el("charts").innerHTML=svg;
+ el('charts').querySelectorAll("svg").forEach(s=>s.onclick=e=>{
+ let box=s.getBoundingClientRect(),ts=((e.clientX-box.left)*628/box.width-40)*end/577;
+ let k=0;for(let i=1;i<a.length;i++)if(Math.abs(a[i][0]-ts)<Math.abs(a[k][0]-ts))k=i;view(k)
+ })
+}
+function view(j){
+ const u=data[I],a=u.rows;J=Math.min(a.length-1,Math.max(0,j));let r=a[J];
+ const key=u.frames.reduce((k,x)=>Math.abs(a[x[0]][0]-r[0])<Math.abs(a[k[0]][0]-r[0])?x:k);
+ if(el('live').dataset.selected!==I+'_'+key[0]){
+ el('live').src='data:image/jpeg;base64,'+key[1];el('live').dataset.selected=I+'_'+key[0]}
+ let dt=a[key[0]][0]-r[0];
+ el('frame').textContent='画面 #'+key[0]+' · '+num(a[key[0]][0])+' s'+(dt?'（相对所选指令 '+mm(dt)+' s）':'（同窗）');
+ el('stats').innerHTML=[["窗口","#"+J],["执行时间",num(r[0])+' s'],["实测开度",num(r[3])+' mm'],["动作来源",r[14]?"第四阶段":"原三阶段"]].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('');
+ [5+M,9+M,1].forEach((k,n)=>{
+ const f=n===2?x=>x:mm;
+ el('read'+n).innerHTML='<span class="old">'+f(r[k])+'</span>　<span class="new">'+f(r[k+1])+'</span>'+((I===2||I===5)&&n===2?'　<span class="seed">'+r[I===2?4:13]+'</span>':'')
+ });
+ el('charts').querySelectorAll('.cursor').forEach(e=>e.setAttribute('transform','translate('+(40+577*r[0]/a.at(-1)[0])+',0)'));
+ el('slider').value=J;
+ [...el('markers').children].forEach(b=>b.classList.toggle('on',+b.dataset.idx===J))
+}
+function pick(i){
+ I=i;const z=info[I],d=data[I];
+ [...el('sessions').children].forEach((b,k)=>b.classList.toggle('on',k===i));
+ el("title").textContent=z[0];el('why').textContent=z[1];el('stamp').textContent=d.start.slice(0,8)+' 开始';
+ el('markers').innerHTML=z[5].map(([k,r])=>'<button data-idx="'+k+'">'+r+' #'+k+'</button>').join("");
+ el('opt').textContent=I===2?'┄ 保留一次误闭':I===5?'┄ M7 现场目标':'';
+ el('slider').max=d.rows.length-1;
+ el('hint').textContent='点击任意曲线，或用 ← → 逐窗查看。平面接近量为正表示靠近，负值表示远离。'+(I===2?'紫线只改变误闭后的开合历史。':'');
+ plot();view(z[2])
+}
+el('markers').onclick=e=>{if(e.target.dataset.idx!==undefined)view(+e.target.dataset.idx)};
+el('slider').oninput=e=>view(+e.target.value);el('prev').onclick=()=>view(J-1);el('next').onclick=()=>view(J+1);
+document.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();view(J+(e.key==='ArrowLeft'?-1:1))}};
+pick(2);
+</script></html>
