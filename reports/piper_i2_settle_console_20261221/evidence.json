@@ -1,0 +1,213 @@
+{
+  "id": "I2-MLR-IFA-E15-Steady1440-SettleHeld-Sustain1560-Retain15-20261221",
+  "selected": "I2-MLR-IFA-E15-Steady1440-SettleHeld-Sustain1560-Retain15-20261221",
+  "version": "Steady 1440 + Settle-Held + Sustain 1560 · Retain 15 · 5/30/55 mm · 30 s",
+  "model": "5952c7579e2cbf429d1a7272a87e77e383500ca455b74975177a5a66fdc47f74",
+  "previous": "I2-MLR-IFA-E15-Steady1440-Sustain1560-A23-Retain15-20261220",
+  "step": 1560,
+  "a23": "051e009a5d1ebaa1b63da4834f5dd6980141841947b421dff111ea08083d8436",
+  "jaw_epoch": 13,
+  "oracle": {
+    "n": 3408,
+    "goals": "1ae8c480e304a5efa67a994c412d84a3b03a78946bc9c5ffea256979a60f8a21",
+    "axes": "ad9d45192becbf304e6eba502e1c05e261100c88ec8dcbfe037bce885b2908aa",
+    "stage": "1ff64e56afa21c48f00639b81845d64375f140f4626c6b4a129159d23caf9354",
+    "episode_counts": [
+      [
+        145,
+        63,
+        216
+      ],
+      [
+        167,
+        73,
+        223
+      ],
+      [
+        137,
+        69,
+        223
+      ],
+      [
+        144,
+        97,
+        188
+      ],
+      [
+        156,
+        84,
+        227
+      ],
+      [
+        121,
+        64,
+        211
+      ],
+      [
+        132,
+        82,
+        199
+      ],
+      [
+        131,
+        69,
+        187
+      ]
+    ],
+    "phase_diff": 0,
+    "target_changes": 0,
+    "early_matches": true,
+    "source": "3b01b4536181383347f96f5a9e03af13f86787866638a7a3dad82f71b4b6ca50",
+    "candidate": "61a67921883d4b517717e693f49237af7984be95699af9b64a7677b2fd54eaf7",
+    "digest": "ce3a42857d61ad630101c9079c3852340a8e1bbaaf813bde85aea0e7d6257328",
+    "commands": 0
+  },
+  "approach": {
+    "model": "Steady",
+    "path": "offline_training/i2_e15_approach_20261220/steady_offline.pt",
+    "sha256": "cbc2749b82e3cb675c1e9d18e8bcbfc398f279899a337d19e4ef0c52c421b2f4",
+    "step": 1440
+  },
+  "retain": {
+    "model": "A23-Retain",
+    "path": "offline_training/i2_steady_sustain_20261220/retain_step.pt",
+    "sha256": "f8fc20450a42314e50343077f7e0a12dcce6ec63d160a999fecf66b620689600",
+    "epoch": 15
+  },
+  "transition": {
+    "model": "Settle",
+    "sha256": "8cc21e44d32b03f6d40e61d2eb200f953d53a264bbe120d74bbd46a300ea053e",
+    "path": "offline_training/i2_settle_20261221/transition.pt"
+  },
+  "held": {
+    "model": "Held",
+    "sha256": "10fa608802f6b98fb8a49f55c8af8b26d8e35a39be3f893744f28f3d9fb930e6",
+    "path": "offline_training/i2_settle_20261221/held.pt"
+  },
+  "manifest": "61a67921883d4b517717e693f49237af7984be95699af9b64a7677b2fd54eaf7",
+  "family": "MLR+IFA",
+  "mm": [
+    5,
+    30,
+    55
+  ],
+  "duration": 30,
+  "transport": "pika_usb17",
+  "changes": {
+    "count": 47,
+    "old_count": 46,
+    "unchanged": 199,
+    "old_registry": "2e790cce03a23dd4504d7d4bdabda1de95a2caf5643eaa414396ea44fc663510",
+    "backup": {
+      "runner.py": "b260322d2939705eba74e94cf70ae774ad082b07674e2d66baf436519372ab74",
+      "profiles.json": "2e790cce03a23dd4504d7d4bdabda1de95a2caf5643eaa414396ea44fc663510"
+    },
+    "changed": {
+      "settle_predictor.py": "65f791cd5e09e2d4ba74ba1b5e36c5860c3a314ed16d51d67fda7da08be2be6f",
+      "verified-I2-MLR-IFA-E15-Steady1440-SettleHeld-Sustain1560-Retain15-20261221.json": "2a13cdace7dcc1521d8e8763c4e5c08083f856c90adc580a8febbc14a8b46da8",
+      "runner.py": "35310b2f33b02803848fdb900863321d101c30b50647841cd7e3f1b0d821aa79",
+      "profiles.json": "722a175bed6b85c6d9a9ed260f807c667e4cf78861a68a49033c276157a82f2f"
+    },
+    "source": "d71439313e4c4ba93eeec674e9d8eeb4b5ce565e84abe4362df6139ee6e7f3f4"
+  },
+  "window_visible": true,
+  "preview_available": true,
+  "preview": {
+    "utc": "2026-12-21T03:23:05+00:00",
+    "hardware_commands": 0,
+    "execution_started": false,
+    "profile": "I2-MLR-IFA-E15-Steady1440-SettleHeld-Sustain1560-Retain15-20261221",
+    "mode": "preview",
+    "panel_status": "已收到双相机画面，等待同期的六轴和夹爪反馈　六轴 CAN 等待 / 夹爪 USB 在线",
+    "button": "disabled",
+    "events": {
+      "preview": 1
+    },
+    "script": "0c155f2405c401df6fafc32c56d9d228b5b643505a73e7ab0046e518148375e1",
+    "archive_sha": "91ab9969a764da7dc15b9c9c556e26895d2c21be6c89a994b340945822fdbcb5",
+    "can_tx_delta": 0,
+    "can_rx_delta": 0,
+    "can_error_deltas": [
+      0,
+      0
+    ],
+    "selected": true,
+    "manual_preserved": true,
+    "cameras": {
+      "external": {
+        "n": 300,
+        "duration_s": 9.9732,
+        "fps": 29.98,
+        "frame_gap": 0,
+        "device_gap": 0,
+        "last_age_ms": 30.77
+      },
+      "wrist": {
+        "n": 300,
+        "duration_s": 9.9693,
+        "fps": 29.99,
+        "frame_gap": 0,
+        "device_gap": 0,
+        "last_age_ms": 15.17
+      }
+    },
+    "usb_online": true,
+    "full_predictions": 0
+  },
+  "passive": {
+    "at_utc": "2026-12-21T03:23:07+00:00",
+    "status": {},
+    "motors": {
+      "0x261": {},
+      "0x262": {},
+      "0x263": {},
+      "0x264": {},
+      "0x265": {},
+      "0x266": {}
+    },
+    "pairs": {},
+    "tx_delta": 0,
+    "source": "62352aed511f36f6d7a7fc8b2f31466484fc360a162bfa7e4b76ff244af86960"
+  },
+  "motor": {
+    "n": 3333,
+    "zero": 0,
+    "duration_s": 19.989,
+    "restored": 0,
+    "zero_moving": 0,
+    "zero_current": 0,
+    "status": {
+      "0": 3333
+    },
+    "source": "486ef3ecdcc9c18c0610047b28bbb1aff9e99577de5d5f56108db5b6e5e551d1"
+  },
+  "physical_execution": false,
+  "old_profiles_intact": true,
+  "ui_at_utc": "2026-12-21T03:17:01.784+00:00",
+  "new_profile_fields": [
+    "arm_adapter",
+    "settle_held",
+    "settle_transition",
+    "version"
+  ],
+  "before_files": 201,
+  "after_files": 203,
+  "code": {
+    "audit.py": "b52cc7a0cb22eec2cf7c68ccd48ecda231234e4b966feef23f783d14ac1f500d",
+    "dispatch.py": "3567a57be5543f16c8eb4fe22af87387c79791524719fe0d650c98d70cd9f212",
+    "install.py": "d71439313e4c4ba93eeec674e9d8eeb4b5ce565e84abe4362df6139ee6e7f3f4",
+    "motor_read.py": "486ef3ecdcc9c18c0610047b28bbb1aff9e99577de5d5f56108db5b6e5e551d1",
+    "native_val.py": "6982a0bf29f24a63731e0ee8ddcc6ba50b45af7440625e0a73d72ff8d3142e5c",
+    "oracle.py": "3b01b4536181383347f96f5a9e03af13f86787866638a7a3dad82f71b4b6ca50",
+    "paired_precision.py": "b53eee6ed0cf37d1414232ef6e7b8017284e66ab64fb63088feb1d563dd3994f",
+    "panel_settle.py": "662a8e4bbbd62d6445107dbc45f054afca15b5879e8e06f70f592ce6dbab6988",
+    "passive.py": "62352aed511f36f6d7a7fc8b2f31466484fc360a162bfa7e4b76ff244af86960",
+    "pilot.py": "6f6686eea97f5c6e389c038c7f8761730e2f3acf177548dd3ffd6eaa6ce11610",
+    "readonly.py": "0c155f2405c401df6fafc32c56d9d228b5b643505a73e7ab0046e518148375e1",
+    "serial_precision.py": "f387498998193c8899d3e52938d9782cb56643936a16ffdbc238d28bb0068800",
+    "settle_predictor.py": "65f791cd5e09e2d4ba74ba1b5e36c5860c3a314ed16d51d67fda7da08be2be6f",
+    "stage.py": "8cb9ab5d4f1861aa7a06352cbf838d3c5651314b65dc4b51a7dfe62aeb4ab4bc",
+    "validate.py": "c1de6b809d53f5a80a09c901c4a39003b4d815d4267102011dbd11780ff403b0",
+    "window.py": "2974f7f99c4cddb9cc38e45f6c57d7c58f29590064d818290bd0fe2efce16a96"
+  }
+}
