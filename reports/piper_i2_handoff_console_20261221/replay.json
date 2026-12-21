@@ -1,0 +1,395 @@
+{
+  "profile": "I2-MLR-IFA-E15-JointView900-cal1-Move3-20261221",
+  "phase": "installed",
+  "head": "A23-Retain",
+  "jaw_epoch": 15,
+  "parent_jaw_epoch": 13,
+  "epoch": 15,
+  "step": 1560,
+  "transition": {
+    "model": "Settle",
+    "sha256": "8cc21e44d32b03f6d40e61d2eb200f953d53a264bbe120d74bbd46a300ea053e",
+    "path": "offline_training/i2_settle_20261221/transition.pt"
+  },
+  "held": {
+    "model": "Held",
+    "sha256": "10fa608802f6b98fb8a49f55c8af8b26d8e35a39be3f893744f28f3d9fb930e6",
+    "path": "offline_training/i2_settle_20261221/held.pt"
+  },
+  "approach": {
+    "model": "Steady",
+    "path": "offline_training/i2_e15_approach_20261220/steady_offline.pt",
+    "sha256": "cbc2749b82e3cb675c1e9d18e8bcbfc398f279899a337d19e4ef0c52c421b2f4",
+    "step": 1440
+  },
+  "residual": {
+    "model": "A23-Retain",
+    "path": "offline_training/i2_steady_sustain_20261220/retain_step.pt",
+    "sha256": "f8fc20450a42314e50343077f7e0a12dcce6ec63d160a999fecf66b620689600",
+    "epoch": 15
+  },
+  "manifest": "a7c6ab7ef1c1ad7915a507953f5d31eb508bee751529f87bddc74d8c728576ed",
+  "n": 2526,
+  "sha256": "5952c7579e2cbf429d1a7272a87e77e383500ca455b74975177a5a66fdc47f74",
+  "step_file_sha": "051e009a5d1ebaa1b63da4834f5dd6980141841947b421dff111ea08083d8436",
+  "pipeline": {
+    "cameras": 2,
+    "frames": 8,
+    "short_histories": 7,
+    "message_goal": 55
+  },
+  "hardware_commands": 0,
+  "transport": "Pika USB 0x17",
+  "duration": 30,
+  "dispatch_mm": [
+    55,
+    5,
+    55,
+    30,
+    55
+  ],
+  "decoded_mm": [
+    55.01645,
+    5.00342,
+    55.01645,
+    29.99874,
+    55.01645
+  ],
+  "latency_ms": [
+    24.4755,
+    26.9832,
+    27.9222,
+    34.423
+  ],
+  "source": "5506799cce6b9098f0bd62b97e41a23afaf1f0341b41d5c40e95f44807b28fad",
+  "registry": "788e7553076ed1c725b1b715cdf2a67102d54ccb3af8ba3d9e7a181ca0e80d52",
+  "adapter": "cb896107aef9e0a6305d00d0f84a3272d23cdcbe876be2ac67f11c23e1bb5df8",
+  "runner": "b2418bc1f02fea189ccc8c2e95de7a6e2b9519d95dcb4c30c91d7813bb4fa438",
+  "pick4": {
+    "model": "JointView",
+    "step": 900,
+    "weights": "f93d651d41c7d1560824d9291bc55c6342380d892c2ffe1891073b80e786de27",
+    "stream": {
+      "path": "offline_training/i2_stage4_pick_20261221/pick4_jointview.pt",
+      "sha256": "343d950181278c29a26d1865303f286880aa2a61bd2664d652763430dfd14d68"
+    },
+    "projection": {
+      "path": "offline_training/i2_stage4_pick_20261221/compression.pt",
+      "sha256": "9d35b1a612a9e85c088d5ca35ca5179a07ac24f0708b7ff98bbccc1402f536c8"
+    }
+  },
+  "handoff": {
+    "model": "cal1+Move3",
+    "step": 1000,
+    "calibration_step": 950,
+    "intent": "cal1",
+    "natural": true,
+    "path": "offline_training/i2_handle_handoff_20261221/move3.pt",
+    "sha256": "59173c848c356c4fe2ca6fd68caf8859f1596aec3fc06d96162c31d80c8dc29e"
+  },
+  "peak_mib": 1050,
+  "execution": "mock",
+  "windows": [
+    {
+      "trial": 1,
+      "n": 43,
+      "counts": [
+        0,
+        0,
+        43
+      ],
+      "stage4": 0,
+      "prefix": 43,
+      "changes": [
+        [
+          0,
+          55
+        ]
+      ],
+      "modes": [
+        [
+          0,
+          "base"
+        ]
+      ],
+      "owners": [
+        [
+          0,
+          "steady"
+        ]
+      ],
+      "max_error_rad": 0,
+      "goal_differences": 0,
+      "axes": "598df876c7a5d06d6453fb67c6ec1e1a046e0e42bfc3212f37fc0624b827c0fa",
+      "targets": "0cf765093c0bb3c85caf119d87a60efd6193f0a054d689346ac2bef3ebadfa23",
+      "phases": "7c7f15ed27de2f3a51d1da31356b27ea1be15370faa3caab96606e5390ebbd0e",
+      "hash": "bd1547e3dba140bf37683467388a0b9f0a9ebeeaa778f5f4972b6cc40bb7b7bc",
+      "inputs": "292f65ffe6bcf841bf43705ef83d6e5b32bb8817536714c1b53371771d96713d",
+      "images": "b1f60199b5c150980b12ce719b66ac398230beee9440be606dfe81cf5e0fa913",
+      "reference": "0c8b9db26d226bfcd28d058570d7e8b8cacb459901c8ddcd694e4bf71e7a7df7",
+      "latency_ms": [
+        17.7374,
+        18.0682,
+        33.1283
+      ]
+    },
+    {
+      "trial": 2,
+      "n": 880,
+      "counts": [
+        134,
+        94,
+        652
+      ],
+      "stage4": 263,
+      "prefix": 274,
+      "changes": [
+        [
+          0,
+          55
+        ],
+        [
+          140,
+          5
+        ],
+        [
+          274,
+          55
+        ],
+        [
+          735,
+          30
+        ],
+        [
+          737,
+          55
+        ],
+        [
+          788,
+          30
+        ]
+      ],
+      "modes": [
+        [
+          0,
+          "base"
+        ],
+        [
+          274,
+          "release"
+        ],
+        [
+          275,
+          "opening"
+        ],
+        [
+          617,
+          "transfer"
+        ],
+        [
+          618,
+          "base"
+        ]
+      ],
+      "owners": [
+        [
+          0,
+          "steady"
+        ],
+        [
+          140,
+          "settle_held"
+        ],
+        [
+          274,
+          "release_bridge"
+        ],
+        [
+          617,
+          "jointview"
+        ]
+      ],
+      "max_error_rad": 0,
+      "goal_differences": 0,
+      "axes": "77b161c26945483da304e8a28f9622d875ba3806b4da9750a5844864d21dc758",
+      "targets": "2b5809e429d7b2a236d80ba08836e691d9e4c0417bcb512cd8879ac684f25817",
+      "phases": "fd0eda20652cee609d25886f6dd07380b152f123c4a83cdcbdff78f83f192a1b",
+      "hash": "964944cf9dc8c359b4e464abdc64ae0ea9fb3b165af50c47b63c757aeb28dfaf",
+      "inputs": "94137700ef1ff2d2a553f93f2e67c2c4a5c87d147f0677a9d66324b3cb3f784d",
+      "images": "711bbcbcb17b7aa4f3c74bcae1ee84f647288cd1dc0cf90252fe18d098822120",
+      "reference": "7afc2be63d3c3e9a26b405984f2b2bb6d05eba1163a2ea6187d3226a17864bb1",
+      "latency_ms": [
+        25.2166,
+        27.3523,
+        34.423
+      ]
+    },
+    {
+      "trial": 3,
+      "n": 899,
+      "counts": [
+        271,
+        0,
+        628
+      ],
+      "stage4": 0,
+      "prefix": 431,
+      "changes": [
+        [
+          0,
+          55
+        ],
+        [
+          135,
+          5
+        ],
+        [
+          189,
+          55
+        ],
+        [
+          214,
+          5
+        ],
+        [
+          431,
+          55
+        ]
+      ],
+      "modes": [
+        [
+          0,
+          "base"
+        ],
+        [
+          431,
+          "release"
+        ],
+        [
+          432,
+          "opening"
+        ]
+      ],
+      "owners": [
+        [
+          0,
+          "steady"
+        ],
+        [
+          135,
+          "settle_held"
+        ],
+        [
+          431,
+          "release_bridge"
+        ]
+      ],
+      "max_error_rad": 0,
+      "goal_differences": 0,
+      "axes": "64a3d645059678daa7a9446222400ebc39ec1e67e5806547468e240917b44f4d",
+      "targets": "2f5cc967486515e00788c393340554d11d09e3e2b8727a6391f28649702ad149",
+      "phases": "70d2165218d5795ae28b019cbce6d1d9d8e0b4a57447222988336bdcda0a86a8",
+      "hash": "87abadef116600768f8994650299db1b41c51ccf530e7193740118cfbce305da",
+      "inputs": "681547c675059903b5c1b04ab81fc35d055f324c4277fe9c364d7be644fe56ea",
+      "images": "9b89858bf8ce5274aec1d968ea0fcc01b859dee6e2f90785bf8d9cefec51cb47",
+      "reference": "895cc2fd2af9306092ac9087a00e4fd452b3fa8e1ee5f27c636a90141deb1ffd",
+      "latency_ms": [
+        24.2432,
+        25.0623,
+        33.0698
+      ]
+    },
+    {
+      "trial": 4,
+      "n": 704,
+      "counts": [
+        259,
+        113,
+        332
+      ],
+      "stage4": 248,
+      "prefix": 213,
+      "changes": [
+        [
+          0,
+          55
+        ],
+        [
+          127,
+          5
+        ],
+        [
+          212,
+          55
+        ],
+        [
+          365,
+          30
+        ],
+        [
+          478,
+          55
+        ],
+        [
+          530,
+          5
+        ]
+      ],
+      "modes": [
+        [
+          0,
+          "base"
+        ],
+        [
+          213,
+          "opening"
+        ],
+        [
+          230,
+          "transfer"
+        ],
+        [
+          231,
+          "base"
+        ]
+      ],
+      "owners": [
+        [
+          0,
+          "steady"
+        ],
+        [
+          127,
+          "settle_held"
+        ],
+        [
+          213,
+          "release_bridge"
+        ],
+        [
+          230,
+          "jointview"
+        ],
+        [
+          478,
+          "settle_held"
+        ]
+      ],
+      "max_error_rad": 0,
+      "goal_differences": 0,
+      "axes": "2bc9b651cce546289581fac03aaf343ec853cf36fa9cfbb7af393915984d1729",
+      "targets": "52803fc9b370e0c9d98324bbc27defa131cf0b40db75a1173de7ca96279bca0c",
+      "phases": "0621c905f7d31c5f8e162719884674d3c6fae1aacb37a537b8bcaddae1a834ee",
+      "hash": "2ad79024a0e189dcd604eb7c84004b834d960a9f37aa7403551f533c2de1b9d3",
+      "inputs": "c20cf143ba1eb5b81df1cf27253649ddb4e46874a2bc35de372144be9dcffd89",
+      "images": "5cf315bef8a42748f299155f7653b50656440af7b3ef38d0a9cf966f7eaaef48",
+      "reference": "0177ab4b548a2a6d24489caf0d968dd5825c6b59a81ab8aff563a38f371705db",
+      "latency_ms": [
+        23.9288,
+        27.0155,
+        32.7203
+      ]
+    }
+  ],
+  "reset_checks": 8
+}
