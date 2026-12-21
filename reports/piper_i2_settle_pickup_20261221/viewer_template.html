@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<title>I2 · 拉开抽屉后的抓取复盘</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f6;color:#152836;font:15px/1.64 "Microsoft Yahei",system-ui,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1200px;margin:auto;padding:24px 26px 38px}
+h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-.4px;line-height:1.3}h2{font-size:18px}
+small,.small{font-size:13px;color:#546675}.brand{font-weight:700;letter-spacing:1px;color:#006457;font-size:12px;margin-bottom:6px}
+header,.line,nav,.metric,.bits,.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;color:#304655;background:white;border:1px solid #cfdbdf;padding:6px 14px;border-radius:7px;transition:.12s}
+button:hover,button:focus-visible{background:#f1fffc;border-color:#29756e}button[aria-pressed=true]{background:#123e49;border-color:#123e49;color:white}
+nav{justify-content:flex-start;margin:20px 0 12px}nav button{font-weight:bold}
+.main,.card{background:white;border:1px solid #d8e1e4;border-radius:12px;padding:17px 19px}
+.tags{font-size:13px;color:#226d64;padding:4px 11px;background:#e9f7f4;border-radius:6px}
+.intro{margin-top:7px;color:#425965}.line{margin-bottom:3px}
+.twins{display:grid;grid-template-columns:2fr 1fr;gap:15px;margin-top:10px}
+.views img,.ref img{display:block;width:100%;border-radius:7px;background:#eaf0f1}figure{margin:0}
+.captions{display:flex;justify-content:space-between;align-items:center;color:#526673;font-size:13px;line-height:2.15}
+.captions strong{color:#105d5a}.scrub{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;margin-top:12px}input{width:100%;accent-color:#006c64;cursor:pointer}
+.bits {padding:10px 0;justify-content:flex-start;gap:5px}.bits button{font-size:13px;padding:4px 10px}
+.measure{display:grid;grid-template-columns:repeat(5,1fr);gap:9px;margin:7px 0 8px}.measure div{background:#eff4f5;padding:6px 12px;border-radius:6px}.measure b{font-size:21px;display:block}.measure small{display:block}
+.foot{font-size:13px;color:#536573}.foot span::before{content:"";display:inline-block;width:16px;border-top:3px solid var(--c);position:relative;top:-3px;margin-right:4px}
+.chart{width:100%;display:block;cursor:crosshair;min-height:94px}#annotation{color:#1c5350;font-weight:bold;margin:3px 0 9px;padding-left:10px;border-left:3px solid #08816f}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:15px 0}
+.card p{color:#3a5260;margin-top:6px}.card b{color:#134b4b}.card h2{font-size:16px}
+summary{cursor:pointer;font-weight:bold}a{color:#12635c;text-decoration:underline}
+@media(max-width:780px){main{padding:15px 10px}h1{font-size:24px}.main,.card{padding:12px}.twins,.notes{grid-template-columns:1fr}.measure{grid-template-columns:repeat(3,1fr)}.ref{max-width:70%;margin:auto}.measure b{font-size:16px}.scrub{gap:5px}button{padding:6px 9px}}
+</style>
+<main>
+<header><div><div class="brand">I2　/　2026.12.21　·　MLR+IFA</div><h1>抽屉拉开后，木块为什么没被抓起？</h1></div><span class="tags">离线复盘　·　5 轮实测 + 1 轮成功参照</span></header>
+<p class="intro">第 1、3、5 轮下降前段只有 22 / 115 窗向目标靠近。到低位才开始往回修，三轮各取最初 20 窗，59 / 60 窗在修正，但 60 / 60 窗仍在往下走。</p>
+<nav id="tabs"></nav>
+<article class="main">
+<div class="line"><h2 id="title"></h2><span id="time" class="tags"></span></div>
+<div id="summary" class="small"></div>
+<div class="twins">
+<figure class="views"><div class="captions"><strong>俯视画面</strong><span>腕部画面</span></div><img id="live" alt="所选观测对应的俯视和腕部图像"></figure>
+<figure class="ref"><div class="captions"><strong>对照 · M7 闭爪瞬间</strong><span>12.14 s</span></div><img id="ref" alt="M7 成功记录抓块时的腕图"></figure>
+</div>
+<div class="scrub"><button id="prev">上一帧</button><input type="range" id="jump" min="0" value="0" aria-label="关键帧"><button id="next">下一帧</button></div>
+<div class="bits" id="marks"></div>
+<div id="annotation"></div>
+<section class="measure" id="measures"></section>
+<div class="foot"><div><span style="--c:#935824">下发开度</span>　　 <span style="--c:#007970">实测开度（mm）</span></div><small>点击曲线跳至附近关键帧　·　箭头键可翻帧</small></div>
+<svg viewBox="0 0 1080 118" class="chart" id="plot" role="img" aria-label="目标开度和实际开度时间图"></svg>
+<div class="foot"><small>图像取自该指令的观测窗。时刻、开度及末端位姿取下发点，电流取图像时刻的夹爪反馈。</small><small id="idx"></small></div>
+</article>
+<section class="notes">
+<div class="card"><h2>对位先出错，闭爪也没能纠正</h2><p>第 3 轮闭爪时，模型腕图中的木块中心约为 <b>(65, 100)</b>。成功示范中位数约为 (113, 120)。木块已经偏在左指一侧，指令仍切换到 30 mm。后续 202 窗全选保持。</p></div>
+<div class="card"><h2>同一条成功记录，动作方向不同</h2><p>采用 M7 记录中真实闭爪的末端位置作参照，在下降前段 <b>M7 为 51 / 67 窗</b>朝该位置靠近，本次模型为 <b>15 / 67 窗</b>。经过执行换算后分别为 43 / 67 和 16 / 67。均为同窗单步比较。</p></div>
+</section>
+<details class="card"><summary>读图说明</summary><p>右侧固定为 12 月 17 日 M7 成功记录第 360 窗。左侧可切换实测及 M7，箭头只浏览已选关键帧。曲线来自所有真实下发记录。腕图中心比较使用 192×144 模型输入，左侧展示双路原图的缩略图，右侧展示模型腕图。</p><p>末端高度是正运动学的名义坐标，不代表与桌面的实际间隙。倾角为工具轴与竖直向下方向的夹角。目标靠近以平面距离减小定义，实测时按起始俯视图估计木块位置。20 mm 为分析对齐高度。当前页面保留私有图像，不联网，不控制设备。</p></details>
+</main>
+<script>
+const data=__PRIVATE_ARRAY__;
+const info=[
+['经过木块时没有收爪','15.71 秒最接近闭爪，保持分数仍高 2.37。俯视图可见木块随后向盘边移动。',461,[[298,'松把手'],[431,'下降到低位'],[461,'最接近闭爪'],[514,'越过木块'],[597,'结束']]],
+['松手后抬高并偏离','转场时有人移动了木块。本轮单列，不参与三轮自主接近的统计。',425,[[324,'松把手'],[380,'现场挪块'],[425,'抬高'],[648,'未下降到抓取高度'],[842,'结束']]],
+['唯一一次闭爪，夹空后一直保持','首次木块闭爪发生在 15.20 秒。30 mm 指令已经写入 USB，后续没有重新张开。',455,[[272,'松把手'],[357,'转场最高点'],[399,'下降到低位'],[455,'闭爪'],[470,'闭爪后 0.5 秒'],[657,'结束']]],
+['松把手时开度反馈越界','第二次收把手后抽屉拉开。最后记录的开度降至 0.65 mm，距松把手指令约 0.14 秒时执行已结束。触发越界的原始值未记录。',391,[[173,'第一次松开'],[199,'再次闭爪'],[391,'请求张开'],[394,'最后有效反馈']]],
+['重新抓住把手，抓块时仍张开','第二次抓把手后抽屉打开。松手指令发出约 2.03 秒后开度达到 50 mm。接近木块时保持 55 mm。',674,[[174,'重抓把手'],[482,'松把手'],[543,'开度达 50'],[610,'下降到低位'],[674,'最接近闭爪'],[720,'离开']]],
+['M7 成功参照','12 月 17 日实机成功。木块进入两指之间，闭合后实测开度约 33.15 mm，随后带着木块上提。',360,[[210,'松把手'],[280,'转场最高点'],[347,'下降到低位'],[360,'闭爪'],[375,'夹持'],[405,'抬起'],[474,'松木块']]]
+];
+const el=k=>document.getElementById(k);
+let i=2,j=0;
+const pic=(x)=>'data:image/jpeg;base64,'+x;
+el('ref').src=pic(data[5].frames.find(x=>x[0]===360)[2]);
+function button(t,a,f){const q=document.createElement('button');q.textContent=t;q.setAttribute('aria-pressed',String(a));q.onclick=f;return q}
+function pick(n){i=n;let q=data[i];j=q.frames.findIndex(x=>x[0]===info[i][2]);el('jump').max=q.frames.length-1;
+el('tabs').replaceChildren(...data.map((d,k)=>button(k===5?'M7 成功参照':'第 '+(k+1)+' 轮',k===i,()=>pick(k))));
+el('title').textContent=info[i][0];el('summary').textContent=info[i][1];render(j)}
+function render(n){const q=data[i],a=q.frames;j=Math.max(0,Math.min(a.length-1,n));el('jump').value=j;
+let [k,p]=a[j],x=q.samples[k];el('live').src=pic(p);el('time').textContent=q.start.slice(0,8)+' 起　·　+'+x[0].toFixed(2)+' s';el('idx').textContent='窗口 '+k+'　/　'+q.samples.length+' 个';
+const find=z=>a.findIndex(d=>d[0]===z);
+el('marks').replaceChildren(...info[i][3].map(([z,t])=>button(t,k===z,()=>render(find(z)))));
+let w=x[2]===5?'收把手':x[2]===30?'收木块':'张开';
+el('annotation').textContent=w+'　·　目标 '+x[2]+' mm，实测 '+x[1].toFixed(2)+' mm'+(k===455&&i===2?'　·　闭爪分数仅高出 0.16':'');
+el('measures').innerHTML=['实测开度 mm','图像时电流 mA','末端 X mm','末端高度 mm','工具倾角 °'].map((s,id)=>'<div><small>'+s+'</small><b>'+[x[1].toFixed(2),x[7],x[3].toFixed(1),x[5].toFixed(1),x[6].toFixed(1)][id]+'</b></div>').join('');
+const end=q.samples.at(-1)[0],X=t=>36+1015*t/end,Y=v=>91-v*1.31;
+let svg='';for(let y of [0,30,55])svg+='<path d="M36 '+Y(y)+'h1015" stroke="#dbe5e5"/><text x="3" y="'+(Y(y)+4)+'" fill="#546775" font-size="13">'+y+'</text>';
+for(let t=0;t<=end;t+=5)svg+='<text x="'+X(t)+'" y="112" fill="#546775" font-size="13">'+t+' s</text>';
+for(let m of [2,1])svg+='<polyline fill="none" stroke="'+(m===2?'#935824':'#007970')+'" stroke-width="'+(m===2?2:2.3)+'" '+(m===2?'stroke-dasharray="6 4"':'')+' points="'+q.samples.map(v=>X(v[0]).toFixed(1)+','+Y(v[m]).toFixed(1)).join(' ')+'"/>';
+svg+='<path stroke="#132f45" stroke-width="1.6" d="M'+X(x[0])+' 5v92"/><circle cx="'+X(x[0])+'" cy="'+Y(x[1])+'" r="5" fill="#007970" stroke="white" stroke-width="1.5"/>';el('plot').innerHTML=svg;}
+el('jump').oninput=e=>render(Number(e.target.value));el('prev').onclick=()=>render(j-1);el('next').onclick=()=>render(j+1);
+document.onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();render(j+(e.key==='ArrowLeft'?-1:1))}};
+el('plot').onclick=e=>{const box=el('plot').getBoundingClientRect();let goal=((e.clientX-box.left)*1080/box.width-36)/1015*data[i].samples.at(-1)[0];const gaps=data[i].frames.map(r=>Math.abs(data[i].samples[r[0]][0]-goal));render(gaps.indexOf(Math.min(...gaps)))};
+pick(2)
+</script></html>
