@@ -1,0 +1,40 @@
+{
+  "runs": 18,
+  "suites": [
+    "GOAL",
+    "OBJECT"
+  ],
+  "seeds": [
+    41,
+    42,
+    43
+  ],
+  "selectors": [
+    "Random",
+    "RA",
+    "KCenter"
+  ],
+  "stages": [
+    6,
+    7,
+    8,
+    9
+  ],
+  "epochs": 100,
+  "batch": 10,
+  "steps": {
+    "GOAL": 76100,
+    "OBJECT": 105500
+  },
+  "episodes_per_run": 200,
+  "optimizer_admission_per_run": 20,
+  "eval": "frozen complete-S, original-order, 20 initializations, 5 zero + max 600",
+  "reference": "accepted DEBR only; no DEBR retraining",
+  "parallel_train_max": 4,
+  "gpu_target": 80,
+  "clip": "ec89c7b09c749a60aae3c9cd910516f24b58214a7df060b48962d14c469cfbf0",
+  "pretrain": {
+    "GOAL": "241d3370acfc04d694df04256956a97aa13cfdc2e651cf258d338f8e72988be7",
+    "OBJECT": "159351b1df166dd5391c6b1e1317c0ab299fc8b1447fe466acef14ed7896bb7b"
+  }
+}
