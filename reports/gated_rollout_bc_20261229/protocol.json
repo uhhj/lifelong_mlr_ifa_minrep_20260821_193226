@@ -1,0 +1,85 @@
+{
+  "name": "Gated Rollout BC",
+  "variant": "GATED_ROLLOUT_BC",
+  "root": "debr_gated_rollout_bc_1229",
+  "prerequisite": "align_goal42_t6_r3d_v11",
+  "pre_sha": {
+    "src/verify_d.py": "b93974e9eccb96eed1bc19bfcaa9a9c55bdd1ac55f89a7c718497d31a4b42b87",
+    "src/launch.sh": "bb09572acb3d3e230effd3226e673bde7e4f0aa08c6235fb592fca91c9b2b562"
+  },
+  "order": [
+    "GOAL_41_RBC",
+    "GOAL_42_RBC",
+    "GOAL_43_RBC",
+    "OBJECT_41_RBC",
+    "OBJECT_42_RBC",
+    "OBJECT_43_RBC"
+  ],
+  "tasks": [
+    6,
+    7,
+    8,
+    9
+  ],
+  "epochs": 100,
+  "batch": 10,
+  "demos": 10,
+  "history": 8,
+  "collection": [
+    20,
+    29
+  ],
+  "evaluation": [
+    0,
+    19
+  ],
+  "warmup": 5,
+  "max_steps": 600,
+  "history_slots": 4,
+  "lambda_R": 0.1,
+  "history_capacity_per_task": 128,
+  "current_probe": 64,
+  "old_probe_per_task": 8,
+  "block": 10,
+  "rollout_target": "sampled_action_passed_to_env_step_at_same_history",
+  "history_loss_and_probe": "support_weighted_GMM_NLL",
+  "support": "unique_successful_trajectories / 10",
+  "gate": "BC_new_Q <= BC_new_C and EX_new_Q <= EX_new_C and RBC_old_Q < RBC_old_C",
+  "GOAL": {
+    "gamma": 0.7,
+    "batches": [
+      100,
+      139,
+      185,
+      337
+    ],
+    "steps": 76100,
+    "calls": 142200,
+    "gates": 6700,
+    "pretrain": "241d3370acfc04d694df04256956a97aa13cfdc2e651cf258d338f8e72988be7"
+  },
+  "OBJECT": {
+    "gamma": 0.3,
+    "batches": [
+      157,
+      227,
+      309,
+      362
+    ],
+    "steps": 105500,
+    "calls": 195300,
+    "gates": 9100,
+    "pretrain": "159351b1df166dd5391c6b1e1317c0ab299fc8b1447fe466acef14ed7896bb7b"
+  },
+  "calls": 1012500,
+  "commits": 544800,
+  "admission_calls_per_seed": 91,
+  "collection_total": 240,
+  "eval_total": 1200,
+  "assets": {
+    "debr_align_1224/frozen.json": "22359022631c1b33364806924381c9f40ebcedc6049d72254b57b1883b602275",
+    "debr_align_1224/reference.json": "24eee87e474fbcdca309280baadf131a682001ed73577d86d9841fcfc9ff1804",
+    "debr_ra_align_exec_1226/CASE_LOCKS.json": "518e29b9b7a21fa04be203cce71a79ad0a20c68ce6cad220f6d4df8255026322"
+  },
+  "evaluator_sha256": "8801e155c79c0aba3f26d15376139f1c78f193787a03ac2ca267019f4429938a"
+}
