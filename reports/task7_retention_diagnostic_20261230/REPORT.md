@@ -4,7 +4,13 @@ The diagnostic compares two gradient norms on a single diagnostic batch for each
 
 ## Measurement point
 
-The stage-start admission check saves the initial state, computes one isolated retention-enhanced update, and saves the resulting state as `one`. It restores that state for the gradient diagnostic. The check restores the original state before production training. These measurements therefore describe a one-update diagnostic at the start of Task 7. They do not estimate the gradient ratio before all updates or its average over training.
+At the start of Task 7, the diagnostic uses the initial policy weights. The trial branch makes one optimizer call at a learning rate of zero. The call advances optimizer state, the scheduler and the history sampling cursor while leaving the policy weights unchanged. The reported ratios describe this one diagnostic batch per method and case. They cannot characterize the entire training trajectory.
+
+The initial audit identified the optimizer call but missed the zero starting rate. The following checks establish the distinction between a call and a change in weights.
+
+1. Each worker sets up a new task optimizer and scheduler. In `gate_admission.py`, the trial starts from the initial state, saves the state after one call as `one`, then restores `one` for `directional_diagnostic`. The admission check restores the complete initial state before the training loop reads the first learning rate.
+2. In `updates.py`, the optimizer runs before the scheduler advances. All 12 Task 7 epoch-zero records show `lr_first = 0.0`. The first epoch ends at 0.0000454 for OBJECT and 0.0000278 for GOAL, consistent with 227 and 139 steps of a 500-step linear warmup to 0.0001. The starting rate follows from the recorded training state and the exact state restoration checks. No direct before-and-after weight comparison was recorded for this trial.
+3. The step counter is an input to history sampling in `memory.py`. Replacing the diagnostic with a fresh call at the initial cursor could change the sampled windows. The measurements come from the admission records.
 
 ## Results
 
@@ -20,3 +26,5 @@ A larger gradient norm alone does not establish gradient conflict or explain the
 ## Reproduction
 
 Run `python -B verify.py` from this directory in the MLR branch. The script recomputes all twelve ratios and checks the diagnostic call sites and gate conditions in the archived source. The DEBR scalars are checked against the existing archived admission records. The gated rollout BC scalars were extracted from the accepted local Task 7 admission records and checked against their per-case file digests before export. The CSV contains only scalar measurements, counts, case identifiers and source digests. No training or simulation occurred during this review.
+
+Run `python -B verify_timing.py` to check the archived call order, the six DEBR epoch logs and the exported learning rates in `timing.csv`. With the accepted rollout BC records available, add `--rbc-evidence DIRECTORY` to check all six rollout epoch, admission and schedule records against the source digests and the worker files against the case locks. The schedule digest field is empty for DEBR, whose learning rates come from the archived epoch logs.
